@@ -1,0 +1,102 @@
+# Testbericht · GlassDesk Studio
+
+Die Windows-Tests liefen auf Build 26300.10251 in einer angemeldeten Sitzung. Der Testtreiber erzeugte einen **privaten Win32-Desktop** und liess den Eingabedesktop des Benutzers aktiv. Die Monitore gehörten zur tatsächlichen Displaytopologie der Sitzung. Die Explorer-Fenster für den Wiederherstellungstest waren eine gesonderte Testnachbildung.
+
+## Studio 1.2.1
+
+38 Kerntests bestanden, darunter Tastensequenz und native Strukturgrösse, App-Kennung, Messenger-Protokolle und Ausschlüsse beim Beenden. Auf dem privaten Windows-Desktop bestanden die Wiederherstellung eines minimierten Testfensters über den Tray-Handler, die Prüfung der Menüeinträge mit und ohne Hintergrund-App und die bisherigen Taskleisten- und Docktests. Die drei AppBar-Reservierungen bleiben ohne Explorer blockiert.
+
+Am echten Desktop noch prüfen, ob zweimaliges Klicken die Schnelleinstellungen öffnet und schliesst, auch nach Schliessen mit Escape. Bei versteckter Windows-Taskleiste WhatsApp und Teams jeweils minimiert und als Hintergrund-App aufrufen. Das erzwungene Beenden wurde nicht an Benutzerprogrammen getestet. EXE und MSI wurden neu gebaut. Das MSI wurde nicht installiert.
+
+## Studio 1.2.0
+
+EXE und MSI wurden kompiliert. 31 Kerntests bestanden. Der private Windows-Testlauf bestand einschliesslich der 14 Einstellungsseiten, Dock-Vorschauen, Überwachung der Taskleisten und Wiederherstellung beim Beenden, Umschalten und erzwungenen Abbruch. Drei Prüfungen der AppBar-Reservierung blieben mangels echtem Explorer blockiert. Der neue Installer wurde nicht installiert. [GlassWallpaper mit Messungen und manueller Abnahme](GLASSWALLPAPER.md).
+
+## Ergänzung für Studio 1.1.0
+
+31 Kernprüfungen bestanden. Der private Windows-Desktop prüfte zusätzlich den Schalter in der deutschen Übersicht, Schnellzugriffe, eingeklappte Monitoroptionen und die Suche über Kategorien hinweg. Die bisherigen Fensterprüfungen auf drei Ausgaben liefen erneut.
+
+Ein privater Testprozess stellte eine primäre und zwei sekundäre Taskleisten mit denselben Fensterklassen bereit, davon eine anfangs verborgen. Studio blendete alle drei aus, unterdrückte erneute Aufforderungen zum Einblenden und erkannte neu erzeugte Fenster. Beim Ausschalten im Einstellungsfenster, beim normalen Prozessende und nach einem erzwungenen Prozessabbruch kehrte jede der drei Taskleisten zu ihrer ursprünglichen Sichtbarkeit zurück. Auf dem interaktiven Desktop bleiben Mausbewegungen und ein realer Explorer-Neustart separat zu prüfen.
+
+### Windows-Autostart
+
+Sieben aufeinanderfolgende Starts pro Fassung auf einem privaten Desktop mit derselben Konfiguration und aktivierten Desktop-Bereichen. Gemessen wurde vom Prozessstart zum ersten sichtbaren Dockfenster. Der Vergleichsbuild basiert auf 1.0.0 und enthält dieselbe IPC-Isolierung für den Testdesktop wie 1.1. Das Anmelden bei Windows und die Fertigstellung der nachgelagerten Desktop-Bereiche sind ausserhalb dieser Messung.
+
+| Stand | Einzelmessungen in ms | Median |
+|---|---|---:|
+| 1.0.0 | 750, 531, 547, 516, 515, 516, 500 | 516 ms |
+| 1.1.0 | 438, 235, 250, 219, 250, 234, 234 | 235 ms |
+
+Beim Autostart baut Studio das Dock in einem Renderdurchlauf auf. Desktop-Bereiche, Dateiwächter und die lokale Sicherung folgen nach rund sechs Sekunden. Der Vergleich misst die Zeit bis zum sichtbaren Dock und erlaubt keine Aussage über die Dauer des Laptopstarts.
+
+## Nachweise der Version 1.0.0
+
+## Automatisierte Ergebnisse
+
+| Prüfung | Ergebnis |
+|---|---|
+| Windows-Build | Release-EXE mit dem Windows-Framework-Compiler gebaut, MSI mit WiX 3.14. Übernommene Compilerwarnungen bestehen, insbesondere über verdeckte Member und unerreichbare Legacy-Pfade. |
+| Kernprüfungen | 31 bestanden. Darunter atomare Speicherung, Ersatz aus Backup, abgeschnittene Dateien, Grössen- und Indexgrenzen, kompatible Monitorformate, Desktop-Schutz, Iconcache, Gruppierung, Verzögerungen und eingebettete Lizenztexte. |
+| Platzierungsgeometrie | 144 Kombinationen aus Bildschirmrechteck, Kante, Ausrichtung und DPI mit 96, 120, 144 und 192 DPI. Einschlüsse im Arbeitsbereich geprüft, einschliesslich Hochformat und negativen Ursprüngen. |
+| Native Monitorfenster | Windows meldete 1920 × 1200 bei 125 %, 2560 × 1440 bei 100 % und 3440 × 1440 bei 100 %. Jede der vier Kanten je Display lag innerhalb der Bildschirmgrenzen. Abwahl entfernte das Dock. |
+| Auto-Hide | Reale HWNDs wurden auf allen drei Ausgaben ausgeblendet und beim Moduswechsel wieder sichtbar. Kurze Randberührung, Mindestverweildauer und benachbarte Monitorkanten zusätzlich als deterministische Tests. |
+| Andere Anwendungsfenster | Ein separater Prozess erzeugte und schloss 40 kurzlebige Fenster. Für ein maximiertes und ein randloses Vollbildfenster wurden Zustandsunterscheidung, Monitorzuordnung, Gruppierung und Entfernen nach Prozessende geprüft. |
+| Einstellungen und Darstellung | Alle 13 Kategorien geöffnet, Suche verwendet, Brechung geändert, Speicherung erneut eingelesen, Undo geprüft, acht Materialien als Bitmaps gerendert. Profilwechsel und Rückkehr zum gespeicherten Layout bestanden. |
+| Obere Leiste | Unabhängiger Start bei abgeschaltetem Dock und Anlage je gewählter Ausgabe bestanden. Auf dem privaten Desktop fehlte Explorer für die Reservierung. In allen drei Fällen blieb das Fenster verborgen. Für Rückgaberechtecke gibt es drei zusätzliche Kernprüfungen für Monitorgrenzen, abgeschnittene Höhe und Versatz durch eine zweite Leiste. Positive AppBar-Reservierung am echten Explorer bleibt offen. |
+| Einzelinstanz und Absturz | Zweiter Start öffnete die vorhandenen Einstellungen. Geordneter IPC-Exit entfernte den Marker. Nach hartem Prozessende startete die nächste Instanz im Wiederherstellungsdialog. |
+| Unabhängiger Wächter | Der Wächter blendete die zuvor von Studio ausgeblendeten Test-Icons nach hartem Beenden wieder ein und räumte das Journal vor dem nächsten Programmstart auf. Eine zweite portable Kopie konnte einen ausstehenden Zustand derselben Sitzung wiederherstellen. Ein ungültiger Eintrag wurde zur Diagnose archiviert. |
+| MSI | Benutzerspezifische Installation, EXE-Hashvergleich, Startmenüeintrag und Deinstallation über Windows Installer geprüft. Ein im ersten Durchlauf entdeckter Fehler beim Entfernen aus einem alternativen Installationspfad wurde behoben und erneut getestet. Zusätzlich wurde die tatsächlich installierte EXE auf einem privaten Desktop gestartet und mit der MSI-Deinstallation sauber beendet. Der Sitzungsmarker wurde entfernt. |
+
+Die UI-Prüfung mit drei Displays ergab 62 bestandene Einzelprüfungen und drei ausgewiesene offene AppBar-Reservierungen. Die Rohdaten der UI-Prüfung und der Prozessmessungen stehen unter [Messdaten](messdaten/). Ein erfolgreicher Bitmap-Test belegt einen funktionierenden Renderpfad. Die optische Beurteilung auf animierten Hintergründen und bei Bewegung steht aus.
+
+EXE und portable Kennung wurden aus dem Release-Archiv entnommen und auf dem privaten Desktop gestartet. Das Windows-Quellarchiv wurde getrennt entpackt und mit dem Framework-Compiler neu gebaut. Das Git-Bundle liess sich offline mit dem Zweig `studio` klonen. Die Prüfsummen sind im Downloadordner unter `SHA256SUMS.txt` enthalten.
+
+## Rendering-Messung
+
+`edition/Bench.cs` zeichnet pro Durchlauf 160 Updates mit einer 840 × 120 Pixel grossen Quelle und einer 800 × 80 Pixel grossen Glasfläche. Das erste Sample dient zum Aufwärmen. Zum Bauen der ursprünglichen Windows-Quellen wurde die fehlende Visual-Basic-Referenz ergänzt.
+
+| Stand | Millisekunden je 160 Updates, vier Durchläufe | Median ohne Warmlauf | Gen-0-Sammlungen je Durchlauf |
+|---|---|---:|---|
+| Original `9d92b19` | 193, 187, 188, 185 | 187 ms | 15, 14, 14, 14 |
+| Wiederverwendete Puffer `793ba60` | 183, 175, 170, 172 | 172 ms | 0, 0, 0, 0 |
+| Studio mit abschliessendem Renderer | 169, 162, 164, 168 | 164 ms | 0, 0, 0, 0 |
+
+Der gelesene Kontrollpixel hatte in allen Durchläufen den ARGB-Wert −16731581. Das ist eine Stichprobe zur Vergleichbarkeit. Die Messung isoliert den Renderkern und erfasst weder Desktopaufnahme noch Bildausgabe, Eingabelatenz oder GPU-Zeit.
+
+## Prozessmessung mit drei Docks
+
+Gleiche Konfiguration auf dem privaten Desktop, drei sichtbare Docks mit Live-Glas, obere Leiste und Fences aus. Nach vier Sekunden Einlaufzeit las der Test alle fünf Sekunden CPU-Zeit, Working Set, Private Bytes, Handlezahl, GDI- und USER-Objekte aus dem Hauptprozess. Die beiden 120-Sekunden-Läufe vergleichen den Studio-Stand vor und nach angepasster Hintergrundabtastung und der gemeinsam genutzten Fensterliste.
+
+| Wert am Ende | Vorher | Nachher |
+|---|---:|---:|
+| Beobachtete Dauer | 120,000 s | 120,016 s |
+| Kumulierte CPU-Zeit | 6,3125 s | 2,7344 s |
+| Anteil der Zeit eines logischen Kerns | 5,26 % | 2,28 % |
+| Working Set | 126,51 MiB | 128,35 MiB |
+| Private Bytes | 95,48 MiB | 97,11 MiB |
+| Handles / GDI / USER | 661 / 114 / 78 | 660 / 114 / 78 |
+
+In diesem Vergleich sank die CPU-Zeit, während der belegte Speicher am Messende leicht höher lag. Es gab jeweils einen Lauf pro Konfiguration. Ein Einfluss anderer Prozesse und der Windows-Speicherverwaltung ist möglich. Das Original unterstützt in der geprüften Form keine drei gleich konfigurierten Dockfenster und dient deshalb nur im Rendering-Test als Vergleich. [Vorher](messdaten/leerlauf-vorher.csv) · [Nachher](messdaten/leerlauf-nachher.csv)
+
+Ein zusätzlicher Lauf mit dem Studio-Programmstand `5bbf72c` dauerte 600,047 Sekunden. Der Hauptprozess benötigte 13,8594 CPU-Sekunden, entsprechend 2,31 % eines logischen Kerns. Am Ende standen 130,00 MiB Working Set, 98,25 MiB Private Bytes, 649 Kernelhandles, 114 GDI- und 77 USER-Objekte. Die Messreihe enthält 120 Samples. Während der Beobachtung liefen auch Build- und Prüfaufgaben auf dem Rechner. [Messreihe über zehn Minuten](messdaten/leerlauf-600s.csv)
+
+## Manuelle Abnahme auf dem Arbeitsdesktop
+
+Für die folgenden Prüfungen ein Studio-Profil exportieren und die ursprüngliche Taskleisten- und Icon-Sichtbarkeit festhalten.
+
+| Situation | Ablauf | Bestanden, wenn … |
+|---|---|---|
+| Ultrawide und DPI | 3440 × 1440 und zweiten Monitor mit verschiedenen Skalierungen betreiben, vertauschen, eine Anzeige drehen. Alle vier Kanten und je einen lokalen Pin testen. | Jede Leiste, Glasfläche und Interaktionszone bleibt auf ihrer Ausgabe. Eigene Pins und Grössen erscheinen nach Neustart wieder. |
+| Hotplug | Zweiten Monitor bei offenem Dock-Popup abziehen, später wieder anschliessen. Primärmonitor wechseln. | Entfernte Fenster verschwinden, das verbleibende Dock ist bedienbar und das gespeicherte Profil kehrt zurück. |
+| Standby und Ruhezustand | Einmal in jeden Zustand wechseln. Während eines Schlafzyklus den externen Bildschirm trennen. | Nach Rückkehr stimmt die Dockanzahl. Explorer, Infobereich, Einstellungsfenster und Hotkeys reagieren. |
+| Arbeitsbereich und FancyZones | Obere Leiste aktivieren. Explorer und VS Code maximieren und durch FancyZones auf beiden Anzeigen einrasten. Leistenhöhe ändern, Auto-Hide auslösen und Leiste deaktivieren. | Titelleistenknöpfe und übrige Zonen bleiben erreichbar. Beim Entfernen wird der Arbeitsbereich wieder freigegeben. |
+| Schnelle Mausbewegungen | Verschiedene Verzögerungen einstellen, die Kante kurz streifen, stehen bleiben und über die Monitornaht fahren. An der früheren Dockposition in die Anwendung klicken. | Kurzes Streifen löst kein unerwünschtes Dock aus. Ein vollständig verstecktes Dock fängt keine Klicks ab. |
+| Steam, Lively, hohe Bildrate | Spiel in exklusivem und randlosem Vollbild testen, dann Alt-Tab. Auf dem zweiten Monitor ein Video oder Lively laufen lassen. Glas und Leistungsmodus nacheinander vergleichen. | Lokale Sichtbarkeit stimmt, der zweite Monitor bleibt nutzbar, keine sichtbaren Geisterbilder. Framezeit und GPU-Last für beide Einstellungen aufzeichnen. |
+| App-Verwaltung | Drei VS-Code- oder Explorer-Fenster zwischen den Ausgaben verschieben, minimieren, wiederherstellen und schliessen. Discord, Sigma und Visual Studio zusätzlich prüfen. | Gruppierung, Filter und Vorschau folgen den Fenstern. Geschlossene Fenster verschwinden. |
+| Launcher und Tastenkürzel | Flow Launcher, PowerToys Run und Profilwechsel auf dem normalen Arbeitsdesktop testen. Überschneidende optionale Studio-Kürzel abschalten. | Nur die jeweils vorgesehene Funktion wird ausgelöst. |
+| Desktop-Dateien | Testverknüpfungen anlegen, Prüfsummen erfassen, in Bereiche gruppieren, in Explorer herausziehen, Pins entfernen und Studio beenden. | Die ursprünglichen Verknüpfungen bleiben unter gleichem Namen und mit identischer Prüfsumme erhalten. |
+| Echte Explorer-Wiederherstellung | In einem Testbenutzerkonto Icons sichtbar und bereits verborgen testen. Studio ändern lassen und nur den Studio-Hauptprozess beenden. Bei einem einzigen Ausgang auch die drei Taskleistenmodi prüfen. | Der Wächter stellt genau den übernommenen Ausgangszustand her. Echte Icons, Taskleiste und deren Autohide-Einstellung stimmen auch nach Deinstallation. |
+| Dauerbetrieb | Acht Stunden mit realen Anwendungen, wiederholtem Profilwechsel, vielen Fensterwechseln und mindestens einem Schlafzyklus beobachten. | UI bleibt reaktionsfähig. Private Bytes, GDI- und USER-Objekte sowie Handles nach Abklingen der Last mit dem Ausgangswert vergleichen. |
+
+Die [README](../README.md) enthält die reproduzierbaren Build- und Testbefehle. Die [Einschränkungen](EINSCHRAENKUNGEN.md) nennen die noch offenen Produkt- und Hardwaregrenzen.
+

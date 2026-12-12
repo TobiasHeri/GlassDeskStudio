@@ -1,0 +1,54 @@
+# Änderungen
+
+## GlassDesk Studio 1.2.1
+
+- Der Schalter der oberen Leiste verwendet Win+A zum Öffnen und Schliessen der Windows-Schnelleinstellungen.
+- Der Pfeil für Hintergrund-Apps bleibt auch ohne Überlauf erreichbar. Das Menü enthält Studio-Einstellungen und Studio beenden.
+- App-Symbole unterstützen aktuelle Store-Pfade, App-Kennungen, Fensteraktivierung, normales Schliessen und bestätigtes erzwungenes Beenden.
+
+## GlassDesk Studio 1.2.0 · Testversion
+
+- GlassWallpaper mit eigenständigem OpenGL-Zeichenregen, sechs Vorlagen, eigenen Profilen, Vorschau und deutsch-englischer Suche.
+- Individuelle, synchrone und bildschirmübergreifende Ausgabe, FPS-Limit, Spielpause und Energiesparmodus.
+- Isolierter Renderprozess und Wiederanbindung an Explorer. [Tests und Einschränkungen](edition/GLASSWALLPAPER.md).
+
+## GlassDesk Studio 1.1.1
+
+- Die Dock-Vorschau verschwindet sofort, wenn ihr letztes Fenster über das rote X geschlossen wird. Offene Vorschauen werden auch unter dem Mauszeiger aktualisiert, wenn Fenster ausserhalb des Docks geschlossen werden.
+
+## GlassDesk Studio 1.1.0
+
+- Schalter zum Ausblenden der Windows-Taskleiste auf allen Monitoren mit Wiederherstellung pro Fenster.
+- Übersicht mit Schnellzugriffen, verständlicherer Suche und aufklappbaren Monitoroptionen.
+- Dock zuerst beim Windows-Autostart. Sicherung, Dateiwächter und Desktop-Bereiche starten zeitversetzt. Die erste Dock-Anordnung benötigt einen Renderdurchlauf weniger.
+
+## GlassDesk Studio 1.0.0 · Testversion vom 12. Dezember 2026
+
+Ausgangspunkt ist GlassDesk 3.0 am Commit `9d92b19`. Der lokale Zweig `studio` führt eine eigenständige Versionsfolge.
+
+### Stabilität und Integration
+
+- Fehlende Visual-Basic-Frameworkreferenz im Windows-Build ergänzt. Der Build funktioniert über PowerShell und startet das erzeugte Programm nicht automatisch.
+- Konfiguration mit atomarem Austausch, letzter gültiger Generation, Grössenlimits und Prüfung auf abgebrochene Schreibvorgänge. Beschädigte Dock-Indizes können keine beliebig grossen Listen mehr anlegen.
+- Einzelinstanz, geordneter Exit, lokales Diagnoselog, Crashberichte und sicherer Start nach einer unterbrochenen Sitzung.
+- Explorer-Vorzustand vor einer Änderung speichern. Ein separater Prozess wartet auf das Ende des Besitzers. Installierte und portable Kopien können denselben ausstehenden Vorzustand wiederherstellen.
+- GDI-Fehlerpfade, Ressourcenfreigabe und die Lebensdauer mehrerer Timer, Menüs und registrierter Warteoperationen überarbeitet. Rekursive Platzhaltersuche bei Sortierregeln durch eine iterative Suche ersetzt.
+
+### Dock und Desktop
+
+- Eigene Docks und obere Leisten pro Ausgabe, DPI-abhängige Geometrie, vier Kanten, Ausrichtung, lokale Fensterfilter und getrennte oder gemeinsame Pins.
+- Sechs Sichtbarkeitsmodi, monitorbezogene Randprüfung, Verzögerungen und Ausblenden des nativen Fensters. Maximierung mit Titelleiste und randloses Vollbild werden unterschieden.
+- Wiederverwendete Glaspuffer, gemeinsame Fensteraufnahme für zeitnah abgefragte Docks und angepasste Abtastrate bei ruhigem Hintergrund. Benchmark und Prozessmessungen sind im [Testbericht](edition/TESTBERICHT.md) dokumentiert.
+- Acht Materialvorgaben, einstellbare Tönung, Brechung, Sättigung und Helligkeit. Übernommene App-Gruppen und DWM-Vorschauen sind in die Monitorverwaltung eingebunden.
+- Eigenständige obere Leiste mit AppBar, Statusanzeigen und lokalen Optionen für Oberfläche, Höhe und Auto-Hide. Bei fehlender Reservierung wartet die Leiste auf Explorer. Fremde Monitorrechtecke und unpassende Reservierungshöhen werden zurückgewiesen.
+- Desktop-Bereiche können auf vorhandene Dateien verweisen. Geschützte Desktop-Quellen werden bei Transfers kopiert. Beim Herausziehen bietet Studio Kopieren und Verknüpfen an. Eigene PNG-Pakete und Icon-Stile für diese Bereiche.
+
+### Bedienung und Auslieferung
+
+- Neues deutsch- und englischsprachiges Einstellungsfenster mit 13 Kategorien, Suche, Live-Vorschau, Einzelreset, Undo, Import und Export.
+- Profile mit Monitoren, Docks, Gestaltung und Widgets. Schneller Wechsel über Strg + Alt + P.
+- Eigene Produktidentität und Benutzerdaten, MSI für den aktuellen Benutzer, portable Ausgabe und eigenständige EXE. Der automatische Updatepfad zum Originalprojekt ist entfernt.
+- Mitgelieferte Tests für Konfigurationsfehler, Fenstergeometrie, Auto-Hide, Prozessabbruch, Shell-Wiederherstellung und die MSI-Deinstallation.
+
+Die frühere Versionsgeschichte ist im [Original-Changelog](https://github.com/Stapc-svg/GlassDesk/blob/9d92b19/CHANGELOG.md) dokumentiert.
+

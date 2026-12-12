@@ -1,0 +1,75 @@
+name: Studio Windows
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-and-test:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile the Windows application
+        shell: powershell
+        run: .\edition\build.ps1
+      - name: Test settings, restore data and monitor layout
+        shell: powershell
+        run: .\edition\test.ps1
+      - name: Compile desktop integration checks
+        shell: powershell
+        run: .\edition\build.ps1 -TestMain UiChecks -TestFile edition/UiChecks.cs
+      - name: Build installer and portable downloads
+        shell: powershell
+        run: |
+          $wix = Join-Path $env:WIX 'bin'
+          .\edition\package.ps1 -WixBin $wix
+          .\edition\downloads.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Studio-Windows
+          path: build/downloads-*/*
+          if-no-files-found: error
+  release:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build-and-test
+    permissions:
+      contents: write
+    concurrency: publish-studio
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Studio-Windows
+          path: downloads
+      - name: Publish each version once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(python -c "import xml.etree.ElementTree as ET; print(ET.parse('edition/Studio.wxs').getroot()[0].attrib['Version'])")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Already released $tag"
+            exit 0
+          fi
+          cd downloads
+          sha256sum -c SHA256SUMS.txt
+          cd ..
+          cat > notes.md <<'EOF'
+          **Windows 11 · Testversion / Test build · Deutsch & English**
+
+          - **GlassDeskStudio.msi** – Empfohlen. Öffnen und über das Startmenü starten. / Recommended installer.
+          - **GlassDeskStudio-portable.zip** – Vollständig entpacken und GlassDeskStudio.exe starten. / Extract and run the EXE.
+          - **GlassDeskStudio.exe** – Einzelstart mit regulärem Benutzerprofil. / Standalone executable with the regular profile.
+
+          Nicht signiert / Unsigned. Einstellungen durch erneutes Starten öffnen. **Ctrl + Alt + X** restores the desktop.
+
+          [Changes](https://github.com/TobiasHeri/GlassDeskStudio/blob/main/CHANGELOG.md) · [Known limitations](https://github.com/TobiasHeri/GlassDeskStudio/blob/main/edition/EINSCHRAENKUNGEN.md)
+          EOF
+          gh release create "$tag" downloads/* --target "$GITHUB_SHA" --title "GlassDesk Studio $version" --notes-file notes.md

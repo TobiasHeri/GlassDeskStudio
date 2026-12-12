@@ -1,0 +1,116 @@
+# GlassDesk Studio
+
+**Windows 11 · Deutsch & English · Testversion**
+
+[**Windows-Installer herunterladen (.msi)**](https://github.com/TobiasHeri/GlassDeskStudio/releases/latest/download/GlassDeskStudio.msi) · [**Portable ZIP**](https://github.com/TobiasHeri/GlassDeskStudio/releases/latest/download/GlassDeskStudio-portable.zip) · [Alle Versionen und Prüfsummen](https://github.com/TobiasHeri/GlassDeskStudio/releases)
+
+Ein Glas-Dock für mehrere Bildschirme, eine anpassbare obere Leiste und animierter Matrix-Regen. Für den Einstieg lade den Installer herunter, öffne ihn und starte **GlassDesk Studio** über das Startmenü. Ein zweiter Start öffnet die Einstellungen. Der Download ist unsigniert. Bei Problemen mit der Taskleiste stellt **Strg + Alt + X** den Desktop wieder her.
+
+**English** · Download the Windows installer above or extract the portable ZIP and run `GlassDeskStudio.exe`. Launch again to open settings. Select English under General. This is an unsigned Windows 11 test build. Press **Ctrl + Alt + X** to restore the desktop. To quit, choose **Diagnostics → Exit Studio**.
+
+| Matrix Classic | Neon Purple |
+| --- | --- |
+| ![Matrix Classic](edition/messdaten/Matrix-Classic.png) | ![Neon Purple](edition/messdaten/Neon-Purple.png) |
+
+## Windows-Edition
+
+GlassDesk Studio 1.2.1 ist eine eigenständige Windows-Edition von GlassDesk 3.0. Sie ergänzt das Liquid-Glass-Dock um monitorbezogene Fenster, eigene Profile und einen unabhängigen Wiederherstellungsprozess für Änderungen an Explorer. Das Release ist eine **Testversion für Windows 11**. Die geprüften Konfigurationen und offenen Hardwaretests stehen im [Testbericht](edition/TESTBERICHT.md).
+
+## Obere Leiste in 1.2.1
+
+Unter **Einstellungen → Obere Leiste → Hintergrund-Apps und Pfeil** schaltest du die App-Symbole und das Menü ein. Der Pfeil nach unten erscheint auch bei wenigen Symbolen, sofern Platz vorhanden ist. Er öffnet die Liste der erkannten laufenden Hintergrund-Apps und bietet Zugriff auf die Studio-Einstellungen und **Studio beenden**. Studio liest die Benachrichtigungseinträge und gleicht sie mit laufenden Prozessen ab. Ausgeblendete Apps kannst du über einen Rechtsklick auf die freie Leiste unter **Anzeigen** wieder einblenden.
+
+Ein Linksklick auf ein App-Symbol holt das Fenster nach vorn. Ohne Fenster versucht Studio, die App über ihre Windows-App-Kennung, das WhatsApp- oder Teams-Protokoll oder ihre ausführbare Datei aufzurufen. Ein Rechtsklick oder das Untermenü im Pfeil bietet **Öffnen**, **Fenster schliessen** und bei geeigneten Apps **Beenden erzwingen…**. Versuche zuerst das normale Schliessen. Erzwingen beendet nach Bestätigung alle passenden Prozesse mit demselben Programmpfad in der Sitzung. Ungespeicherte Arbeit kann verloren gehen. Die Auswahl bildet keine herstellerspezifischen Windows-Traymenüs nach.
+
+Der Schalter mit den beiden Reglern sendet bei jedem Linksklick **Win + A** für die Windows-Schnelleinstellungen. Lasse dazu andere Modifikatortasten los.
+
+## GlassWallpaper
+
+Beende Lively und öffne **Studio → Einstellungen → Wallpaper**. Wähle ein Profil und aktiviere **GlassWallpaper aktivieren**. Für violett-pinken Zeichenregen wähle **Neon Purple**. Der Hintergrund ist standardmässig aus. [Anleitung, Messungen, Lizenzen und offene Windows-Tests](edition/GLASSWALLPAPER.md).
+
+## Starten
+
+| Variante | Verwendung |
+|---|---|
+| Installer | `GlassDeskStudio.msi` doppelklicken. Die Anwendung erscheint im Startmenü unter **GlassDesk Studio**. Der Standardpfad ist `%LOCALAPPDATA%\Programs\GlassDesk Studio`. |
+| Portable | `GlassDeskStudio-portable.zip` vollständig in einen beschreibbaren Ordner entpacken und `GlassDeskStudio.exe` starten. Die mitgelieferte Datei `portable.mode` aktiviert den portablen Betrieb. |
+| Einzelne EXE | `GlassDeskStudio.exe` startet ohne Installation. Ohne portable Markierungsdatei verwendet sie das reguläre Benutzerverzeichnis. |
+
+Die Windows-Fassung nutzt das klassische .NET Framework von Windows 11 und läuft mit den Rechten des angemeldeten Benutzers. Die Dateien sind unsigniert. Die Edition hat eine eigene MSI-Identität, einen eigenen Autostarteintrag und einen eigenen Einstellungsordner. Der Updater des Originalprojekts ist entfernt. Früher verwendete GlassDesk-Einstellungen werden nur bei einem bewusst ausgelösten Import eingelesen.
+
+## Zwei Monitore einrichten
+
+1. Studio starten. Ein Klick auf das Symbol im Infobereich oder ein zweiter Start der EXE öffnet die Einstellungen.
+2. Unter **Monitore** den Ultrawide anhand von Auflösung und Anzeigename auswählen. Kante, Ausrichtung, Randabstand, Icongrösse, Tönung und Sichtbarkeit einstellen. Die Zahlenwerte für Abmessungen beziehen sich auf logische Pixel bei 96 DPI.
+3. Den zweiten Monitor im Auswahlfeld wählen. **Nur lokale Fenster** beschränkt die laufenden Fenster auf diese Anzeige. **Gemeinsame angeheftete Apps** bestimmt, ob Änderungen an Pins zwischen Docks geteilt werden. **Dock auf diesem Monitor** steuert jede Ausgabe einzeln.
+4. Bei Bedarf unter **Obere Leiste** die Leiste einschalten. Höhe, Oberfläche und Auto-Hide lassen sich unter **Monitore** übersteuern. Die Leiste lässt sich auch allein verwenden. Der Explorer-Arbeitsbereich wird über eine AppBar reserviert.
+5. Den bevorzugten Stand unter **Profile** benennen. **Strg + Alt + P** wechselt zum nächsten Profil. **Erweitert → Layout exportieren** sichert das aktive Layout als Datei.
+
+Standardmässig bleiben Windows-Taskleiste und native Desktop-Icons sichtbar. Unter **Übersicht → Windows und Anmeldung** oder **Dock** kannst du **Windows-Taskleiste vollständig ausblenden** einschalten. Die Einstellung wirkt auf die aktuelle Windows-Sitzung. Ausschalten, Beenden oder **Strg + Alt + X** stellt die vorherige Sichtbarkeit wieder her. Die Windows-Einstellung für automatisches Ausblenden bleibt erhalten.
+
+Die Übersicht bietet direkte Einstiege zu Monitoren, Dock und Darstellung. Unter **Monitore** erscheinen die häufig verwendeten Optionen zuerst. Weitere Monitoroptionen lassen sich aufklappen und bleiben über die Suche erreichbar. **Strg + F** setzt den Fokus in die Suche.
+
+Beim Windows-Autostart erhält das Dock Vorrang. Die Desktop-Bereiche und bestimmte Wartungsaufgaben folgen nach etwa sechs Sekunden.
+
+## Dock, Glas und Desktop
+
+- Verknüpfungen über das Dock ziehen, um sie anzuheften. Angeheftete Einträge lassen sich verschieben und per Kontextmenü entfernen. Das Kontextmenü bietet Gruppen, eigene Icons und Befehle für geöffnete Fenster. Ein Klick auf eine App öffnet sie oder steuert vorhandene Fenster. DWM liefert die Vorschau unterstützter Fenster.
+- **Dock** steuert laufende Apps, Vorschauen und den optionalen Verlauf der letzten acht über das Dock gestarteten Anwendungen. Der Verlauf ist über das Dockmenü erreichbar.
+- **Monitore → Sichtbarkeit** bietet dauerhafte Anzeige, Auslösen am Rand, Überlappung, Maximierung, Vollbild und Inaktivität. Ein- und Ausblendverzögerungen werden pro Dock gespeichert.
+- **Darstellung** bietet Liquid Clear, Liquid Dark, Frosted Glass, Tinted Glass, Color Glass, OLED Black, Minimal und Custom. Die Vorschau in den Einstellungen verwendet das aktive Dock. **Leistung** steuert die Hintergrundabtastung und den Gaming-Modus. **Animationen** steuert Hover-Effekt, Geschwindigkeit und Zielbildrate.
+- **Desktop** organisiert Verknüpfungen in verschiebbaren Glasbereichen. Regeln und manuelle Zuweisungen steuern die Gruppierung. Jeder Bereich besitzt eigene Icongrössen. Eigene Desktop-Iconpakete sind Ordner mit PNG-Dateien, etwa `Editor.png` für `Editor.lnk`. Die Gestaltung erfolgt in Studio. Explorer kann währenddessen weiter seine normalen Icons anzeigen.
+- Das Einstellungsfenster bietet 14 durchsuchbare Kategorien. Änderungen werden gespeichert, Pfeiltasten am Zahlenfeld wirken sofort. Der runde Pfeil setzt eine einzelne Option zurück. **Rückgängig** hält bis zu zehn Layoutstände im geöffneten Fenster. Für einzelne übernommene Verwaltungsfunktionen öffnet Studio den erweiterten Dialog.
+
+## Daten, Beenden und Wiederherstellung
+
+| Zweck | Speicherort oder Bedienung |
+|---|---|
+| Einstellungen, Profile, Logs | `%LOCALAPPDATA%\GlassDesk Studio\` bzw. portabel `StudioData\` neben der EXE |
+| Aktives Layout | `settings.ini` und vorherige Generation `settings.ini.bak` |
+| Diagnose | **Diagnose → Ordner öffnen**. `studio.log` enthält Laufzeitfehler und Sitzungsereignisse. `Crashes\` enthält lokale Fehlerberichte. |
+| Explorer-Wiederherstellung | `%LOCALAPPDATA%\GlassDesk Studio\Shell\` enthält ausstehende Vorzustände pro Sitzung und Windows-Desktop. Installierte und portable Kopien teilen dieses Journal. |
+| Desktop retten | **Strg + Alt + X** oder **Diagnose → Desktop wiederherstellen** beendet die Dock- und Leistenintegration und stellt von Studio geänderte Shell-Zustände zurück. |
+| Beenden | Über den Infobereich, **Diagnose → Studio beenden** oder `GlassDeskStudio.exe --exit`. |
+| Sicherer Start | Bei geschlossenem Studio mit `GlassDeskStudio.exe --safe` starten. Nach einem unerwarteten Prozessende erscheint die Wiederherstellung beim nächsten Start automatisch. |
+| Ausstehende Wiederherstellung | Bei geschlossenem Studio führt `GlassDeskStudio.exe --recover` die gespeicherten Rückstellungen aus und beendet sich. |
+
+Bei **Neue Einstellungen** verschiebt der sichere Start die bisherigen Einstellungsdateien in einen Unterordner von `Recovery\`. Nach einem harten Prozessabbruch kann der Bericht nur den Sitzungsabbruch dokumentieren. Bei einer unbehandelten verwalteten Exception enthält er zusätzlich den verfügbaren Stacktrace. Berichte werden lokal gespeichert.
+
+Für ein Update Studio beenden und das aktuelle MSI öffnen. Bei der portablen Ausgabe zuerst den Ordner `StudioData` sichern und beim Ersetzen der Programmdateien beibehalten.
+
+Die MSI-Fassung lässt sich unter **Windows-Einstellungen → Apps → Installierte Apps** entfernen. Die Deinstallation beendet Studio, führt die Shell-Wiederherstellung aus und entfernt Programm, Startmenüeintrag und den eigenen Autostarteintrag. Persönliche Profile, Logs und Einstellungen bleiben für eine spätere Installation erhalten. Die portable Version zuerst beenden und danach ihren eigenen Programmordner entfernen. Separat gewählte Widgets können Internetdienste nutzen, etwa Wetter, GitHub oder Kalender-Feeds.
+
+## Bauen und testen
+
+Der Windows-Quellstand enthält `src\`, `assets\`, `edition\` und `build.bat`. Die aktuelle Fassung liegt auf GitHub.
+
+```powershell
+git clone https://github.com/TobiasHeri/GlassDeskStudio.git
+cd GlassDeskStudio
+.\build.bat
+.\edition\test.ps1
+.\edition\build.ps1 -TestMain UiChecks -TestFile edition/UiChecks.cs
+python .\edition\windows-smoke.py
+```
+
+Der Compiler liegt unter `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe`. Die EXE entsteht in `build\`. Python 3 mit Standardbibliothek wird nur für die Windows-Integrationstests und das Zusammenstellen des Downloadpakets benötigt. Den privaten Desktoptest in einer Sitzung ohne laufendes Studio ausführen. Er schaltet den Eingabedesktop nicht um.
+
+```powershell
+.\edition\build.ps1 -TestMain Bench -TestFile edition/Bench.cs
+.\build\Bench.exe
+python .\edition\windows-smoke.py --observe 600
+.\edition\package.ps1 -WixBin C:\Tools\wix314
+.\edition\installer-test.ps1
+.\edition\installer-test.ps1 -Running
+```
+
+Für das MSI werden `candle.exe` und `light.exe` aus WiX 3.14 benötigt. Der Installer-Test verwendet temporäre Programm- und Startmenüverzeichnisse und prüft auch die Deinstallation. Er benötigt ein Benutzerkonto ohne bestehende Studio-Installation oder ausstehende Wiederherstellung. Die Option `-Running` startet die installierte EXE auf einem privaten Testdesktop und prüft den geordneten Exit während der Deinstallation.
+
+Nach erfolgreichem MSI-Build erzeugt `edition/downloads.ps1` die öffentlichen Dateien und SHA-256-Prüfsummen. GitHub Actions testet Änderungen auf `main` und veröffentlicht bei einer neuen Versionsnummer automatisch eine neue Ausgabe. Bestehende Downloads derselben Version bleiben erhalten.
+
+## Quellen und Lizenz
+
+Der Windows-Code, das Anwendungsicon, Logo und die Sprachressourcen stammen aus dem MIT-lizenzierten Projekt von Stapc-svg. Die vier Uhrfotos sind zugeschnittene Budgie-Desktop-Hintergründe unter CC0. Die Laufzeit verwendet Framework- und Windows-Systembibliotheken. Die EXE enthält beide Lizenztexte und den Bildnachweis unter **Diagnose → Lizenzen und Bildnachweise**. MSI und portable Ausgabe legen die Lizenzdateien zusätzlich auf dem Datenträger ab. [Originalquellstand](https://github.com/Stapc-svg/GlassDesk/tree/9d92b19) · [MIT](LICENSE) · [Bildnachweis](assets/scenes/CREDITS.md) · [CC0](assets/scenes/LICENSE-CC0.txt)
+
+[Änderungen](CHANGELOG.md) · [Architektur](edition/ARCHITEKTUR.md) · [Quellcodeanalyse und Prioritäten](edition/AUDIT.md) · [Testbericht](edition/TESTBERICHT.md) · [Bekannte Einschränkungen](edition/EINSCHRAENKUNGEN.md)
+

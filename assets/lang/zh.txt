@@ -1,0 +1,839 @@
+# GlassDesk translation: English<TAB>translation. \n = new line. Missing lines stay in English.
+Stack with	堆叠到
+Next in stack	堆叠中的下一个
+Take out of stack	从堆叠中取出
+Stack them	堆叠它们
+No, just put it here	不，放在这里就行
+Settings	设置
+Show	显示
+Hide	隐藏
+ panels    Ctrl+Alt+G	 面板    Ctrl+Alt+G
+Find on desktop…    Ctrl+Alt+F	在桌面上查找…    Ctrl+Alt+F
+New fence…	新建分区…
+Add a rule…	添加规则…
+Edit note	编辑便签
+Organize desktop…	整理桌面…
+Rescan desktop	重新扫描桌面
+Check for updates	检查更新
+Exit GlassDesk	退出 GlassDesk
+Change event…	更改事件…
+Another quote	换一句
+Open profile	打开主页
+Change username…	更改用户名…
+Refresh now	立即刷新
+Play / pause	播放 / 暂停
+Next song	下一首
+Previous song	上一首
+Volume mixer	音量合成器
+Resume	继续
+Pause (don't remember copies)	暂停（不记录复制内容）
+Clear history	清除历史
+Start / pause	开始 / 暂停
+Reset	重置
+Edit list	编辑列表
+Clear finished tasks	清除已完成任务
+Refresh	刷新
+Change city…	更改城市…
+Use °C	使用 °C
+Use °F	使用 °F
+Next photo	下一张照片
+Choose folder…	选择文件夹…
+ seconds	 秒
+Use 12-hour time	使用 12 小时制
+Use 24-hour time	使用 24 小时制
+Reset size	重置大小
+Hide this widget	隐藏此小组件
+Settings…	设置…
+Clipboard	剪贴板
+Today	今天
+Close stack	收起堆叠
+Open stack	展开堆叠
+Turn off stacks	关闭堆叠功能
+Open	打开
+Empty Recycle Bin	清空回收站
+Show in File Explorer	在文件资源管理器中显示
+Copy path	复制路径
+Move to fence	移到分区
+Back to 	移回 
+Delete (Recycle Bin)	删除（回收站）
+Properties	属性
+Expand	展开
+Roll up	收起
+Rename…	重命名…
+Color	颜色
+Icon size	图标大小
+Stop rolling up by itself	停止自动收起
+Roll up until I point at it	收起，鼠标指向时展开
+Sort by	排序方式
+Add a rule for this fence…	为此分区添加规则…
+Open folder	打开文件夹
+Remove this fence	移除此分区
+Delete this fence	删除此分区
+Open Desktop folder	打开桌面文件夹
+Hide this category	隐藏此类别
+Enter to copy	按 Enter 复制
+Switch to the {0} theme	切换到 {0} 主题
+Open Settings	打开设置
+Organize desktop	整理桌面
+Hide or show all panels	显示或隐藏所有面板
+Make a new fence	新建分区
+Dark mode	深色模式
+Light mode	浅色模式
+GlassDesk command	GlassDesk 命令
+Search the web for "{0}"	在网上搜索“{0}”
+Search your desktop and apps…	搜索桌面和应用…
+Your desktop is empty	桌面是空的
+Nothing on your desktop matches "{0}"	桌面上没有与“{0}”匹配的内容
+Drag an app onto a fence to add it	把应用拖到分区上即可添加
+All	全部
+Desktop	桌面
+Apps	应用
+Fences	分区
+Your files sorted into glass boxes. Drag a fence's edge to resize it.	文件自动整理进玻璃分区。拖动分区边缘即可调整大小。
+Widgets	小组件
+Clock, weather, music, to-dos and more. Right-click one for options.	时钟、天气、音乐、待办等等。右键单击查看选项。
+Quick search	快速搜索
+Press Ctrl + Alt + F to find and open anything on your desktop.	按 Ctrl + Alt + F 查找并打开桌面上的任何内容。
+Themes	主题
+26 looks, from GlassDesk glass to Mica and Acrylic. Settings → Appearance.	26 种外观，从 GlassDesk 玻璃到 Mica 和 Acrylic。设置 → 外观。
+Welcome to GlassDesk	欢迎使用 GlassDesk
+Your desktop, organized in beautiful glass.	你的桌面，整理成精美的玻璃。
+Get started	开始使用
+NOW PLAYING	正在播放
+PAUSED	已暂停
+LAST PLAYED	上次播放
+MUSIC	音乐
+Ticked files go into their fence. Unticked files go to an "Unsorted" fence.	勾选的文件放入对应分区，未勾选的文件放入“未分类”分区。
+Cancel	取消
+Start organizing · 	开始整理 · 
+Desktop organizer	桌面整理工具
+show / hide panels	显示 / 隐藏面板
+General	常规
+Language	语言
+same as Windows	跟随 Windows
+The language of menus, Settings and widgets	菜单、设置和小组件使用的语言
+Startup	启动
+Start with Windows	随 Windows 启动
+Show / hide shortcut	显示 / 隐藏快捷键
+Quick search shortcut	快速搜索快捷键
+Behavior	行为
+Lock positions	锁定位置
+Keep behind windows	保持在窗口后面
+Open with a single click	单击打开
+Appearance	外观
+Windows themes	Windows 主题
+Theme	主题
+Mode	模式
+Accent color	强调色
+Match my wallpaper	匹配我的壁纸
+Glass	玻璃
+Frosted	磨砂
+Blur	模糊
+Clear	透明
+See-through	通透
+Glass style	玻璃样式
+Glass tint	玻璃色调
+Corner radius	圆角半径
+Panel size	面板大小
+Wallpaper changer	壁纸切换
+Change my wallpaper	自动更换壁纸
+Folder	文件夹
+Choose…	选择…
+Change every	更换间隔
+Next wallpaper	下一张壁纸
+Next	下一张
+Size	大小
+Resize any widget	调整任意小组件大小
+Reset all sizes	全部重置大小
+Clock	时钟
+Show seconds	显示秒
+Photos	照片
+Drawn sky	手绘天空
+Off	关闭
+Clock background	时钟背景
+24-hour time	24 小时制
+More widgets	更多小组件
+System monitor	系统监视器
+Calendar	日历
+Notes	便签
+To-do list	待办清单
+Music	音乐
+Quote of the day	每日一句
+GitHub stats	GitHub 统计
+GitHub username	GitHub 用户名
+Change…	更改…
+Network meter	网速表
+Focus timer	专注计时器
+Countdown	倒计时
+Weather	天气
+Weather picture	天气图片
+City	城市
+Use °F and mph	使用 °F 和 mph
+Photo frame	相框
+Change photo every	照片更换间隔
+Layout	布局
+Layout for each monitor setup	为每种显示器布局记住位置
+Group widgets	小组件分组
+Reset widget positions	重置小组件位置
+Organizer	整理
+Desktop fences	桌面分区
+Show desktop fences	显示桌面分区
+Hide empty fences	隐藏空分区
+Hide Windows desktop icons	隐藏 Windows 桌面图标
+Stack similar files	堆叠同类文件
+Preview…	预览…
+Your fences	你的分区
+Rename	重命名
+Delete	删除
+New fence	新建分区
+Rules	规则
+Add a rule	添加规则
+Add rule…	添加规则…
+Find & sort	查找和排序
+Open search	打开搜索
+Sort a fence	分区排序
+Drag & drop	拖放
+Between fences	在分区之间
+Into a folder	拖入文件夹
+From / to File Explorer	从 / 到文件资源管理器
+Recycle Bin	回收站
+Categories	类别
+Folder fences	文件夹分区
+Remove	移除
+Add a folder	添加文件夹
+Add folder…	添加文件夹…
+Rescan	重新扫描
+Reset fence layout	重置分区布局
+Performance	性能
+Right now	当前
+Save power	节能
+Low power mode	低功耗模式
+Pause during full-screen apps	全屏应用时暂停
+Trim memory when idle	空闲时释放内存
+How it stays light	为什么这么轻
+No animation loops	没有动画循环
+Event-based organizer	基于事件的整理
+Native code	原生代码
+About	关于
+Shortcuts & tips	快捷键和技巧
+Ctrl + Alt + G	Ctrl + Alt + G
+Drag a title bar	拖动标题栏
+Double-click a fence title	双击分区标题
+Right-click	右键单击
+Ctrl + Alt + F	Ctrl + Alt + F
+Updates	更新
+Version	版本
+Check now	立即检查
+Check automatically	自动检查
+Updates come from	更新来源
+Backup & sync	备份和同步
+Save my layout	保存我的布局
+Export…	导出…
+Load a layout	加载布局
+Import…	导入…
+Daily backups	每日备份
+Backups folder	备份文件夹
+App	应用
+Settings file	设置文件
+Exit	退出
+Good night	晚安
+Good morning	早上好
+Good afternoon	下午好
+Good evening	晚上好
+System	系统
+live	实时
+CPU	CPU
+double-click to edit	双击编辑
+Partly cloudy	多云
+Cloudy	阴天
+Fog	雾
+Drizzle	毛毛雨
+Rain	雨
+Snow	雪
+Thunderstorm	雷雨
+Loading…	正在加载…
+Double-click to choose your city	双击选择你的城市
+Feels	体感
+Humidity	湿度
+Wind	风
+Sunrise	日出
+Sunset	日落
+To-do	待办
+Nothing to do. Double-click to add tasks.	没有待办事项。双击添加任务。
+Double-click to choose a folder of photos	双击选择照片文件夹
+Double-click to count down to a birthday, a trip or the holidays	双击设置生日、旅行或节日的倒计时
+GitHub	GitHub
+Last 14 days	最近 14 天
+Network	网络
+Apps & Shortcuts	应用和快捷方式
+Folders	文件夹
+Documents	文档
+Images	图片
+Music & Video	音乐和视频
+Archives	压缩包
+Other files	其他文件
+medium	中
+Can't reach the weather service – trying again in a minute	无法连接天气服务 – 一分钟后重试
+The weather service sent something unexpected	天气服务返回了异常数据
+Unsorted	未分类
+How GlassDesk starts and behaves.	GlassDesk 如何启动和运行。
+Launch GlassDesk automatically when you sign in	登录时自动启动 GlassDesk
+Press Ctrl + Alt + G to show or hide every panel	按 Ctrl + Alt + G 显示或隐藏所有面板
+Press Ctrl + Alt + F to find anything on your desktop	按 Ctrl + Alt + F 在桌面上查找任何内容
+Stop panels from being moved or resized by accident	防止面板被意外移动或调整大小
+Panels stay on the desktop, underneath your apps	面板留在桌面上，位于应用下方
+Open fence items with one click instead of a double-click	单击即可打开分区中的项目，无需双击
+Glass, colors and size of everything on your desktop.	桌面上所有内容的玻璃效果、颜色和大小。
+Auto follows Windows	自动跟随 Windows
+Highlights and bars	高亮和进度条
+Picks the accent color from your wallpaper, and changes with it	从壁纸中提取强调色，并随壁纸变化
+{0}%  ·  lower is clearer glass	{0}%  ·  越低玻璃越透明
+{0} px	{0} 像素
+{0}%  ·  scales text, icons and widgets	{0}%  ·  缩放文字、图标和小组件
+Rotates your desktop background from a folder of pictures	从图片文件夹中轮换桌面背景
+{0} minutes	{0} 分钟
+Skip to the next picture now	立即切换到下一张图片
+Small glass widgets that live on your desktop.	桌面上的玻璃小组件。
+Drag its bottom-right corner. Everything inside grows with it.	拖动右下角，里面的内容会一起放大。
+Time, date and a friendly greeting	时间、日期和问候语
+Updates every second (otherwise once a minute)	每秒更新（否则每分钟一次）
+Changes with the time of day: morning, day, sunset and night	随一天中的时间变化：早晨、白天、日落和夜晚
+Turn off for 12-hour time with AM / PM	关闭则使用带 AM / PM 的 12 小时制
+CPU, memory, disk and battery	CPU、内存、磁盘和电池
+Month view — click the arrows to change month	月视图 — 点击箭头切换月份
+A sticky note — double-click it to write	便利贴 — 双击即可书写
+Tick tasks off right on the desktop — double-click to edit the list	直接在桌面上勾选任务 — 双击编辑清单
+Rings for how much of the day, week, month and year has passed	用圆环显示今天、本周、本月和今年已过去多少
+The last things you copied; click one to copy it again. Kept in memory only, never saved	你最近复制的内容；点击即可再次复制。只保存在内存中，从不存盘
+The song that's playing — or the last one you listened to	正在播放的歌曲 — 或你上次听的那首
+A new quote every morning — double-click for another	每天早上一句新名言 — 双击换一句
+Stars, followers, repos and your last 14 days	星标、关注者、仓库和你最近 14 天
+Public data only, no sign-in needed	仅公开数据，无需登录
+Live download and upload speed	实时下载和上传速度
+Pomodoro: 	番茄钟： 
+Days left until a birthday, a trip or the holidays	距离生日、旅行或节日还有几天
+Today and the next days, from Open-Meteo or wttr.in (free, no account)	今天和接下来几天，来自 Open-Meteo 或 wttr.in（免费，无需账户）
+A sky that matches the weather (sun, clouds, rain, storm, snow, fog, night) fading into the glass	与天气相符的天空（晴、云、雨、雷暴、雪、雾、夜晚），渐隐融入玻璃
+Turn off for °C and km/h	关闭则使用 °C 和 km/h
+Shows your pictures one at a time — click the arrow for the next one	逐张显示你的照片 — 点击箭头看下一张
+Right-click a widget → Group with, then scroll over it to switch	右键单击小组件 → 分组，然后在上面滚动切换
+Move all widgets back to the right side of the screen	把所有小组件移回屏幕右侧
+Your desktop files, sorted into glass fences automatically.	桌面文件自动整理进玻璃分区。
+Group desktop items by type	按类型分组桌面项目
+Only show a fence when it has something in it	分区里有内容时才显示
+Recommended: the fences replace the normal icons, so nothing overlaps	推荐：分区代替普通图标，不会重叠
+4 or more files of the same type become one stack — click it to open	4 个及以上同类文件合成一个堆叠 — 点击打开
+See where every file goes and pick which ones to sort	查看每个文件的去向，并选择要整理的文件
+Make your own fence, then drag icons into it	创建你自己的分区，然后把图标拖进去
+For example: *.pdf goes to School, Screenshot* goes to Images	例如：*.pdf 放入“学校”，Screenshot* 放入“图片”
+Press Ctrl + Alt + F, type a few letters and press Enter to open	按 Ctrl + Alt + F，输入几个字母，按 Enter 打开
+Right-click a fence's title and choose Sort by: name, type, date or size	右键单击分区标题，选择排序方式：名称、类型、日期或大小
+Drag an icon to another fence to keep it there	把图标拖到另一个分区，它就会留在那里
+Drop an icon on a folder to move it inside (hold Ctrl to copy)	把图标放到文件夹上即可移入（按住 Ctrl 复制）
+Drag files in from Explorer, or drag icons out to Explorer and other apps	从资源管理器拖入文件，或把图标拖到资源管理器和其他应用
+Drop an icon on the Recycle Bin to delete it	把图标放到回收站上即可删除
+Show any folder (Downloads, a project…) as its own fence	把任意文件夹（下载、项目…）显示为单独的分区
+GlassDesk watches for changes, but you can refresh now	GlassDesk 会自动监视变化，你也可以立即刷新
+Put all fences back in a tidy column	把所有分区排回整齐的一列
+GlassDesk is built to stay out of the way.	GlassDesk 设计得不打扰你。
+Refresh the system monitor every 5 seconds instead of 2	系统监视器每 5 秒刷新一次，而不是 2 秒
+No updates at all while you play games or watch videos	玩游戏或看视频时完全不更新
+Give unused memory back to Windows every few minutes	每隔几分钟把未用的内存还给 Windows
+Panels are redrawn only when something actually changes	只有内容真正变化时才重绘面板
+Windows tells GlassDesk when desktop files change — no polling	桌面文件变化时由 Windows 通知 GlassDesk — 无需轮询
+A single small .exe using the built-in .NET Framework — no browser engine	一个小巧的 .exe，使用内置的 .NET Framework — 没有浏览器引擎
+GlassDesk — a light, glassy desktop organizer for Windows.	GlassDesk — 一款轻巧的玻璃风格 Windows 桌面整理工具。
+Show or hide all panels	显示或隐藏所有面板
+Move a fence. Drag the bottom-right corner to resize it	移动分区。拖动右下角调整大小
+Roll the fence up / down	收起 / 展开分区
+Menus for items, fences and widgets	项目、分区和小组件的菜单
+Find anything on your desktop	查找桌面上的任何内容
+Look for a new version once a day and let you know	每天检查一次新版本并通知你
+Fences, rules, widgets and look in one .glassdesk file	分区、规则、小组件和外观都在一个 .glassdesk 文件中
+From a backup, or to copy your setup to another PC	从备份恢复，或把设置复制到另一台电脑
+Keeps the last 7 days, just in case	保留最近 7 天，以防万一
+Closes all panels and the tray icon	关闭所有面板和托盘图标
+Quote	名言
+Copy some text anywhere and it shows up here.\nClick it later to copy it again.	在任何地方复制文字，它都会显示在这里。\n稍后点击即可再次复制。
+Week {0}	第 {0} 周
+H {0}°  L {1}°	高 {0}°  低 {1}°
+Frosted navy glass with a soft glow	柔光海军蓝磨砂玻璃
+Deep violet glass	深紫色玻璃
+Teal water and cyan light	青色海水与蓝光
+Warm coral evening glow	温暖的珊瑚色晚霞
+Green glass, fresh and calm	绿色玻璃，清新宁静
+Soft pink and lilac	柔和的粉色与淡紫
+Northern lights, teal to purple	北极光，从青到紫
+Icy white glass	冰白玻璃
+Glowing coals, red and amber	发光的炭火，红与琥珀
+Light lilac glass	浅紫色玻璃
+Cool, fresh and light	清凉、清新、明亮
+Calm and mostly solid	沉静，基本不透明
+Fully blurred, see-through	完全模糊，通透
+Deeper, darker Mica	更深更暗的 Mica
+Default light	默认浅色
+Default dark	默认深色
+Blue Windows 11 flower	蓝色 Windows 11 花朵
+Purple light, soft acrylic	紫色光，柔和亚克力
+Warm orange morning	温暖的橙色清晨
+Fresh blue-green waves	清新的蓝绿波浪
+Dark with deep pink motion	深色配深粉动感
+Bright, flat and rounded	明亮、扁平、圆润
+Black glass with a glowing edge	黑色玻璃配发光边缘
+Quiet gray, no color	安静的灰色，无彩色
+Warm, solid and easy to read	温暖、不透明、易读
+The original GlassDesk 1.7 look	GlassDesk 1.7 的原始外观
+Disk	磁盘
+free	可用
+Tomorrow	明天
+Nothing coming up	近期没有日程
+That link isn't a calendar (.ics) link	这个链接不是日历 (.ics) 链接
+Can't reach your calendar – trying again soon	无法连接你的日历 – 稍后重试
+Paste your calendar's iCal (.ics) link — several links can be separated by spaces	粘贴日历的 iCal (.ics) 链接 — 多个链接用空格分隔
+Change calendar link…	更改日历链接…
+Connect a calendar…	连接日历…
+Disconnect calendar	断开日历
+System drives	系统磁盘
+Show every internal and USB drive, not just the Windows drive	显示所有内置和 USB 磁盘，而不只是 Windows 所在磁盘
+Online calendar	在线日历
+Connected — your events show as dots and the next ones below	已连接 — 有日程的日期显示圆点，下方显示接下来的日程
+Google, Outlook or iCloud: paste the calendar's private iCal (.ics) link	Google、Outlook 或 iCloud：粘贴日历的私密 iCal (.ics) 链接
+Connect…	连接…
+Game screenshots	游戏截图
+Found {0}: Xbox Game Bar, NVIDIA or Windows screenshot folders	找到 {0} 个：Xbox Game Bar、NVIDIA 或 Windows 截图文件夹
+Xbox Game Bar, NVIDIA and Windows screenshot folders are already shown, or none were found	Xbox Game Bar、NVIDIA 和 Windows 截图文件夹已显示，或没有找到
+Add them	添加
+Style	样式
+macOS	macOS
+No picture	无图片
+Widget style	小组件样式
+Mixed — right-click a widget › Style to change just that one	混合 — 右键单击小组件 › 样式，只更改那一个
+For all widgets — or right-click one › Style to change just that one	所有小组件 — 或右键单击某个 › 样式，只更改那一个
+Your desktop	你的桌面
+Live preview	实时预览
+Updates as you change things — point at a panel to see its name	更改设置时即时更新 — 鼠标指向面板可查看名称
+Click a widget to add or remove it	点击小组件即可添加或移除
+No widget matches	没有匹配的小组件
+Liquid glass	液态玻璃
+Liquid	液态
+Liquid: clear glass that bends the wallpaper at its edges	液态：透明玻璃，边缘会弯曲壁纸
+Regular	常规
+Liquid glass type	液态玻璃类型
+Regular is a little frosted and easy to read; Clear shows the most of your wallpaper	常规略带磨砂、易于阅读；清透能看到最多的壁纸
+Melt nearby panels together	让相邻面板融合在一起
+Liquid glass panels close to each other join with a liquid bridge, like drops of water	彼此靠近的液态玻璃面板会像水滴一样以液体桥相连
+Liquid glass bends and blurs your wallpaper through every panel. To do that, GlassDesk keeps extra copies of your wallpaper in memory, so it uses more RAM (about 100–200 MB more, depending on your screen size).\n\nTurn on liquid glass?	液态玻璃会让每个面板中的壁纸弯曲和模糊。为此 GlassDesk 会在内存中保留壁纸的额外副本，因此会多占用内存（大约多 100–200 MB，取决于屏幕大小）。\n\n要开启液态玻璃吗？
+Real bending, frosted glass like Apple's. Settings → Appearance → Glass style → Liquid.	真实弯曲的磨砂玻璃，像 Apple 一样。设置 → 外观 → 玻璃样式 → 液态。
+A style for each widget	每个小组件都有自己的样式
+Right-click a widget → Style. Notes, Reminders, rings, gauges and more.	右键单击小组件 → 样式。便签、提醒事项、圆环、仪表等。
+See it before you add it	添加前先看到
+Live desktop preview in Settings, and a Widgets tab in quick search (Ctrl + Alt + F).	设置中的实时桌面预览，以及快速搜索中的小组件标签（Ctrl + Alt + F）。
+Smarter widgets	更聪明的小组件
+Online calendar, every drive in System, game screenshot fences, clipboard and 3 new languages.	在线日历、系统中的所有磁盘、游戏截图分区、剪贴板和 3 种新语言。
+Welcome to GlassDesk 2.0	欢迎使用 GlassDesk 2.0
+Here's what's new — all made from your ideas.	这些是新功能 — 都来自你们的想法。
+My photos	我的照片
+My clock photos	我的时钟照片
+Pick a folder with your own pictures	选择一个装有你自己图片的文件夹
+Choose a folder with your photos for the clock	为时钟选择一个照片文件夹
+Choose my clock photos…	选择我的时钟照片…
+Roll up all widgets	收起所有小组件
+Expand all widgets	展开所有小组件
+Your own photos — a new one every 30 minutes	你自己的照片 — 每 30 分钟换一张
+Quick settings	快速设置
+Game stats	游戏数据
+Wi-Fi	Wi-Fi
+Bluetooth	蓝牙
+Dark mode	深色模式
+Sound	声音
+Muted	已静音
+No sound device	没有音频设备
+This screen can't be dimmed from here	无法在此调节此屏幕亮度
+GPU	GPU
+GPU memory	显存
+GPU temp	GPU 温度
+Fan	风扇
+PC temp	电脑温度
+Graphics card	显卡
+Peek at desktop    Ctrl+Alt+Space	查看桌面    Ctrl+Alt+空格
+Tidy up old files…	整理旧文件…
+Tidy up old files	整理旧文件
+Peek shortcut	查看桌面快捷键
+Press Ctrl + Alt + Space to bring your fences and widgets over your apps	按 Ctrl + Alt + 空格，将围栏和小组件显示在应用上方
+Double-click to hide everything	双击隐藏所有内容
+Double-click an empty spot on the desktop to hide every panel and icon. Double-click again to bring them back	双击桌面空白处隐藏所有面板和图标，再次双击即可恢复
+Volume, brightness, Wi-Fi, Bluetooth, dark mode and mute	音量、亮度、Wi-Fi、蓝牙、深色模式和静音
+Graphics card load, memory and temperature, CPU and PC temperature	显卡负载、显存和温度，CPU 和电脑温度
+Smart cleanup	智能清理
+Suggest tidying old files	建议整理旧文件
+Once a week, if there's a lot to tidy. Nothing moves until you say yes	每周一次（如果有很多需要整理）。在你同意之前不会移动任何文件
+Old screenshots	旧截图
+Old installers	旧安装程序
+Forgotten desktop files	被遗忘的桌面文件
+Big old downloads	大型旧下载
+Look now	立即查看
+Review…	查看…
+Undo last tidy-up	撤销上次整理
+Undo	撤销
+Undone	已撤销
+{0} files are back where they were.	{0} 个文件已恢复原位。
+Not now	以后再说
+Tidy	整理
+files	个文件
+files ticked	个文件已勾选
+Nothing ticked	未勾选
+Done	完成
+Tidied {0} files.	已整理 {0} 个文件。
+{0} went to the Recycle Bin.	{0} 已移至回收站。
+Nothing has moved. Untick anything you want to keep, then press Tidy.	尚未移动任何文件。取消勾选要保留的文件，然后点击“整理”。
+Files go to folders you can open any time, and Undo puts them back.	文件会移到随时可打开的文件夹，撤销可将其放回。
+Changed your mind? Undo puts every moved file back.	改变主意了？撤销会把所有移动的文件放回。
+Nothing to tidy	无需整理
+Your desktop, Downloads and screenshots look tidy already.	你的桌面、下载和截图已经很整洁了。
+GlassDesk can tidy {0} old files	GlassDesk 可以整理 {0} 个旧文件
+Nothing moves until you say yes. Click to see them.	在你同意之前不会移动任何文件。点击查看。
+{0} months old	{0} 个月前
+{0} weeks old	{0} 周前
+{0} days old	{0} 天前
+Double-click the desktop	双击桌面
+GlassDesk {0} is here	GlassDesk {0} 来了
+What's new since version {0}, the one you had.	自你之前的 {0} 版本以来的新功能。
+Got it	知道了
+Welcome to GlassDesk {0}	欢迎使用 GlassDesk {0}
+A few things to try first.	先试试这些。
+Double-click to hide all	双击隐藏全部
+Double-click an empty spot on the desktop for a clean wallpaper. Again to bring it back.	双击桌面空白处只显示壁纸，再次双击恢复。
+Peek at your desktop	查看桌面
+Ctrl + Alt + Space brings your fences and widgets over your apps. Esc puts them back.	Ctrl + Alt + 空格将围栏和小组件显示在应用上方，Esc 返回。
+Quick settings widget	快速设置小组件
+Volume, brightness, Wi-Fi, Bluetooth, dark mode and mute, right on the desktop.	在桌面上直接调节音量、亮度、Wi-Fi、蓝牙、深色模式和静音。
+Game stats widget	游戏数据小组件
+GPU load, graphics memory, temperatures and CPU. Turn it on in Settings › Widgets.	GPU 负载、显存、温度和 CPU。在 设置 › 小组件 中开启。
+Tray icon › Tidy up old files. Nothing moves until you press Tidy, and Undo puts it back.	托盘图标 › 整理旧文件。点击“整理”前不会移动任何文件，撤销可放回。
+No more false virus warnings	不再误报病毒
+The music widget no longer uses a hidden script, so antivirus apps stop flagging GlassDesk.	音乐小组件不再使用隐藏脚本，杀毒软件不会再误报 GlassDesk。
+Quick search in liquid glass	液态玻璃快速搜索
+Every app sits on its own little glass tile (Ctrl + Alt + F).	每个应用都有自己的玻璃小方块（Ctrl + Alt + F）。
+The real album cover	真实专辑封面
+The music widget shows the cover of what's playing, with the record sliding out.	音乐小组件显示正在播放的封面，唱片会滑出。
+Your own clock photos	自己的时钟照片
+Clock background › My photos. A new picture every 30 minutes.	时钟背景 › 我的照片。每 30 分钟换一张。
+Roll up widgets	收起小组件
+Right-click a widget › Roll up to shrink it to a small bar.	右键小组件 › 收起，缩成一个小条。
+And also	另外
+What's new	新功能
+See what the last updates added	查看最近更新的内容
+Show	显示
+Small	小
+Medium	中
+Large	大
+Custom size	自定义大小
+Now	现在
+No more events today	今天没有更多活动
+Small, Medium and Large	小、中、大
+Right-click a widget or a fence and pick a size, like widgets on an iPhone.	右键点击小组件或围栏并选择大小，就像 iPhone 小组件一样。
+1 fence in the dock	程序坞中有 1 个围栏
+1 item	1 个项目
+7 looks, from clear glass to aurora	7 种外观，从透明玻璃到极光
+A fence	围栏
+A folder…	文件夹…
+A thin bright line around the dock	程序坞周围的一条细亮线
+A widget	小组件
+Add a fence…	添加围栏…
+Add a folder…	添加文件夹…
+Add an app…	添加应用…
+Add to the dock	添加到程序坞
+Add “{0}” to the dock	将“{0}”添加到程序坞
+All files	所有文件
+Always	始终
+An app…	应用…
+Apps and shortcuts	应用和快捷方式
+Apps and windows	应用和窗口
+Apps that are open but not in the dock appear after yours	已打开但不在程序坞中的应用显示在你的应用之后
+Apps, open windows, fences and widgets at the bottom. Right-click it for options.	底部的应用、窗口、围栏和小组件。右键单击查看选项。
+Aurora	极光
+Auto-hide	自动隐藏
+Back to the desktop	放回桌面
+Battery	电池
+Bottom	底部
+Bottom is the usual place	通常放在底部
+Bounce	弹跳
+CPU and memory	CPU 和内存
+Change it any time in Settings › Dock.	随时可在 设置 › 程序坞 中更改。
+Choose a folder for the dock	为程序坞选择一个文件夹
+Click a folder in the dock to see its newest files	单击程序坞中的文件夹查看最新文件
+Close all {0} windows	关闭全部 {0} 个窗口
+Close window	关闭窗口
+Corners	圆角
+Dark	深色
+Date	日期
+Dock	程序坞
+Dock settings…	程序坞设置…
+Dots under open apps	已打开应用下方的圆点
+Downloads	下载
+Drag a fence by its title onto the dock. Click it there to open it.	按标题将围栏拖到程序坞。在那里单击即可打开。
+Drag a fence or widget onto it	把围栏或小组件拖上去
+Empty — drop files here	空 — 将文件拖到这里
+Every fence is in the dock	所有围栏都已在程序坞中
+Fences in the dock	程序坞中的围栏
+Fences tidy your desktop	围栏整理你的桌面
+Focus timer — click to pause	专注计时器 — 单击暂停
+Focus timer — click to start	专注计时器 — 单击开始
+Follow Windows	跟随 Windows
+Frosted glass	磨砂玻璃
+Glass edge	玻璃边缘
+GlassDesk settings	GlassDesk 设置
+GlassDesk: everything is back	GlassDesk：一切已恢复
+Grow	放大
+Hide until I point at the edge	在我指向边缘前隐藏
+Hide when a window needs the space	窗口需要空间时隐藏
+Hides the taskbar while the dock is on. Ctrl + Alt + X always brings it back	程序坞开启时隐藏任务栏。Ctrl + Alt + X 随时恢复
+Hover effect	悬停效果
+Icons are sorted by type. Drag a fence's title onto the dock to keep it there.	图标按类型排列。把围栏标题拖到程序坞即可放在那里。
+If something goes wrong	如果出现问题
+If something looks wrong, it turns the dock off and brings the taskbar and panels back.	如果显示不对，它会关闭程序坞并恢复任务栏和面板。
+It lives in the dock and opens with a click.	它会留在程序坞中，单击即可打开。
+Keep in the dock	保留在程序坞
+Keep its space free	保留其空间
+Left	左侧
+Left, bottom or right, 7 looks, auto-hide, groups.	左侧、底部或右侧，7 种外观，自动隐藏，分组。
+Light	浅色
+Light falling on the glass from above	从上方照在玻璃上的光
+Live window previews	实时窗口预览
+Lock the dock	锁定程序坞
+Look	外观
+Magnification	放大倍数
+Magnify	放大
+Magnify: icons grow near the mouse	放大：鼠标附近的图标会变大
+Make it yours	按你的喜好
+Maximized windows stop above the dock instead of going under it	最大化的窗口停在程序坞上方，而不是被它遮住
+Meet the GlassDesk dock	认识 GlassDesk 程序坞
+Midnight	午夜
+Minimized	已最小化
+Move {0} to the Recycle Bin?	将 {0} 移到回收站？
+Names	名称
+Network speed	网速
+New in this update. Your apps, fences and widgets in one glass bar.	本次更新新增。你的应用、围栏和小组件都在一条玻璃栏中。
+New window	新建窗口
+None	无
+None yet	暂无
+Nothing playing	没有播放内容
+Now playing	正在播放
+One dot per window; a colored bar for the app in front	每个窗口一个圆点；前台应用显示彩色条
+Open and switch apps	打开和切换应用
+Open apps stay in the dock	已打开的应用会留在程序坞
+Or drag a program or shortcut from File Explorer onto the dock	也可以从文件资源管理器把程序或快捷方式拖到程序坞
+Point at an open app in the dock to see its windows. Click one to switch to it.	指向程序坞中已打开的应用即可看到它的窗口。单击即可切换。
+Point at an open app to see its windows live.	指向已打开的应用即可实时查看其窗口。
+Point at an open app to see its windows; click one to switch, Esc to close	指向已打开的应用查看窗口；单击切换，Esc 关闭
+Position on screen	屏幕位置
+Problem? Ctrl + Alt + X	有问题？Ctrl + Alt + X
+Put back the first dock: Start, your apps, two widgets, Downloads and the Recycle Bin	恢复初始程序坞：开始、你的应用、两个小组件、下载和回收站
+Put in the dock	放入程序坞
+Remove from the dock	从程序坞移除
+Rename group	重命名分组
+Rename group…	重命名分组…
+Replace the Windows taskbar	替代 Windows 任务栏
+Rescue key: Ctrl + Alt + X	救援快捷键：Ctrl + Alt + X
+Rescue now	立即恢复
+Rescue: dock off, taskbar back    Ctrl+Alt+X	救援：关闭程序坞，恢复任务栏    Ctrl+Alt+X
+Reset dock	重置程序坞
+Reset the dock to how it started? Fences in the dock go back to the desktop.	将程序坞重置为初始状态？程序坞中的围栏会回到桌面。
+Right	右侧
+Shine	光泽
+Show an app's name when you point at it	指向应用时显示名称
+Show open apps	显示已打开的应用
+Show the dock	显示程序坞
+Smart	智能
+Something wrong? Ctrl + Alt + X	出问题了？Ctrl + Alt + X
+Start	开始
+Start button	开始按钮
+Start over	重新开始
+Stop icons from being moved or removed by accident	防止意外移动或移除图标
+Take out of the group	移出分组
+The GlassDesk dock	GlassDesk 程序坞
+The dock is off and the taskbar is back. Turn the dock on again in Settings › Dock.	程序坞已关闭，任务栏已恢复。可在 设置 › 程序坞 中重新开启。
+Themes, liquid glass and a style for each widget. Right-click a widget → Style.	主题、液态玻璃，每个小组件都有自己的风格。右键单击小组件 → 风格。
+This widget can't go in the dock yet	此小组件暂时不能放入程序坞
+To desktop	放回桌面
+Turn it off any time. Fences in the dock go back to the desktop	随时可以关闭。程序坞中的围栏会回到桌面
+Turn off the dock	关闭程序坞
+Turn on the dock	开启程序坞
+Turn the dock on to choose what's in it	开启程序坞后即可选择其中的内容
+Turns the dock off and brings everything back.	关闭程序坞并恢复一切。
+Turns the dock off and brings the taskbar and every panel back on screen.	关闭程序坞，并把任务栏和所有面板恢复到屏幕上。
+Turns the dock off, brings the Windows taskbar back and puts every fence and widget back on the screen	关闭程序坞，恢复 Windows 任务栏，并把每个围栏和小组件放回屏幕上
+Ungroup	取消分组
+What's in the dock	程序坞中的内容
+When to show it	何时显示
+Widget in the dock	程序坞中的小组件
+Your apps, open windows, fences and widgets in a glass bar. Settings › Dock.	你的应用、窗口、围栏和小组件都在一条玻璃栏中。设置 › 程序坞。
+Your apps, open windows, fences and widgets.	你的应用、打开的窗口、围栏和小组件。
+Your dock is on	你的程序坞已开启
+battery	电池
+charging	正在充电
+click for Task Manager	单击打开任务管理器
+or drag a fence by its title onto the dock	或按标题把围栏拖到程序坞
+plugged in	已接通电源
+right-click to choose a city	右键单击选择城市
+{0} apps	{0} 个应用
+{0} fences in the dock	程序坞中有 {0} 个围栏
+{0} items	{0} 个项目
+{0} windows	{0} 个窗口
+Could not open "{0}".	无法打开“{0}”。
+Keep	保留
+Windows taskbar	Windows 任务栏
+While the dock is on. Ctrl + Alt + X always brings it back	程序坞开启时。Ctrl + Alt + X 随时恢复
+Taskbar apps	任务栏应用
+Put the apps pinned to your Windows taskbar in the dock	把固定在 Windows 任务栏的应用放进程序坞
+Real blur	真实模糊
+Windows blurs everything behind the dock, apps too (Windows 10 and 11)	Windows 会模糊程序坞后面的一切，包括应用（Windows 10 和 11）
+Icon pack	图标包
+A folder of PNG icons named like your apps (chrome.png, spotify.png…)	一个以应用命名的 PNG 图标文件夹（chrome.png、spotify.png…）
+A folder of PNG icons named like your apps	一个以应用命名的 PNG 图标文件夹
+Stop using the icon pack	停用图标包
+Change icon…	更换图标…
+Original icon	原始图标
+Pictures	图片
+Mac-style icons	Mac 风格图标
+Every app icon on the same rounded tile	每个应用图标都放在相同的圆角底板上
+Menu bar	菜单栏
+A glass bar at the top: the app in front, CPU, memory, network, battery, volume and the clock	顶部的玻璃栏：前台应用、CPU、内存、网络、电池、音量和时钟
+CPU and memory island	CPU 和内存岛
+In the middle of the menu bar; click it for Task Manager	位于菜单栏中间；单击打开任务管理器
+Docks for each moment	每个场景一个程序坞
+Work, Study, Games… each with its own apps. Scroll on the dock to switch	工作、学习、游戏……各有自己的应用。在程序坞上滚动即可切换
+Backup	备份
+Save your docks to a file, or load them on another PC	把程序坞保存为文件，或在另一台电脑上载入
+Load a backup	载入备份
+Docks	程序坞
+New dock…	新建程序坞…
+Rename this dock…	重命名此程序坞…
+Delete this dock	删除此程序坞
+Export docks…	导出程序坞…
+Import docks…	导入程序坞…
+Rename this dock	重命名此程序坞
+Name of the new dock (for example Work, Study or Games)	新程序坞的名称（例如 工作、学习 或 游戏）
+That file isn't a GlassDesk dock.	该文件不是 GlassDesk 程序坞。
+Volume	音量
+Charging	充电中
+Menu bar and notch	菜单栏和刘海
+Notch	刘海
+Pill	胶囊
+The black island in the middle of the menu bar; click it for Task Manager	菜单栏中间的黑色岛；单击打开任务管理器
+In the notch:	刘海中显示：
+Memory	内存
+How to use the dock	如何使用程序坞
+Drag apps or files onto it	把应用或文件拖到上面
+Point at an app: see its windows	指向应用：查看它的窗口
+Right-click for options	右键单击查看选项
+Smart: hides for windows	智能：为窗口让位
+Hidden until the edge	指向边缘才显示
+Ctrl + Alt + X always brings the taskbar back	Ctrl + Alt + X 随时恢复任务栏
+Spotlight	聚焦搜索
+Spotlight search	聚焦搜索
+Spotlight Search	聚焦搜索
+Find apps, files, settings and more	查找应用、文件、设置等
+Press {0} to find apps, files, settings and more	按 {0} 查找应用、文件、设置等
+Open Spotlight now	立即打开聚焦搜索
+Files	文件
+Actions	操作
+Nothing copied yet	还没有复制任何内容
+Turn on the Clipboard widget to keep what you copy	开启剪贴板小组件即可保留复制的内容
+Enter to copy again	按 Enter 再次复制
+Windows setting	Windows 设置
+Display	显示
+Windows Update	Windows 更新
+Wallpaper	壁纸
+Notifications	通知
+GlassDesk	GlassDesk
+Dock settings	程序坞设置
+Peek at desktop	查看桌面
+Switch to the {0} dock	切换到“{0}”程序坞
+Enter ↵	Enter ↵
+Icon colors	图标颜色
+Like macOS: dark icons, clear glass icons, or every icon in one color	与 macOS 一样：深色图标、透明玻璃图标，或所有图标统一一种颜色
+Default	默认
+Tinted	着色
+Blue	蓝色
+Purple	紫色
+Pink	粉色
+Red	红色
+Orange	橙色
+Yellow	黄色
+Green	绿色
+Graphite	石墨色
+Pick a color…	选择颜色…
+Your own color	自定义颜色
+Top bar	顶栏
+A glass bar at the top like a Mac: the app in front, your background apps, battery, volume and the clock. Right-click it to change it	像 Mac 一样的顶部玻璃栏：前台应用、后台应用、电池、音量和时钟。右键单击即可更改
+Like the dock	与程序坞相同
+Dark glass	深色玻璃
+Light glass	浅色玻璃
+Clear glass	透明玻璃
+Black	黑色
+Show:	显示：
+App in front	前台应用
+Window title	窗口标题
+Background apps	后台应用
+Spotlight button	聚焦搜索按钮
+The apps by the Windows clock (Discord, Steam, OneDrive…). Click one to open it, right-click to hide it	Windows 时钟旁的应用（Discord、Steam、OneDrive…）。单击打开，右键单击隐藏
+Hidden background apps	已隐藏的后台应用
+Show them again	重新显示
+Height	高度
+Thin	细
+Normal	普通
+Tall	高
+Top bar settings…	顶栏设置…
+GlassDesk menu	GlassDesk 菜单
+Turn off the top bar	关闭顶栏
+More background apps	更多后台应用
+Hide from the top bar	从顶栏隐藏
+Show hidden background apps again	重新显示已隐藏的后台应用
+Background apps in the top bar	顶栏中的后台应用
+Discord, Steam, OneDrive… the apps by the Windows clock. Right-click the top bar to change it	Discord、Steam、OneDrive… Windows 时钟旁的应用。右键单击顶栏即可更改
+Live liquid glass	实时液态玻璃
+The dock, the top bar and Spotlight show what is really behind them	程序坞、顶栏和聚焦搜索会显示其后方的真实内容
+Task Manager	任务管理器
+Using the most memory	占用内存最多
+Switch to it	切换到它
+End task	结束任务
+Open Task Manager	打开任务管理器
+Startup apps	启动应用
+End {0}? Anything not saved in it will be lost.	结束 {0}？其中未保存的内容将会丢失。
+Not available	不可用
+Light mode for games and full screen	游戏和全屏时的轻量模式
+When a game or a full screen video is in front: no glass, no blur and no animations, so the game gets the whole PC. The top bar hides in full screen	当前台是游戏或全屏视频时：没有玻璃、模糊和动画，让游戏独享电脑性能。全屏时顶栏会隐藏
+Good to know	小贴士
+Good to know…	小贴士…
+Keys and tricks for the dock, the top bar and Spotlight	程序坞、顶栏和聚焦搜索的快捷键与技巧
+Something wrong? Turns the dock off and brings the Windows taskbar and your panels back.	出问题了？关闭程序坞，恢复 Windows 任务栏和你的面板。
+Spotlight: find apps, files, settings, do math or search the web.	聚焦搜索：查找应用、文件、设置，计算或搜索网页。
+Peek at the desktop: your panels come to the front. Esc puts them back.	查看桌面：面板会到最前面。按 Esc 恢复。
+Hide or show all panels.	隐藏或显示所有面板。
+Drag	拖动
+Point	指向
+Scroll	滚动
+Drag apps, files, fences or widgets onto the dock. Drag them off to remove them.	把应用、文件、围栏或小组件拖到程序坞上。拖出即可移除。
+Point at an app to see its windows, at a fence, folder or widget to open it.	指向应用可查看其窗口，指向围栏、文件夹或小组件即可打开。
+Right-click the dock or the top bar to change them: look, icon colors, what they show.	右键单击程序坞或顶栏即可更改：外观、图标颜色、显示内容。
+Scroll on the dock to switch between your docks (Work, Games…).	在程序坞上滚动可切换不同的程序坞（工作、游戏…）。
+Games, full screen, or a busy PC: no glass, no blur and no animations until it calms down.	游戏、全屏或电脑繁忙时：在负载降下来之前不显示玻璃、模糊和动画。
+Light mode when the PC is busy	电脑繁忙时使用轻量模式
+When the CPU is at {0}% or more and memory at {1}% or more for a few seconds	当 CPU 达到 {0}% 以上且内存达到 {1}% 以上并持续几秒时
+Busy: CPU	繁忙：CPU
+Busy: memory	繁忙：内存
+Liquid glass bulge	液态玻璃凸起
+The glass swells like a lens under the icon you point at	玻璃会在你指向的图标下像透镜一样鼓起
+Dock size	程序坞大小
+of the dock size	占程序坞大小
+A faint line around the dock	程序坞周围的一条淡线
+Color glass	彩色玻璃
+Mono	单色
+Vivid	鲜艳
+Pastel	粉彩
+Icon pack in use	当前图标包
+Each folder in GlassDesk's icons folder is a pack (put your own there too)	GlassDesk 图标文件夹中的每个文件夹都是一个图标包（也可以放入你自己的）
+Pictures in the icons folder	图标文件夹中的图片
+Windows icons	Windows 图标
+Open the icons folder	打开图标文件夹

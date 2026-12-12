@@ -1,0 +1,65 @@
+PASS 13 settings categories
+PASS Settings page General
+PASS Settings page Appearance
+PASS Settings page Dock
+PASS Settings page Top Bar
+PASS Settings page Desktop
+PASS Settings page Monitors
+PASS Settings page Widgets
+PASS Settings page Animations
+PASS Settings page Performance
+PASS Settings page Shortcuts
+PASS Settings page Profiles
+PASS Settings page Advanced
+PASS Settings page Diagnostics
+PASS Search, live edit and save
+PASS Undo restores saved setting
+PASS Render Liquid Clear
+PASS Render Liquid Dark
+PASS Render Frosted Glass
+PASS Render Tinted Glass
+PASS Render Color Glass
+PASS Render OLED Black
+PASS Render Minimal
+PASS Render Custom
+PASS Detected displays 1920x1200 @ 1.25, 3440x1440 @ 1, 2560x1440 @ 1
+PASS Window churn fixture completed
+PASS Native maximization belongs to its monitor
+PASS Maximization leaves the other monitor alone
+PASS Captioned maximized window stays distinct from borderless fullscreen
+PASS Two real windows grouped by application
+PASS Monitor filter selects only its application window
+PASS Window fixture exits
+PASS Closed windows are removed from dock snapshot
+PASS Real HWND top contained on display
+PASS Real HWND bottom contained on display
+PASS Real HWND left contained on display
+PASS Real HWND right contained on display
+PASS Auto-hide removes the actual HWND from hit testing
+PASS Always-visible restores HWND
+PASS Deselect removes dock
+PASS Real HWND top contained on display
+PASS Real HWND bottom contained on display
+PASS Real HWND left contained on display
+PASS Real HWND right contained on display
+PASS Auto-hide removes the actual HWND from hit testing
+PASS Always-visible restores HWND
+PASS Deselect removes dock
+PASS Real HWND top contained on display
+PASS Real HWND bottom contained on display
+PASS Real HWND left contained on display
+PASS Real HWND right contained on display
+PASS Auto-hide removes the actual HWND from hit testing
+PASS Always-visible restores HWND
+PASS Deselect removes dock
+PASS Profile switches restore saved content
+PASS Top bar operates with dock disabled
+PASS Top bar allocated on requested display
+PASS Bar declines to overlay caption area without shell reservation
+BLOCKED Explorer appbar reservation on private desktop
+PASS Top bar allocated on requested display
+PASS Bar declines to overlay caption area without shell reservation
+BLOCKED Explorer appbar reservation on private desktop
+PASS Top bar allocated on requested display
+PASS Bar declines to overlay caption area without shell reservation
+BLOCKED Explorer appbar reservation on private desktop

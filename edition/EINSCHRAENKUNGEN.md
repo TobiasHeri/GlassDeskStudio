@@ -1,0 +1,29 @@
+# Bekannte Einschränkungen
+
+## Freigabestatus
+
+GlassWallpaper benötigt eine kompatible Explorer-Fensterhierarchie und funktionierendes Windows-OpenGL. Win+D, echter Explorer-Neustart, Icon-Bedienung, Hotplug, Energiesparzustände, Vollbildspiele und Langzeitlast sind noch am echten Desktop zu prüfen. [Prüfliste und technische Grenzen](GLASSWALLPAPER.md).
+
+Die Version 1.2.0 wird als Windows-Testversion ausgeliefert. Drei reale Displayausgaben wurden aus einem privaten Win32-Desktop heraus geprüft. Für eine Freigabe als dauerhaft laufender Ersatz auf dem Arbeitsdesktop fehlen die unten beschriebenen Systemtests. Der gelegentliche Absturz aus der ursprünglichen Aufgabenstellung war ohne Crashbericht oder reproduzierbare Schrittfolge keiner einzelnen Ursache zuzuordnen.
+
+| Bereich | Derzeitige Grenze |
+|---|---|
+| Mehrere Monitore | Eine Dock-Instanz und eine obere Leiste je aktivierter Ausgabe. Eigene zusätzliche Docks auf derselben Ausgabe sind nicht vorgesehen. Monitorwechsel, Hotplug und Wiederaufnahme sind angebunden. Die dynamischen Wechsel brauchen eine Hardwareabnahme. |
+| Monitoridentität | Kann ein Treiber keine stabile Geräteschnittstelle liefern, verwendet Studio den Windows-Anzeigenamen. Nach einem Treiberwechsel, einer anderen Dockingstation oder einer neuen Portzuordnung kann eine Neuzuordnung erforderlich sein. |
+| Windows-Taskleiste | In privaten Tests wurden die nativen Taskleisten-Fensterklassen nachgebildet. Reaktionen des echten Explorers auf Maus am Bildschirmrand und Explorer-Neustart müssen am Arbeitsdesktop überprüft werden. Windows stellt dafür keine öffentliche Einstellung mit dauerhaftem Randverbot bereit. |
+| Fensterintegration | Explorer entscheidet über den reservierten Arbeitsbereich. Der private Testdesktop hat keinen registrierenden Explorer. Fallback und Freigabe beim Schliessen wurden im Test beobachtet. Die Platzreservierung und die Zusammenarbeit mit FancyZones auf dem interaktiven Desktop sind offen. |
+| Auto-Hide | Die Überlappungsprüfung betrachtet das Vordergrundfenster. Inaktivität richtet sich nach Mausbewegung auf dem Monitor. Vollbildspiele, exklusive Präsentation, Touch-/Stiftbedienung und schnelle Übergänge zwischen echten Spielen und Desktop benötigen Praxistests. |
+| Glas und Animation | Das Glas beruht auf Bildabtastung und Bildverarbeitung. Geschützte Videooberflächen und Hardware-Overlays können unvollständige Hintergrundbilder oder Vorschauen liefern. Lively und Bildraten bei 120/144 Hz sind noch nicht abgenommen. |
+| Dock-Apps | Gruppierung primär über den Programmpfad. Manche Store-Apps verwenden einen gemeinsamen Host. Prozesse mit höheren Rechten oder absichtlich geschützten Fenstern können Titel, Vorschau oder Aktivierung einschränken. Der Verlauf zählt Starts über das Dock. |
+| Obere Leiste | Reihenfolge und Sichtbarkeit der rechten Statusfelder sind einstellbar. Logo, Vordergrund-App und Mittelbereich besitzen feste Zonen. Einige Felder öffnen Windows-Funktionen oder senden einen Medienbefehl. Eine vollständige eigene Bluetooth-Verwaltung, Benachrichtigungsliste und Übersicht virtueller Desktops fehlen. |
+| Desktop und Profile | Studiobereiche besitzen eigene Positionen, Gruppen, Iconpakete und Stile. Die Explorer-eigene Iconanordnung bleibt unter der Kontrolle von Explorer. Widgets und einige übernommene Dialoge verwenden noch die ursprüngliche Skalierungslogik. |
+| Bedienung | Studio-Einstellungen und Wiederherstellung sind deutsch und englisch. Einige alte Kontextmenüs, technische Bezeichner und Unterdialoge verwenden englischen Text. Die Dock-Vorschau setzt ein sichtbares Dock voraus. |
+| Stabilität | Die zentrale Persistenz und mehrere native Ressourcenpfade sind abgesichert. Einige Legacy-Aufrufe fangen Fehler weiter lokal ab. Sehr grosse oder langsame Desktop- und Iconordner können beim Auflisten die UI verzögern. |
+| Wiederherstellung | Nach gewaltsamem Ende gibt es nur bei einer protokollierten verwalteten Exception einen Stacktrace. Der Wächter benötigt einen laufenden Windows-Desktop und Zugriff auf Explorer. Bei ausstehendem Eintrag versucht die nächste Studio-Instanz die Wiederherstellung erneut. Ein Stromausfall oder eine abgerissene Windows-Sitzung kann keine sofortige Rückstellung ausführen. |
+| Performance | Die vorhandenen Messungen betreffen den Glaskern und begrenzte Leerlaufläufe. GPU-Auslastung, Energiebedarf, dauerhaftes Speicherwachstum, Spiel-Frametimes und ein achtstündiger Belastungstest sind offen. |
+| Installer und Plattform | EXE und MSI sind unsigniert. Der Installer ist pro Benutzer für Windows 11 gebaut. MSI-Upgrade über mehrere Studio-Releaseversionen, ARM64, ältere Windows-Versionen und fremde Unternehmensrichtlinien wurden nicht getestet. |
+
+## Ausstehende Kompatibilitätsprüfung
+
+Die Integration nutzt dokumentierte Fenster-, Monitor- und AppBar-Schnittstellen, wo verfügbar. Einzelne Explorer-Funktionen hängen vom jeweiligen Shell-Aufbau ab. Für PowerToys/FancyZones, Lively Wallpaper, Flow Launcher, Sigma File Manager, Visual Studio, Visual Studio Code, Steam, Discord und Explorer liegt keine durchgängige Freigabe vor. Der [Testbericht](TESTBERICHT.md) nennt konkrete Abläufe und erwartete Ergebnisse für die Abnahme.
+

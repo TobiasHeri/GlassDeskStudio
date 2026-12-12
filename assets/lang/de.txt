@@ -1,0 +1,60 @@
+Settings	Einstellungen
+Dock	Dock
+Appearance	Darstellung
+General	Allgemein
+Performance	Leistung
+About	Info
+Organizer	Organisation
+Widgets	Widgets
+Desktop organizer	Desktop-Organisation
+Start with Windows	Bei Anmeldung starten
+Exit GlassDesk	GlassDesk Studio beenden
+Open	Öffnen
+Remove from the dock	Aus dem Dock entfernen
+Show in File Explorer	Im Explorer anzeigen
+Keep in the dock	Im Dock behalten
+New window	Neues Fenster
+Close window	Fenster schliessen
+Hide application	Anwendung ausblenden
+Top	Oben
+Bottom	Unten
+Left	Links
+Right	Rechts
+Always	Immer sichtbar
+Clear	Klar
+Dark	Dunkel
+Light	Hell
+Position on screen	Bildschirmkante
+Show the dock	Sichtbarkeit
+Add to the dock	Zum Dock hinzufügen
+An app…	App…
+A folder…	Ordner…
+A widget	Widget
+A fence	Desktop-Bereich
+Back to the desktop	Zurück zum Desktop
+Rename group…	Gruppe umbenennen…
+Ungroup	Gruppierung aufheben
+Show	Anzeigen
+Hide	Ausblenden
+Clock	Uhr
+Calendar	Kalender
+Notes	Notizen
+Weather	Wetter
+Focus timer	Fokus-Timer
+Clipboard	Zwischenablage
+Music	Musik
+Network	Netzwerk
+Photos	Fotos
+System	System
+Countdown	Countdown
+Quote	Zitat
+Today	Heute
+Task Manager	Task-Manager
+Recycle Bin	Papierkorb
+Settings…	Einstellungen…
+Hide until I point at the edge	Am Bildschirmrand einblenden
+Hide when a window needs the space	Bei Überlappung ausblenden
+Window previews	Fenstervorschau
+Icon size	Icongrösse
+Appearance	Darstellung
+Spotlight	Spotlight
