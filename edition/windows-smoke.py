@@ -45,6 +45,7 @@ options.add_argument("--ui-only",action="store_true",help="run the window and se
 options.add_argument("--installed",type=Path,help="exercise the MSI test installation on this private desktop")
 options.add_argument("--portable-zip",type=Path,help="use the executable and marker from a portable release archive")
 options.add_argument("--rain",action="store_true")
+options.add_argument("--welcome",action="store_true")
 args=options.parse_args()
 duration=args.observe
 if duration and (duration<5 or duration%5): options.error("use a positive multiple of five seconds")
@@ -132,6 +133,16 @@ def finished(p):
 
 
 try:
+    if args.welcome:
+        (data/"settings.ini").rename(data/"unused-test-profile.ini")
+        process=start("--welcome",ui)
+        finished(process)
+        print((data/"ui-checks.txt").read_text(encoding="utf-8-sig"),flush=True)
+        owner=start("")
+        expect(owner,"GlassDesk Dock")
+        finished(start("--exit")); finished(owner)
+        print("PASS profile reopened without wizard",flush=True)
+        raise SystemExit(0)
     if args.rain:
         from explorer_fixture import ShellFixture
         rain=run/"RainBench.exe"

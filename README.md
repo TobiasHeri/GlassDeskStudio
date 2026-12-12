@@ -8,6 +8,14 @@ Ein Glas-Dock für mehrere Bildschirme, eine anpassbare obere Leiste und animier
 
 **English** · Download the Windows installer above or extract the portable ZIP and run `GlassDeskStudio.exe`. Launch again to open settings. Select English under General. This is an unsigned Windows 11 test build. Press **Ctrl + Alt + X** to restore the desktop. To quit, choose **Diagnostics → Exit Studio**.
 
+## Erste Einrichtung und Updates
+
+Beim ersten Start wählst du Sprache, Glasdesign, Wallpaper, Update-Suche und bei regulären Installationen den Windows-Autostart. Im zweiten Schritt wählst du aus den erkannten **Windows-Taskleisten-Verknüpfungen**. Studio übernimmt keine zusätzlichen Programme vom Desktop. Manche Store-Apps und die genaue Windows-Reihenfolge sind über die Verknüpfungen nicht verfügbar. Ziehe fehlende Apps später auf das Dock. Laufende Apps werden separat angezeigt und lassen sich abschalten. Im letzten Schritt wählst du die Dock-Monitore und die Sichtbarkeit der Windows-Taskleiste.
+
+Vorhandene Einstellungen und Sicherungskopien überspringen den Assistenten. Wer von Version 1.2.1 oder älter kommt, aktualisiert einmal über den Installer oder die portable Ausgabe. Ab 1.3.0 findest du **Übersicht → Update-Manager → Updates suchen**. Studio fragt standardmässig einmal täglich bei GitHub nach einer neuen stabilen Ausgabe. Die automatische Suche ist abschaltbar. Erst nach Bestätigung wird der Download geprüft und die Aktualisierung gestartet.
+
+**English** · Choose your style, taskbar shortcuts and displays on first launch. Existing profiles skip setup. To upgrade from 1.2.1 or earlier, download the new release once. From 1.3.0, use **General → Update manager → Check for updates**. Automatic checks are optional. Installation requires confirmation.
+
 ## Installation mit PowerShell
 
 Öffne **PowerShell** über das Windows-Startmenü. Wähle **eine** der beiden Varianten, kopiere den gesamten Codeblock und drücke die Eingabetaste. Beide Varianten laden die neueste veröffentlichte Version ohne GitHub-Konto herunter. Beende eine laufende Studio-Version vor dem Update.
@@ -48,7 +56,7 @@ Dieser Befehl entpackt Studio nach `%USERPROFILE%\GlassDeskStudio` und startet d
 
 ## Windows-Edition
 
-GlassDesk Studio 1.2.1 ist eine eigenständige Windows-Edition von GlassDesk 3.0. Sie ergänzt das Liquid-Glass-Dock um monitorbezogene Fenster, eigene Profile und einen unabhängigen Wiederherstellungsprozess für Änderungen an Explorer. Das Release ist eine **Testversion für Windows 11**. Die geprüften Konfigurationen und offenen Hardwaretests stehen im [Testbericht](edition/TESTBERICHT.md).
+GlassDesk Studio 1.3.0 ist eine eigenständige Windows-Edition von GlassDesk 3.0. Sie ergänzt das Liquid-Glass-Dock um monitorbezogene Fenster, eigene Profile und einen unabhängigen Wiederherstellungsprozess für Änderungen an Explorer. Das Release ist eine **Testversion für Windows 11**. Die geprüften Konfigurationen und offenen Hardwaretests stehen im [Testbericht](edition/TESTBERICHT.md).
 
 ## Obere Leiste in 1.2.1
 
@@ -110,7 +118,7 @@ Beim Windows-Autostart erhält das Dock Vorrang. Die Desktop-Bereiche und bestim
 
 Bei **Neue Einstellungen** verschiebt der sichere Start die bisherigen Einstellungsdateien in einen Unterordner von `Recovery\`. Nach einem harten Prozessabbruch kann der Bericht nur den Sitzungsabbruch dokumentieren. Bei einer unbehandelten verwalteten Exception enthält er zusätzlich den verfügbaren Stacktrace. Berichte werden lokal gespeichert.
 
-Für ein Update Studio beenden und das aktuelle MSI öffnen. Bei der portablen Ausgabe zuerst den Ordner `StudioData` sichern und beim Ersetzen der Programmdateien beibehalten.
+Beim MSI-Update öffnet Studio den Installer und beendet sich. Danach Studio wieder über das Startmenü starten. Bei der portablen und einzeln gestarteten EXE ersetzt Studio nur die Programmdatei, behält die vorherige Version als Sicherung und startet neu. Begleitdokumente der portablen Version bleiben dabei unverändert. Für ein manuelles Update Studio beenden und das aktuelle MSI öffnen. Bei der portablen Ausgabe zuerst den Ordner `StudioData` sichern und beim Ersetzen der Programmdateien beibehalten.
 
 Die MSI-Fassung lässt sich unter **Windows-Einstellungen → Apps → Installierte Apps** entfernen. Die Deinstallation beendet Studio, führt die Shell-Wiederherstellung aus und entfernt Programm, Startmenüeintrag und den eigenen Autostarteintrag. Persönliche Profile, Logs und Einstellungen bleiben für eine spätere Installation erhalten. Die portable Version zuerst beenden und danach ihren eigenen Programmordner entfernen. Separat gewählte Widgets können Internetdienste nutzen, etwa Wetter, GitHub oder Kalender-Feeds.
 

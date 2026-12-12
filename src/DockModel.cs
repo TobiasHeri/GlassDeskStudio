@@ -285,36 +285,13 @@ namespace GlassDesk
         public static List<DockItem> Defaults(GlassDesk.App app)
         {
             var l = new List<DockItem>();
+            if (!app.Preview) {
+                foreach(string path in TaskbarPins()) l.Add(App(path));
+                return l;
+            }
             l.Add(new DockItem { Kind = DockKind.Start, Name = "Start" });
-            if (app.Preview)
-            {
-                foreach (var n in new[] { "File Explorer", "Browser", "Music", "Mail", "Photos", "Code", "Games", "Chat" })
-                    l.Add(new DockItem { Kind = DockKind.App, Path = n + ".lnk", Name = n });
-            }
-            else
-            {
-                string win = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-                l.Add(App(System.IO.Path.Combine(win, "explorer.exe")));
-                var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                string browser = FindStartShortcut(new[] { "Google Chrome", "Microsoft Edge", "Firefox", "Brave", "Opera", "Opera GX Browser", "Vivaldi" });
-                if (browser != null) { l.Add(App(browser)); seen.Add(System.IO.Path.GetFileNameWithoutExtension(browser)); }
-                // the app shortcuts on your desktop are the apps you use
-                try
-                {
-                    int added = 0;
-                    foreach (string folder in Organizer.DesktopFolders())
-                        foreach (string f in Directory.GetFiles(folder, "*.lnk"))
-                        {
-                            if (added >= 6) break;
-                            string n = System.IO.Path.GetFileNameWithoutExtension(f);
-                            if (seen.Contains(n) || n.IndexOf("uninstall", StringComparison.OrdinalIgnoreCase) >= 0) continue;
-                            string t = DockNative.LinkTarget(f);
-                            if (!t.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) continue;
-                            seen.Add(n); l.Add(App(f)); added++;
-                        }
-                }
-                catch { }
-            }
+            foreach (var n in new[] { "File Explorer", "Browser", "Music", "Mail", "Photos", "Code", "Games", "Chat" })
+                l.Add(App(n + ".lnk"));
             l.Add(new DockItem { Kind = DockKind.Widget, Path = "clock", Name = "Clock" });
             if (app.Preview || app.Settings.ShowWeather) l.Add(new DockItem { Kind = DockKind.Widget, Path = "weather", Name = "Weather" });
             string dl = DownloadsFolder();
@@ -335,7 +312,7 @@ namespace GlassDesk
                 files.Sort((a, b) => a.CreationTime.CompareTo(b.CreationTime));
                 foreach (var f in files) l.Add(f.FullName);
             }
-            catch { }
+            catch (Exception ex) { Program.Log(ex); }
             return l;
         }
 
@@ -349,25 +326,6 @@ namespace GlassDesk
             catch { return null; }
         }
 
-        static string FindStartShortcut(string[] names)
-        {
-            var roots = new List<string>();
-            try { roots.Add(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms)); } catch { }
-            try { roots.Add(Environment.GetFolderPath(Environment.SpecialFolder.Programs)); } catch { }
-            foreach (string n in names)
-                foreach (string r in roots)
-                {
-                    try
-                    {
-                        if (string.IsNullOrEmpty(r) || !Directory.Exists(r)) continue;
-                        string direct = System.IO.Path.Combine(r, n + ".lnk");
-                        if (File.Exists(direct)) return direct;
-                        foreach (string f in Directory.GetFiles(r, n + ".lnk", SearchOption.AllDirectories)) return f;
-                    }
-                    catch { }
-                }
-            return null;
-        }
     }
 
     /// <summary>Keeps the dock's items in step with the windows that are open.</summary>

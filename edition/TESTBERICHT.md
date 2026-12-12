@@ -2,6 +2,20 @@
 
 Die Windows-Tests liefen auf Build 26300.10251 in einer angemeldeten Sitzung. Der Testtreiber erzeugte einen **privaten Win32-Desktop** und liess den Eingabedesktop des Benutzers aktiv. Die Monitore gehörten zur tatsächlichen Displaytopologie der Sitzung. Die Explorer-Fenster für den Wiederherstellungstest waren eine gesonderte Testnachbildung.
 
+## Studio 1.3.0
+
+49 Kerntests bestanden, darunter Auswahl und leere Pin-Liste, Erkennung bestehender Profile, Ablehnung fremder URLs, Vorabversionen und veränderter Dateien sowie Wiederherstellung bei fehlgeschlagenem Austausch. Der private Testdesktop bestätigte mit leerem Profil das Speichern der Auswahl ohne Desktop-Apps oder Widgets, das erneute Öffnen ohne Assistent und den Austausch einer laufenden Test-EXE samt Sicherung. Die bisherigen Dock-, Taskleisten- und UI-Tests bestanden. Die drei Reservierungen der oberen Leiste benötigen weiterhin echten Explorer.
+
+Der separate Netzwerktest prüfte die öffentlichen Downloads von EXE und MSI für 1.2.1 ohne sie auszuführen. Eine vollständige Installation über den Update-Manager mit einer neueren Version, die 24-Stunden-Benachrichtigung und die MSI-Aktualisierung einer bestehenden Installation wurden nicht durchgespielt.
+
+Zusätzliche Tests nach dem Build der UiChecks unter Windows
+
+```powershell
+python edition/windows-smoke.py --welcome
+.\edition\build.ps1 -TestMain UpdateProbe -TestFile edition/UpdateProbe.cs
+.\build\UpdateProbe.exe
+```
+
 ## Studio 1.2.1
 
 38 Kerntests bestanden, darunter Tastensequenz und native Strukturgrösse, App-Kennung, Messenger-Protokolle und Ausschlüsse beim Beenden. Auf dem privaten Windows-Desktop bestanden die Wiederherstellung eines minimierten Testfensters über den Tray-Handler, die Prüfung der Menüeinträge mit und ohne Hintergrund-App und die bisherigen Taskleisten- und Docktests. Die drei AppBar-Reservierungen bleiben ohne Explorer blockiert.

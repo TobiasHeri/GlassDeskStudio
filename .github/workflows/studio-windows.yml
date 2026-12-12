@@ -61,7 +61,8 @@ jobs:
           cd "downloads/downloads-$version"
           sha256sum -c SHA256SUMS.txt
           cd ../..
-          cat > notes.md <<'EOF'
+          awk -v v="$version" '/^## / {if(found) exit; found=($0=="## GlassDesk Studio " v); next} found {print}' CHANGELOG.md > notes.md
+          cat >> notes.md <<'EOF'
           **Windows 11 · Testversion / Test build · Deutsch & English**
 
           - **GlassDeskStudio.msi** – Empfohlen. Öffnen und über das Startmenü starten. / Recommended installer.

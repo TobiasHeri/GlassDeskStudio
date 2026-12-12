@@ -30,6 +30,47 @@ internal class StudioTests
         Check("Teams protocol fallback",TrayApps.LaunchTarget(chat,"")=="msteams:");
         Check("Reject mismatched exit target",!TrayApps.CanEnd(chat));
         Check("Reject Windows exit target",!TrayApps.CanEnd(new TrayApps.Entry {Key="notepad",Exe=Path.Combine(Environment.SystemDirectory,"notepad.exe")}));
+        var asset=new Dictionary<string,object> {
+            {"name","GlassDeskStudio.exe"},{"browser_download_url",StudioRelease.Site+"/releases/download/v2.0.0/GlassDeskStudio.exe"},
+            {"size",3},{"digest","sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"} };
+        var feed=new Dictionary<string,object> {{"tag_name","v2.0.0"},{"draft",false},{"prerelease",false},{"body","test"},{"assets",new List<object>{asset}}};
+        var release=StudioRelease.Parse(feed,false);
+        Check("Stable release with exact version",release.Version==new Version(2,0,0,0) && release.Notes=="test");
+        feed["prerelease"]=true;
+        bool refused=false;
+        try { StudioRelease.Parse(feed,false); } catch(InvalidDataException) { refused=true; }
+        Check("Reject prerelease",refused);
+        feed["prerelease"]=false;
+        asset["browser_download_url"]="https://example.org/GlassDeskStudio.exe";
+        refused=false;
+        try { StudioRelease.Parse(feed,false); } catch(InvalidDataException) { refused=true; }
+        Check("Reject unrelated download",refused);
+        var sample=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,Guid.NewGuid().ToString("N"));
+        File.WriteAllText(sample,"abc"); release.Verify(sample);
+        File.WriteAllText(sample,"xyz");
+        refused=false;
+        try { release.Verify(sample); } catch(InvalidDataException) { refused=true; }
+        Check("Reject altered download",refused);
+        try { StudioRelease.Swap(sample,sample+".missing",sample+".backup"); } catch(FileNotFoundException) {}
+        Check("Rollback if replacement fails",File.ReadAllText(sample)=="xyz");
+        File.WriteAllText(sample+".new","new");
+        StudioRelease.Swap(sample,sample+".new",sample+".backup");
+        Check("Backup retained after swap",File.ReadAllText(sample)=="new" && File.ReadAllText(sample+".backup")=="xyz");
+        File.Delete(sample); File.Delete(sample+".backup");
+        var fresh=new Settings();
+        FirstRun.SetPins(fresh,new[]{@"C:\Test\One.lnk",@"C:\Test\ONE.lnk"});
+        Check("Wizard keeps only selected shortcuts",fresh.DockItems.Count==1 && DockItem.Parse(fresh.DockItems[0]).Path==@"C:\Test\One.lnk");
+        FirstRun.SetPins(fresh,new string[0]);
+        Check("Intentional blank dock survives import",fresh.DockItems.Count==0 && fresh.DockPinsImported && fresh.PinsInitialized);
+        var probe=Path.Combine(StudioStorage.Root,Guid.NewGuid().ToString("N"));
+        Check("Wizard on clean install",FirstRun.Needed(probe));
+        Directory.CreateDirectory(StudioStorage.Root);
+        File.WriteAllText(probe+".bak","backup");
+        Check("Wizard respects backup",!FirstRun.Needed(probe));
+        File.Delete(probe+".bak");
+        fresh.CheckStudioUpdates=false;
+        fresh.Save();
+        Check("Wizard not repeated and update opt-out persists",!FirstRun.Needed(Settings.FilePath) && !Settings.Load().CheckStudioUpdates);
         var s = new Settings { DockIcon = 39 };
         s.Save(); s.DockIcon = 72; s.Save();
         string file = Path.Combine(StudioStorage.Root, "settings.ini");

@@ -4,6 +4,12 @@
 
 [Modulaufbau und Prozessgrenzen](GLASSWALLPAPER.md) beschreiben die optionale Animation, die Verbindung mit Explorer und das Verhalten bei Ausfällen.
 
+## Einrichtung und Updates ab 1.3.0
+
+FirstRun prüft beim interaktiven Start vor dem Erzeugen der Sitzung, ob settings.ini oder eine Sicherung existiert. Die explizite Auswahl wird einmal als bereits importierte Pin-Liste gespeichert. Auch eine absichtlich leere Auswahl bleibt erhalten.
+
+StudioUpdates prüft nach 30 Sekunden und dann stündlich, ob die letzte erfolgreiche Prüfung mindestens 24 Stunden zurückliegt. Nur bei Fälligkeit oder manueller Anforderung wird der öffentliche GitHub-Endpunkt von TobiasHeri/GlassDeskStudio abgerufen. Netzwerk und Prüfsummen laufen im Hintergrund. StudioRelease akzeptiert nur stabile Versions-Tags und die passende Datei desselben Releases. Die Prüfung umfasst Dateigrösse, SHA-256 aus der Release-API und bei einer EXE die Assembly-Version. Ein MSI wird dem Windows Installer übergeben. Eine einzelne EXE wird im gleichen Ordner ausgetauscht und nach Freigabe des Instanz-Mutex neu gestartet. Bei einem Fehler während des zweiten Umbenennens wird die vorige Datei zurückverschoben.
+
 ## Lebenszyklus
 
 `Program.Main` ist der STA-Einstiegspunkt. Ein benannter Mutex begrenzt das laufende Studio auf eine Instanz pro Benutzer, Windows-Sitzung und Win32-Desktop. Zwei benannte Ereignisse vermitteln „Einstellungen öffnen“ und „Beenden“. Die Warteoperationen leiten die Arbeit über `BeginInvoke` an den WinForms-Thread weiter. Der Besitzer gibt die registrierten Warteoperationen und den Mutex beim Verlassen frei.

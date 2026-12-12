@@ -1,4 +1,4 @@
-// GlassDesk 1.3 - web helpers and the auto-updater (GitHub Releases).
+// Shared HTTP, JSON and version parsing helpers. Studio releases use StudioUpdates.cs.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;

@@ -117,7 +117,7 @@ namespace GlassDesk
             bool defaults = Pins.Count == 0 && !(Options.SharedPins ? S.PinsInitialized : Options.PinsInitialized);
             if (defaults) Items.AddRange(DockItem.Defaults(app));
             else foreach (string line in Pins) { var it = DockItem.Parse(line); if (it != null) Items.Add(it); }
-            if (defaults && !app.Preview) SaveItems();
+            if (defaults && !app.Preview) { S.DockPinsImported = true; SaveItems(); }
             if (!app.Preview) foreach (var it in Items) if (it.Kind == DockKind.Fence) S.DockFences.Add(it.Path);
             if (!app.Preview && !S.DockPinsImported) ImportTaskbarPins(false);
             bool changed = RemoveDuplicates();

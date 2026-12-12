@@ -52,6 +52,9 @@ internal static class UiChecks
         using(var worker=System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(fixtureExe,"--window-fixture") {UseShellExecute=false,CreateNoWindow=true})) {
             try {
                 Check("Window churn fixture completed",Until(()=>File.Exists(ready),8000));
+                File.Copy(fixtureExe,fixtureExe+".next");
+                StudioRelease.Swap(fixtureExe,fixtureExe+".next",fixtureExe+".previous");
+                Check("Replace live test executable and retain backup",File.Exists(fixtureExe) && File.Exists(fixtureExe+".previous") && !worker.HasExited);
                 var handles=File.ReadAllText(ready).Split('|').Select(s=>new IntPtr(long.Parse(s))).ToArray();
                 Check("Native maximization belongs to its monitor",DockNative.MaximizedOnScreen(handles[0],targets[0].Bounds));
                 if(targets.Count>1) Check("Maximization leaves the other monitor alone",!DockNative.MaximizedOnScreen(handles[0],targets.Last().Bounds));
@@ -101,6 +104,26 @@ internal static class UiChecks
         try {
             Application.EnableVisualStyles();
             if(args.Length==1 && args[0]=="--window-fixture") return Fixture();
+            using(var welcome=new FirstRun()) {
+                welcome.Show(); Application.DoEvents();
+                var lang=Descendants(welcome).OfType<ComboBox>().Single(c=>c.Items.Contains("English"));
+                lang.SelectedIndex=1;
+                var advance=Descendants(welcome).OfType<Button>().Single(c=>c.Text=="Next");
+                advance.PerformClick(); Application.DoEvents();
+                Check("Wizard lists taskbar shortcuts only",Descendants(welcome).OfType<CheckedListBox>().Single(x=>x.Visible).Items.Count==DockItem.TaskbarPins().Count);
+                advance.PerformClick(); Application.DoEvents();
+                Check("Wizard display selection",advance.Text=="Start Studio" && Descendants(welcome).OfType<CheckedListBox>().Single(x=>x.Visible).CheckedItems.Count==MonitorTarget.Inventory().Count);
+                if(args.Contains("--welcome")) {
+                    Check("Clean wizard storage",FirstRun.Needed(Settings.FilePath));
+                    advance.PerformClick(); Application.DoEvents();
+                    var saved=Settings.Load();
+                    Check("First run saved",!FirstRun.Needed(Settings.FilePath) && saved.Language=="en" && saved.PinsInitialized && saved.DockPinsImported);
+                    var links=DockItem.TaskbarPins();
+                    Check("No desktop or widget pins",saved.DockItems.All(x=>links.Contains(DockItem.Parse(x).Path)) && saved.DockItems.Count==links.Count);
+                    File.WriteAllLines(report,checks.ToArray()); return 0;
+                }
+                welcome.Close();
+            }
             var settings=Settings.Load(); settings.Language="en"; settings.DockShow="always"; settings.HideDesktopIcons=false; settings.Save();
             using(var app=new App(false)) {
                 app.Start();

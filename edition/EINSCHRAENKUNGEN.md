@@ -1,10 +1,14 @@
 # Bekannte Einschränkungen
 
+## Starthilfe und Updates
+
+Der einmalige Import liest die Windows-Verknüpfungen im TaskBar-Ordner. Nicht jede angeheftete Store-App ist dort vertreten. Ohne Treffer bleibt die Pin-Liste leer. Die automatische Suche benötigt Zugriff auf api.github.com. Rate-Limits, Offlinebetrieb oder fehlende Prüfsummen können das Update verhindern. Die SHA-256-Prüfung erkennt abweichende Downloads. Sie ersetzt keine unabhängige Signatur des Herausgebers. Die Dateien sind unsigniert. Schreibgeschützte Verzeichnisse oder gesperrte Dateien können ein manuelles Update erfordern.
+
 ## Freigabestatus
 
 GlassWallpaper benötigt eine kompatible Explorer-Fensterhierarchie und funktionierendes Windows-OpenGL. Win+D, echter Explorer-Neustart, Icon-Bedienung, Hotplug, Energiesparzustände, Vollbildspiele und Langzeitlast sind noch am echten Desktop zu prüfen. [Prüfliste und technische Grenzen](GLASSWALLPAPER.md).
 
-Die Version 1.2.0 wird als Windows-Testversion ausgeliefert. Drei reale Displayausgaben wurden aus einem privaten Win32-Desktop heraus geprüft. Für eine Freigabe als dauerhaft laufender Ersatz auf dem Arbeitsdesktop fehlen die unten beschriebenen Systemtests. Der gelegentliche Absturz aus der ursprünglichen Aufgabenstellung war ohne Crashbericht oder reproduzierbare Schrittfolge keiner einzelnen Ursache zuzuordnen.
+Die Version 1.3.0 wird als Windows-Testversion ausgeliefert. Drei reale Displayausgaben wurden aus einem privaten Win32-Desktop heraus geprüft. Für eine Freigabe als dauerhaft laufender Ersatz auf dem Arbeitsdesktop fehlen die unten beschriebenen Systemtests. Der gelegentliche Absturz aus der ursprünglichen Aufgabenstellung war ohne Crashbericht oder reproduzierbare Schrittfolge keiner einzelnen Ursache zuzuordnen.
 
 | Bereich | Derzeitige Grenze |
 |---|---|

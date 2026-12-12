@@ -12,13 +12,14 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Stapc-svg")]
 [assembly: System.Reflection.AssemblyProduct("GlassDesk Studio")]
 [assembly: System.Reflection.AssemblyDescription("Glass desktop organizer with widgets")]
-[assembly: System.Reflection.AssemblyVersion("1.2.1.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.2.1.0")]
+[assembly: System.Reflection.AssemblyVersion("1.3.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.3.0.0")]
 
 namespace GlassDesk
 {
     internal static class Program
     {
+        internal static bool RestartStudio;
         [STAThread]
         static int Main(string[] args)
         {
@@ -71,6 +72,13 @@ namespace GlassDesk
                             finally { stopRecovery.Unregister(null); }
                         }
                     }
+                    if (FirstRun.Needed(Settings.FilePath) && Array.IndexOf(args,"--startup")<0) {
+                        using (var wizard=new FirstRun()) {
+                            var stopWizard=Register(exitSignal,wizard,wizard.Close);
+                            try { if (wizard.ShowDialog()!=DialogResult.OK) return 0; }
+                            finally { stopWizard.Unregister(null); }
+                        }
+                    }
                     StudioStorage.Replace(marker, DateTime.UtcNow.ToString("o"), false);
                     StudioStorage.Log("Session started " + App.Version);
                     using (var app = new App(false))
@@ -93,6 +101,10 @@ namespace GlassDesk
                 } finally {
                     try { ShellRecovery.Restore(); } catch (Exception ex) { Log(ex); }
                     mutex.ReleaseMutex();
+                    if(RestartStudio) {
+                        try { System.Diagnostics.Process.Start(Application.ExecutablePath); }
+                        catch(Exception ex) { Log(ex); MessageBox.Show("Please reopen GlassDesk Studio."); }
+                    }
                 }
             }
         }

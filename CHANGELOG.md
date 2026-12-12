@@ -1,5 +1,12 @@
 # Änderungen
 
+## GlassDesk Studio 1.3.0
+
+- Die neue Starthilfe führt durch Sprache, Design, Apps und Monitore. Vorhandene Profile bleiben erhalten.
+- Neue Docks übernehmen nur ausgewählte Verknüpfungen der Windows-Taskleiste. Laufende Apps lassen sich getrennt einblenden.
+- Der Update-Manager zeigt neue Versionen und Änderungen an. Automatische Suche ist optional, die Installation braucht eine Bestätigung.
+- First-run setup, taskbar-only pins and an optional GitHub update check with verified downloads.
+
 ## GlassDesk Studio 1.2.1
 
 - Der Schalter der oberen Leiste verwendet Win+A zum Öffnen und Schliessen der Windows-Schnelleinstellungen.

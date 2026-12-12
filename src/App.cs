@@ -92,6 +92,7 @@ namespace GlassDesk
         public App(bool preview) { this.preview = preview; Current = this; }
 
         // =============================================================== start
+        internal StudioUpdates Updates;
         Timer startupWork, taskbarMonitor;
         public void Start(bool login = false)
         {
@@ -141,6 +142,7 @@ namespace GlassDesk
                 Safe("backup", delegate { Backup.Daily(this); });
             };
             startupWork.Start();
+            if(!Preview) Updates=new StudioUpdates(this);
 
         }
 
@@ -1550,6 +1552,7 @@ namespace GlassDesk
             exiting = true;
             try
             {
+                if(Updates!=null) Updates.Dispose();
                 Safe("stop GlassWallpaper", rain.Dispose);
                 Safe("save before exit", Settings.Save);
                 SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;

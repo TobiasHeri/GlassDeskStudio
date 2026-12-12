@@ -18,6 +18,8 @@ namespace GlassDesk
                 case 0:
                     if (search.Text.Trim().Length == 0) QuickLinks();
                     TaskbarToggle();
+                    ActionRow(L("Update manager","Update-Manager"),"GlassDesk Studio "+App.Version,L("Check for updates","Updates suchen"),delegate { if(app.Updates!=null) app.Updates.Show(); });
+                    Toggle(L("Check for updates automatically","Automatische Update-Suche"),L("Daily on GitHub · install on request","Täglich auf GitHub · Installation nach Bestätigung"),S.CheckStudioUpdates,v=>S.CheckStudioUpdates=v,true);
                     Select(L("Language","Sprache"),L("Settings and regional formats","Oberfläche und regionale Formate"),S.Language,new[]{"auto","de","en"},new[]{"Windows","Deutsch","English"},v=>S.Language=v,"auto");
                     if (!StudioStorage.Portable) Toggle(L("Start with Windows","Bei Anmeldung starten"),L("Open Studio when you sign in","Studio beim Windows-Login öffnen"),S.StartWithWindows,v=>S.StartWithWindows=v,false);
                     Toggle(L("Dock enabled","Dock aktiv"),L("Show the dock on selected displays","Dock auf ausgewählten Monitoren anzeigen"),S.DockOn,v=>S.DockOn=v,true);

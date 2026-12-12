@@ -11,6 +11,7 @@ namespace GlassDesk
     internal class Settings
     {
         // General
+        public bool CheckStudioUpdates = true;
         public bool StartWithWindows = false;
         public bool Hotkey = true;               // Ctrl + Alt + G shows / hides everything
         public bool LockPositions = false;
@@ -281,6 +282,7 @@ namespace GlassDesk
             switch (k)
             {
                 case "Look": Look = v.Trim(); lookSeen = true; return;
+                case "CheckStudioUpdates": CheckStudioUpdates = B(v); return;
                 case "StartWithWindows": StartWithWindows = B(v); return;
                 case "StartupV2": startupV2 = true; return;
                 case "IconsV2": iconsV2 = true; return;
@@ -483,6 +485,7 @@ namespace GlassDesk
                 w("display." + display.Key, display.Value.Encode());
                 foreach (string pin in display.Value.Pins) w("screenPin." + display.Key, Esc(pin));
             }
+            w("CheckStudioUpdates", b(CheckStudioUpdates));
             w("StartWithWindows", b(StartWithWindows)); w("StartupV2", "1"); w("IconsV2", "1"); w("Hotkey", b(Hotkey)); w("LockPositions", b(LockPositions));
             w("KeepBehindWindows", b(KeepBehindWindows)); w("SingleClickOpen", b(SingleClickOpen));
             w("Look", Look); w("Theme", Theme); w("Accent", (Accent.ToArgb() & 0xFFFFFF).ToString("X6"));
