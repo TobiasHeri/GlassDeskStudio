@@ -221,9 +221,9 @@ namespace GlassDesk
             float k = MonitorScale;
             screen = app.Preview ? new Rectangle(0, 0, 1920, 1080) : Target.Bounds;
             Rectangle wa = app.Preview ? new Rectangle(0, 0, 1920, 1080) : Screen.FromRectangle(Target.Bounds).WorkingArea;
-            // the taskbar is hidden for the dock: sit on the real bottom of the screen, even if Windows
-            // hasn't given that space back yet
-            if (!app.Preview && app.TaskbarMode != "keep") { var sb = Target.Bounds; wa = Rectangle.FromLTRB(sb.Left, wa.Top, sb.Right, sb.Bottom); }
+            // Explorer may keep reporting the old taskbar reservation even after SW_HIDE.
+            // Preserve the top bar and side reservations while restoring the bottom edge.
+            wa=MonitorTarget.DockArea(screen,wa,!app.Preview && (S.HideWindowsTaskbar || app.TaskbarMode!="keep"));
             I = Math.Max(24, Math.Min(96, Options.Icon == 0 ? S.DockIcon : Options.Icon)) * k;
             pad = I * Options.Padding / 100f; gap = I * Options.Gap / 100f; margin = Options.Offset * k;
             BuildShown();
@@ -300,12 +300,24 @@ namespace GlassDesk
         float CrossOf(Point p) { return edge == "bottom" ? winCross - p.Y : edge == "top" ? p.Y : edge == "left" ? p.X : winCross - p.X; }
 
         // ================================================================ the loop
-        public void Start()
+        internal bool RenderReady { get; private set; }
+        internal bool CanReplaceTaskbar {
+            get { return RenderReady && IsHandleCreated && !IsDisposed && shown.Count>0 &&
+                screen.IntersectsWith(Bounds) && (Visible || hideTarget==1f || fullscreenHidden); }
+        }
+        int loginStarted;
+        bool loginGrace;
+        public void Start(bool login=false)
         {
             if (!IsHandleCreated) CreateHandle();
             if (!app.Preview) { RefreshWindows(); winAt = Environment.TickCount; }
             Relayout();
-            if (!app.Preview) Show();
+            if (!app.Preview) {
+                loginGrace=login; loginStarted=Environment.TickCount;
+                foreach(var item in shown) item.Appear=1f;
+                Show();
+                Draw();
+            }
             tick.Start();
             Kick();
         }
@@ -481,7 +493,8 @@ namespace GlassDesk
             bool interacting = over || dragItem != null || panelDrag != null || oleDrag || PopupOpen || menuOpen;
             bool want = mode == "auto" || mode == "smart" && smartCovered || mode == "maximized" && localMaximized ||
                 mode == "inactive" && unchecked((uint)(now - activeAt)) > 1500;
-            bool hide = hideDelay.Update(want && !interacting && !EdgeTouched(c), now, Options.Reveal, Options.Conceal);
+            if(loginGrace && unchecked((uint)(now-loginStarted))>=1800) loginGrace=false;
+            bool hide = hideDelay.Update(!loginGrace && want && !interacting && !EdgeTouched(c), now, Options.Reveal, Options.Conceal);
             float target = fullscreenHidden || hide ? 1f : 0f;
             if (target != hideTarget) { hideTarget = target; Kick(); }
             if (!Visible && target == 0f && !app.Preview) { Show(); Kick(); }
@@ -532,6 +545,7 @@ namespace GlassDesk
         Bitmap buffer; readonly LayeredCanvas canvas = new LayeredCanvas();
         float barStart, barEnd;
 
+        bool drawFailureLogged;
         void Draw()
         {
             if (!IsHandleCreated || IsDisposed || Width <= 0 || Height <= 0) return;
@@ -540,9 +554,14 @@ namespace GlassDesk
             {
                 var bmp = canvas.Ensure(Width, Height);
                 using (var g = Graphics.FromImage(bmp)) { Gfx.Setup(g); g.Clear(Color.Transparent); Paint(g); }
-                canvas.Push(Handle, Left, Top, alpha);
+                if(!canvas.Push(Handle, Left, Top, alpha))
+                    throw new System.ComponentModel.Win32Exception(System.Runtime.InteropServices.Marshal.GetLastWin32Error());
+                if(alpha>0) RenderReady=true;
             }
-            catch (Exception ex) { Program.Log(ex); }
+            catch (Exception ex) {
+                if(RenderReady || !drawFailureLogged) Program.Log(ex);
+                RenderReady=false; drawFailureLogged=true;
+            }
         }
 
         /// <summary>The dock as a picture (screenshots and the preview in Settings).</summary>
@@ -798,7 +817,8 @@ namespace GlassDesk
                 var st = g.Save();
                 g.SetClip(path, CombineMode.Intersect);
                 // the blurred wallpaper behind it: real glass
-                if (!real && (S.DockLook != "dark" && S.DockLook != "light" || op < 100))
+                // Until the first live sample, draw the tint without caching a monitor-sized bitmap.
+                if (!real && !Live && (S.DockLook != "dark" && S.DockLook != "light" || op < 100))
                     try
                     {
                         Bitmap blur = Backdrop.For(screen, S.DockLook == "clear" ? 1 : 3);
@@ -1835,7 +1855,7 @@ namespace GlassDesk
                 if (code == 2 /*ABN_FULLSCREENAPP*/) { fsAt = unchecked(Environment.TickCount - 1000); Kick(); }
             }
             if (appBar) DockNative.NotifyAppBar(m.HWnd,m.Msg);
-            if (DockNative.ShellRestarted != 0 && m.Msg == DockNative.ShellRestarted && !Disposing) BeginInvoke(new Action(delegate { if (!IsDisposed) { appBar = false; app.ApplyTaskbar(); Relayout(); } }));
+            if (DockNative.ShellRestarted != 0 && m.Msg == DockNative.ShellRestarted && !Disposing) BeginInvoke(new Action(delegate { if (!IsDisposed) { appBar = false; Relayout(); app.ApplyTaskbar(); } }));
             base.WndProc(ref m);
         }
 

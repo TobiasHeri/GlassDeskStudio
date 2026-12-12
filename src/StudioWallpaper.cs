@@ -29,6 +29,11 @@ namespace GlassDesk
             }
         }
 
+        Action RainCopy(RainStyle from,R option)
+        {
+            if(S.Rain.Mode!=0) return null;
+            return AllDisplays(id=>S.Rain.For(id)[option]=from[option]);
+        }
         void RainSlider(RainStyle style,R option,string title,string unit)
         {
             if(!Matches(title,unit)) return;
@@ -45,7 +50,7 @@ namespace GlassDesk
             };
             bar.MouseCaptureChanged+=delegate { if(!bar.Capture) { dragging=false; commit(); } };
             bar.ValueChanged+=delegate { amount.Text=bar.Value.ToString(); if(!dragging) commit(); };
-            Row(title,unit,panel,()=>style[option]=new RainStyle()[option]);
+            Row(title,unit,panel,()=>style[option]=new RainStyle()[option],RainCopy(style,option));
         }
 
         void RainColor(RainStyle style,int slot,string name)
@@ -64,7 +69,8 @@ namespace GlassDesk
                         button.Text="#"+style.Colors[slot].ToString("X6");
                     }
             };
-            Row(name,slot==1 && style[R.Tint]==1?L("Dock tint overrides this colour","Dock-Farbe hat Vorrang"):"RGB",button,()=>style.Colors[slot]=new RainStyle().Colors[slot]);
+            Row(name,slot==1 && style[R.Tint]==1?L("Dock tint overrides this colour","Dock-Farbe hat Vorrang"):"RGB",button,()=>style.Colors[slot]=new RainStyle().Colors[slot],
+                S.Rain.Mode==0?AllDisplays(key=>S.Rain.For(key).Colors[slot]=style.Colors[slot]):null);
         }
 
         void RainPage()
@@ -76,7 +82,8 @@ namespace GlassDesk
             bool full=search.Text.Trim().Length==0;
             Toggle(L("Enable GlassWallpaper","GlassWallpaper aktivieren"),L("Turn off Lively first. Preview stays available.","Zuerst Lively beenden. Vorschau bleibt verfügbar."),r.Enabled,v=>r.Enabled=v,false);
             DisplayPicker();
-            Toggle(L("On this monitor","Auf diesem Monitor"),selected.Name,!r.Off.Contains(id),v=>{if(v)r.Off.Remove(id);else r.Off.Add(id);},true);
+            Toggle(L("On this monitor","Auf diesem Monitor"),selected.Name,!r.Off.Contains(id),v=>{if(v)r.Off.Remove(id);else r.Off.Add(id);},true,
+                AllDisplays(key=>{if(r.Off.Contains(id))r.Off.Add(key);else r.Off.Remove(key);}));
             Select(L("Layout","Anordnung"),L("Mirrored and span use a shared style","Synchron und Panorama teilen sich einen Stil"),r.Mode.ToString(),new[]{"0","1","2"},
                 German?new[]{"Individuell","Synchron","Panorama"}:new[]{"Individual","Synchronized","Span"},v=>r.Mode=int.Parse(v),"0");
 
@@ -110,28 +117,28 @@ namespace GlassDesk
             RainColor(style,0,L("Background","Hintergrund"));
             RainColor(style,1,L("Primary colour","Primärfarbe"));
             RainColor(style,2,L("Secondary colour","Sekundärfarbe"));
-            Toggle(L("Match GlassDock","GlassDock-Farbe übernehmen"),L("Use the dock tint as primary colour","Dock-Farbton als Primärfarbe"),style[R.Tint]==1,v=>style[R.Tint]=v?1:0,false);
+            Toggle(L("Match GlassDock","GlassDock-Farbe übernehmen"),L("Use the dock tint as primary colour","Dock-Farbton als Primärfarbe"),style[R.Tint]==1,v=>style[R.Tint]=v?1:0,false,RainCopy(style,R.Tint));
             Select(L("Gradient","Farbverlauf"),"Matrix Rain",style[R.Gradient].ToString(),new[]{"0","1","2"},
-                German?new[]{"Einfarbig","Zweifarbig","Regenbogen"}:new[]{"Solid","Two colours","Rainbow"},v=>style[R.Gradient]=int.Parse(v),"1");
+                German?new[]{"Einfarbig","Zweifarbig","Regenbogen"}:new[]{"Solid","Two colours","Rainbow"},v=>style[R.Gradient]=int.Parse(v),"1",RainCopy(style,R.Gradient));
             RainSlider(style,R.Opacity,L("Rain opacity","Deckkraft der Zeichen"),"%");
             RainSlider(style,R.Brightness,L("Brightness","Helligkeit"),"%");
             RainSlider(style,R.Glow,L("Glow","Leuchten"),"%");
             if(full) SectionLabel(L("Characters & motion","Zeichen und Bewegung"));
             Select(L("Character set","Zeichensatz"),"Matrix Rain",style[R.Alphabet].ToString(),new[]{"0","1","2","3","4"},
-                German?new[]{"Katakana + 0–9","Ziffern","Binär","Lateinisch","Symbole"}:new[]{"Katakana + 0–9","Digits","Binary","Latin","Symbols"},v=>style[R.Alphabet]=int.Parse(v),"0");
+                German?new[]{"Katakana + 0–9","Ziffern","Binär","Lateinisch","Symbole"}:new[]{"Katakana + 0–9","Digits","Binary","Latin","Symbols"},v=>style[R.Alphabet]=int.Parse(v),"0",RainCopy(style,R.Alphabet));
             RainSlider(style,R.Speed,L("Speed","Geschwindigkeit"),L("Rows per second","Zeilen pro Sekunde"));
             RainSlider(style,R.Size,L("Character size","Zeichengrösse"),"px");
             RainSlider(style,R.Density,L("Density","Dichte"),"%");
             RainSlider(style,R.Gap,L("Column gap","Spaltenabstand"),"px");
             RainSlider(style,R.Trail,L("Trail length","Spurlänge"),L("Characters","Zeichen"));
             RainSlider(style,R.Mutation,L("Character changes","Zeichenwechsel"),L("Per second","Pro Sekunde"));
-            Toggle(L("Mouse interaction","Mausinteraktion"),L("Push characters aside","Zeichen zur Seite schieben"),style[R.Mouse]==1,v=>style[R.Mouse]=v?1:0,false);
-            Toggle(L("Depth","Tiefe"),L("Second layer of rain","Zweite Regenebene"),style[R.Depth]==1,v=>style[R.Depth]=v?1:0,false);
+            Toggle(L("Mouse interaction","Mausinteraktion"),L("Push characters aside","Zeichen zur Seite schieben"),style[R.Mouse]==1,v=>style[R.Mouse]=v?1:0,false,RainCopy(style,R.Mouse));
+            Toggle(L("Depth","Tiefe"),L("Second layer of rain","Zweite Regenebene"),style[R.Depth]==1,v=>style[R.Depth]=v?1:0,false,RainCopy(style,R.Depth));
             if(full) SectionLabel(L("Performance","Leistung"));
             RainSlider(style,R.Fps,L("FPS limit","FPS-Limit"),L("Frames per second","Bilder pro Sekunde"));
-            Toggle(L("Energy saver","Energiesparmodus"),L("One layer, up to 12 FPS","Eine Ebene, maximal 12 FPS"),style[R.Eco]==1,v=>style[R.Eco]=v?1:0,false);
+            Toggle(L("Energy saver","Energiesparmodus"),L("One layer, up to 12 FPS","Eine Ebene, maximal 12 FPS"),style[R.Eco]==1,v=>style[R.Eco]=v?1:0,false,RainCopy(style,R.Eco));
             Select(L("Pause when gaming","Spielpause"),L("Fullscreen apps and games","Vollbildanwendungen und Spiele"),style[R.Pause].ToString(),new[]{"0","1","2"},
-                German?new[]{"Nie","Dieser Monitor","Alle Monitore"}:new[]{"Never","This monitor","All monitors"},v=>style[R.Pause]=int.Parse(v),"1");
+                German?new[]{"Nie","Dieser Monitor","Alle Monitore"}:new[]{"Never","This monitor","All monitors"},v=>style[R.Pause]=int.Parse(v),"1",RainCopy(style,R.Pause));
             ActionRow(L("Reset style","Stil zurücksetzen"),"Matrix Classic",L("Reset","Zurücksetzen"),()=>Change(()=>r.Displays[r.Key(id)]=new RainStyle(),true,13));
         }
     }

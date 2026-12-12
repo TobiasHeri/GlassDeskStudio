@@ -8,7 +8,11 @@ internal static class UpdateProbe
     static int Main()
     {
         var folder=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"UpdateProbe-"+Guid.NewGuid().ToString("N"));
-        var data=Http.GetJson(StudioRelease.Api);
+        string tag, repeated;
+        var data=Http.ReleaseJson(null,out tag);
+        if(string.IsNullOrEmpty(tag) || Http.ReleaseJson(tag,out repeated)!=null || repeated!=tag)
+            throw new Exception("Conditional check failed");
+        Console.WriteLine("PASS unchanged release returned HTTP 304");
         foreach(bool installer in new[]{false,true}) {
             var release=StudioRelease.Parse(data,installer);
             string file=release.Download(folder);

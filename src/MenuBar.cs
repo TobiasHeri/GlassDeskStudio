@@ -150,7 +150,7 @@ namespace GlassDesk
         {
             if (!IsHandleCreated || Width <= 0 || (!Visible && !app.Preview)) return;
             if (!app.Preview && Height != H) { Place(); return; }
-            if (S.DockRealBlur && !lite && Environment.TickCount - liquidAt > (S.LowPower ? 3000 : 500) && (app.Preview || Environment.TickCount - canvas.PushedAt > 70 || liquid.Image == null)) UpdateLiquid();
+            if (S.DockRealBlur && !lite && Look != "black" && unchecked((uint)(Environment.TickCount - liquidAt)) > (S.LowPower ? 3000 : 500) && (app.Preview || Environment.TickCount - canvas.PushedAt > 70 || liquid.Image == null)) UpdateLiquid();
             var bmp = canvas.Ensure(Width, Height);
             using (var g = Graphics.FromImage(bmp)) { Gfx.Setup(g); g.Clear(Color.Transparent); Paint(g); }
             canvas.Push(Handle, Left, Top, 255);
@@ -214,7 +214,7 @@ namespace GlassDesk
             else
             {
                 if (real) liquid.Draw(g, all, 0);
-                else
+                else if (!S.DockRealBlur)
                     try { var blur = Backdrop.For(app.Preview ? new Rectangle(0, 0, 1920, 1080) : Target.Bounds, 3); if (blur != null) g.DrawImage(blur, Rectangle.Round(all), new Rectangle(0, 0, Width, Height), GraphicsUnit.Pixel); } catch { }
                 int a = look == "clear" ? (real ? 18 : 60) : dark ? (real ? 70 : 120) : (real ? 90 : 150);
                 using (var b = new SolidBrush(dark ? Color.FromArgb(a, 20, 20, 24) : Color.FromArgb(a, 246, 246, 248))) g.FillRectangle(b, all);

@@ -21,7 +21,7 @@ namespace GlassDesk
                     ActionRow(L("Update manager","Update-Manager"),"GlassDesk Studio "+App.Version,L("Check for updates","Updates suchen"),delegate { if(app.Updates!=null) app.Updates.Show(); });
                     Toggle(L("Check for updates automatically","Automatische Update-Suche"),L("Daily on GitHub · install on request","Täglich auf GitHub · Installation nach Bestätigung"),S.CheckStudioUpdates,v=>S.CheckStudioUpdates=v,true);
                     Select(L("Language","Sprache"),L("Settings and regional formats","Oberfläche und regionale Formate"),S.Language,new[]{"auto","de","en"},new[]{"Windows","Deutsch","English"},v=>S.Language=v,"auto");
-                    if (!StudioStorage.Portable) Toggle(L("Start with Windows","Bei Anmeldung starten"),L("Open Studio when you sign in","Studio beim Windows-Login öffnen"),S.StartWithWindows,v=>S.StartWithWindows=v,false);
+                    Toggle(L("Start with Windows","Bei Anmeldung starten"),L("Open Studio when you sign in","Studio beim Windows-Login öffnen"),S.StartWithWindows,v=>{StudioLogin.Set(v);S.StartWithWindows=v;},false);
                     Toggle(L("Dock enabled","Dock aktiv"),L("Show the dock on selected displays","Dock auf ausgewählten Monitoren anzeigen"),S.DockOn,v=>S.DockOn=v,true);
                     break;
                 case 1:
@@ -53,7 +53,7 @@ namespace GlassDesk
                     break;
                 case 3:
                     Select(L("Top bar surface","Leistenmaterial"),L("Glass, tint or solid black","Glas, Tönung oder sattes Schwarz"),S.MenuBarLook,new[]{"auto","dark","light","clear","black"},new[]{L("Match dock","Wie Dock"),L("Dark","Dunkel"),L("Light","Hell"),L("Clear","Klar"),"OLED Black"},v=>S.MenuBarLook=v,"auto");
-                    Toggle(L("Top bar","Obere Leiste"),L("Reserve space above maximized windows","Reserviert Platz über maximierten Fenstern"),S.MenuBarOn,v=>S.MenuBarOn=v,false);
+                    Toggle(L("Top bar","Obere Leiste"),L("Reserve space above maximized windows","Reserviert Platz über maximierten Fenstern"),S.MenuBarOn,v=>S.MenuBarOn=v,true);
                     Toggle(L("Auto-hide top bar","Leiste automatisch ausblenden"),L("Reveal at the top edge","Am oberen Bildschirmrand einblenden"),S.BarAutoHide,v=>S.BarAutoHide=v,false);
                     Number(L("Bar height","Leistenhöhe"),"px · 96 DPI",S.MenuBarHeight,22,44,v=>S.MenuBarHeight=v,28);
                     Toggle(L("Background apps and arrow","Hintergrund-Apps und Pfeil"),L("Click to open · right-click for actions","Klick öffnet die App · Rechtsklick zeigt Aktionen"),MenuBar.Shows(S,"tray"),v=>MenuBar.TogglePart(S,"tray",v),true);
@@ -66,7 +66,7 @@ namespace GlassDesk
                         using (var folder=new FolderBrowserDialog()) if(folder.ShowDialog(this)==DialogResult.OK) Change(()=>S.DesktopPack=folder.SelectedPath,true);
                     });
                     if (S.DesktopPack.Length>0) ActionRow(L("Selected icon folder","Gewählter Iconordner"),S.DesktopPack,L("Reset","Zurücksetzen"),()=>Change(()=>S.DesktopPack="",true));
-                    Toggle(L("Desktop areas","Desktop-Bereiche"),L("Group existing shortcuts by category","Vorhandene Verknüpfungen nach Kategorie gruppieren"),S.ShowFences,v=>S.ShowFences=v,true);
+                    Toggle(L("Desktop areas","Desktop-Bereiche"),L("Group existing shortcuts by category","Vorhandene Verknüpfungen nach Kategorie gruppieren"),S.ShowFences,v=>S.ShowFences=v,false);
                     Toggle(L("Hide Explorer icons","Explorer-Icons ausblenden"),L("Restore original visibility when Studio exits","Ursprüngliche Sichtbarkeit beim Beenden wiederherstellen"),S.HideDesktopIcons,v=>S.HideDesktopIcons=v,false);
                     Toggle(L("Remember display layouts","Monitorlayouts merken"),L("Save desktop panel positions per setup","Positionen pro Bildschirmkonfiguration speichern"),S.PerDisplayLayouts,v=>S.PerDisplayLayouts=v,true);
                     ActionRow(L("New desktop area","Neuer Desktop-Bereich"),L("Create a named group for shortcuts","Gruppe für Verknüpfungen erstellen"),L("Create…","Erstellen…"),()=>app.NewFence());
@@ -111,6 +111,14 @@ namespace GlassDesk
                     ActionRow(L("Import layout","Layout importieren"),L("Undo restores your previous layout","Rückgängig stellt das vorherige Layout wieder her"),L("Import…","Importieren…"),delegate {
                         using(var d=new OpenFileDialog {Filter="Studio layout (*.studio;*.ini)|*.studio;*.ini"}) if(d.ShowDialog(this)==DialogResult.OK) {
                             var loaded=Settings.Read(d.FileName); Change(()=>app.Settings=loaded,true);
+                        }
+                    });
+                    ActionRow(L("Start setup again","Neu einrichten"),L("Archive settings and profiles, then restart","Einstellungen und Profile sichern und neu starten"),L("Set up…","Einrichten…"),delegate {
+                        var question=L("Archive all current Studio settings and profiles, then restart with the setup wizard? Your desktop files stay in place.",
+                            "Alle Studio-Einstellungen und Profile sichern und mit der Starthilfe neu beginnen? Deine Desktop-Dateien bleiben erhalten.");
+                        if(MessageBox.Show(this,question,Text,MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes) {
+                            Program.ResetOnExit=true;
+                            app.Exit();
                         }
                     });
                     ActionRow(L("Reset settings","Einstellungen zurücksetzen"),L("Your previous layout stays in Undo","Vorheriges Layout bleibt über Rückgängig verfügbar"),L("Reset…","Zurücksetzen…"),delegate {
@@ -164,20 +172,29 @@ namespace GlassDesk
                 Row(title,selected.Bounds.Width+" × "+selected.Bounds.Height+" · "+Math.Round(selected.Scale*100)+" %",c,null);
             }
         }
+        void SetSharedPins(MonitorOptions target,bool enabled)
+        {
+            if(target.SharedPins==enabled) return;
+            if(!enabled && !target.PinsInitialized && target.Pins.Count==0) {
+                target.Pins.AddRange(S.DockItems);
+                target.PinsInitialized=true;
+            }
+            target.SharedPins=enabled;
+        }
         void Monitors()
         {
             if(selected==null) return;
             DisplayPicker();
             var m=S.Display(selected.Key);
-            Toggle(L("Dock on this display","Dock auf diesem Monitor"),selected.Name,m.Enabled,v=>m.Enabled=v,true);
-            Select(L("Screen edge","Bildschirmkante"),L("Position on this display","Position auf diesem Monitor"),m.Edge,edges,new[]{L("Default","Standard"),L("Bottom","Unten"),L("Top","Oben"),L("Left","Links"),L("Right","Rechts")},v=>m.Edge=v,"default");
-            Select(L("Alignment","Ausrichtung"),L("Along the selected edge","Entlang der gewählten Kante"),m.Align,new[]{"start","center","end"},new[]{L("Start","Anfang"),L("Center","Mitte"),L("End","Ende")},v=>m.Align=v,"center");
-            Select(L("Visibility","Sichtbarkeit"),L("Dock visibility on this display","Dock-Sichtbarkeit auf diesem Monitor"),m.Visibility,modes,new[]{L("Default","Standard"),L("Always visible","Immer sichtbar"),L("Edge only","Nur am Rand"),L("Window overlap","Bei Überlappung"),L("Maximized","Bei Maximierung"),L("Fullscreen","Bei Vollbild"),L("Inactive","Bei Inaktivität")},v=>m.Visibility=v,"default");
-            Number(L("Icon size override","Eigene Icongrösse"),L("0 uses the dock default","0 übernimmt den Dock-Standard"),m.Icon,0,96,v=>m.Icon=v,0);
-            Number(L("Edge distance","Randabstand"),"px · 96 DPI",m.Offset,0,100,v=>m.Offset=v,8);
-            Toggle(L("Only local windows","Nur lokale Fenster"),L("Group windows on this monitor","Fenster dieses Monitors gruppieren"),m.LocalWindows,v=>m.LocalWindows=v,false);
-            Toggle(L("Shared pinned apps","Gemeinsame angeheftete Apps"),L("Use the same pins across monitors","Angeheftete Apps auf Monitoren teilen"),m.SharedPins,v=>{if(!v && m.Pins.Count==0) m.Pins.AddRange(S.DockItems); m.SharedPins=v;},true);
-            Toggle(L("Top bar on this display","Obere Leiste auf diesem Monitor"),L("Applies when top bar is enabled","Wirkt bei aktivierter oberer Leiste"),m.TopBar,v=>m.TopBar=v,true);
+            Toggle(L("Dock on this display","Dock auf diesem Monitor"),selected.Name,m.Enabled,v=>m.Enabled=v,true,MonitorCopy(t=>t.Enabled=m.Enabled));
+            Select(L("Screen edge","Bildschirmkante"),L("Position on this display","Position auf diesem Monitor"),m.Edge,edges,new[]{L("Default","Standard"),L("Bottom","Unten"),L("Top","Oben"),L("Left","Links"),L("Right","Rechts")},v=>m.Edge=v,"default",MonitorCopy(t=>t.Edge=m.Edge));
+            Select(L("Alignment","Ausrichtung"),L("Along the selected edge","Entlang der gewählten Kante"),m.Align,new[]{"start","center","end"},new[]{L("Start","Anfang"),L("Center","Mitte"),L("End","Ende")},v=>m.Align=v,"center",MonitorCopy(t=>t.Align=m.Align));
+            Select(L("Visibility","Sichtbarkeit"),L("Dock visibility on this display","Dock-Sichtbarkeit auf diesem Monitor"),m.Visibility,modes,new[]{L("Default","Standard"),L("Always visible","Immer sichtbar"),L("Edge only","Nur am Rand"),L("Window overlap","Bei Überlappung"),L("Maximized","Bei Maximierung"),L("Fullscreen","Bei Vollbild"),L("Inactive","Bei Inaktivität")},v=>m.Visibility=v,"default",MonitorCopy(t=>t.Visibility=m.Visibility));
+            Number(L("Icon size override","Eigene Icongrösse"),L("0 uses the dock default","0 übernimmt den Dock-Standard"),m.Icon,0,96,v=>m.Icon=v,0,MonitorCopy(t=>t.Icon=m.Icon));
+            Number(L("Edge distance","Randabstand"),"px · 96 DPI",m.Offset,0,100,v=>m.Offset=v,8,MonitorCopy(t=>t.Offset=m.Offset));
+            Toggle(L("Only local windows","Nur lokale Fenster"),L("Group windows on this monitor","Fenster dieses Monitors gruppieren"),m.LocalWindows,v=>m.LocalWindows=v,false,MonitorCopy(t=>t.LocalWindows=m.LocalWindows));
+            Toggle(L("Shared pinned apps","Gemeinsame angeheftete Apps"),L("Use the same pins across monitors","Angeheftete Apps auf Monitoren teilen"),m.SharedPins,v=>SetSharedPins(m,v),true,MonitorCopy(t=>SetSharedPins(t,m.SharedPins)));
+            Toggle(L("Top bar on this display","Obere Leiste auf diesem Monitor"),L("Applies when top bar is enabled","Wirkt bei aktivierter oberer Leiste"),m.TopBar,v=>m.TopBar=v,true,MonitorCopy(t=>t.TopBar=m.TopBar));
             if (search.Text.Trim().Length==0) {
                 ActionRow(L("Advanced monitor options","Weitere Monitoroptionen"),L("Spacing, tint, delays and top bar","Abstände, Tönung, Verzögerungen und Leiste"),
                     advancedMonitor ? L("Collapse","Einklappen") : L("Expand","Aufklappen"),delegate {
@@ -186,17 +203,17 @@ namespace GlassDesk
                     });
                 if (!advancedMonitor) return;
             }
-            Number(L("Tint override","Eigene Deckkraft"),L("−1 uses the material default","−1 übernimmt den Materialwert"),m.Opacity,-1,100,v=>m.Opacity=v,-1);
-            Number(L("Icon spacing","Icon-Abstand"),L("Percent of icon size","Prozent der Icongrösse"),m.Gap,0,100,v=>m.Gap=v,18);
-            Number(L("Dock length","Dock-Länge"),L("0 fits the content","0 passt die Länge an den Inhalt an"),m.Length,0,8192,v=>m.Length=v,0);
-            Number(L("Minimum dock height","Minimale Dock-Dicke"),L("Across the edge, in logical pixels","Quer zur Kante, in logischen Pixeln"),m.Thickness,0,256,v=>m.Thickness=v,0);
-            Number(L("Inner padding","Innenabstand"),L("Percent of icon size","Prozent der Icongrösse"),m.Padding,0,100,v=>m.Padding=v,16);
-            Toggle(L("Full edge length","Gesamte Kantenlänge"),L("Extend the glass to both ends","Glas bis an beide Enden ausdehnen"),m.FullLength,v=>m.FullLength=v,false);
-            Number(L("Local top bar height","Lokale Leistenhöhe"),L("0 uses the default, 22–44 logical pixels","0 übernimmt den Standard, 22–44 logische Pixel"),m.BarHeight,0,44,v=>m.BarHeight=v,0);
-            Select(L("Local top bar visibility","Lokale Leistensichtbarkeit"),selected.Name,m.BarVisibility,new[]{"default","always","auto"},new[]{L("Default","Standard"),L("Always visible","Immer sichtbar"),L("Auto-hide","Automatisch ausblenden")},v=>m.BarVisibility=v,"default");
-            Select(L("Local bar material","Lokales Leistenmaterial"),selected.Name,m.BarSurface,new[]{"default","auto","light","dark","clear","black"},new[]{L("Default","Standard"),L("Match dock","Wie Dock"),L("Light","Hell"),L("Dark","Dunkel"),L("Clear","Klar"),"OLED Black"},v=>m.BarSurface=v,"default");
-            Number(L("Reveal delay","Einblendverzögerung"),"ms",m.Reveal,0,3000,v=>m.Reveal=v,220);
-            Number(L("Hide delay","Ausblendverzögerung"),"ms",m.Conceal,0,5000,v=>m.Conceal=v,450);
+            Number(L("Tint override","Eigene Deckkraft"),L("−1 uses the material default","−1 übernimmt den Materialwert"),m.Opacity,-1,100,v=>m.Opacity=v,-1,MonitorCopy(t=>t.Opacity=m.Opacity));
+            Number(L("Icon spacing","Icon-Abstand"),L("Percent of icon size","Prozent der Icongrösse"),m.Gap,0,100,v=>m.Gap=v,18,MonitorCopy(t=>t.Gap=m.Gap));
+            Number(L("Dock length","Dock-Länge"),L("0 fits the content","0 passt die Länge an den Inhalt an"),m.Length,0,8192,v=>m.Length=v,0,MonitorCopy(t=>t.Length=m.Length));
+            Number(L("Minimum dock height","Minimale Dock-Dicke"),L("Across the edge, in logical pixels","Quer zur Kante, in logischen Pixeln"),m.Thickness,0,256,v=>m.Thickness=v,0,MonitorCopy(t=>t.Thickness=m.Thickness));
+            Number(L("Inner padding","Innenabstand"),L("Percent of icon size","Prozent der Icongrösse"),m.Padding,0,100,v=>m.Padding=v,16,MonitorCopy(t=>t.Padding=m.Padding));
+            Toggle(L("Full edge length","Gesamte Kantenlänge"),L("Extend the glass to both ends","Glas bis an beide Enden ausdehnen"),m.FullLength,v=>m.FullLength=v,false,MonitorCopy(t=>t.FullLength=m.FullLength));
+            Number(L("Local top bar height","Lokale Leistenhöhe"),L("0 uses the default, 22–44 logical pixels","0 übernimmt den Standard, 22–44 logische Pixel"),m.BarHeight,0,44,v=>m.BarHeight=v,0,MonitorCopy(t=>t.BarHeight=m.BarHeight));
+            Select(L("Local top bar visibility","Lokale Leistensichtbarkeit"),selected.Name,m.BarVisibility,new[]{"default","always","auto"},new[]{L("Default","Standard"),L("Always visible","Immer sichtbar"),L("Auto-hide","Automatisch ausblenden")},v=>m.BarVisibility=v,"default",MonitorCopy(t=>t.BarVisibility=m.BarVisibility));
+            Select(L("Local bar material","Lokales Leistenmaterial"),selected.Name,m.BarSurface,new[]{"default","auto","light","dark","clear","black"},new[]{L("Default","Standard"),L("Match dock","Wie Dock"),L("Light","Hell"),L("Dark","Dunkel"),L("Clear","Klar"),"OLED Black"},v=>m.BarSurface=v,"default",MonitorCopy(t=>t.BarSurface=m.BarSurface));
+            Number(L("Reveal delay","Einblendverzögerung"),"ms",m.Reveal,0,3000,v=>m.Reveal=v,220,MonitorCopy(t=>t.Reveal=m.Reveal));
+            Number(L("Hide delay","Ausblendverzögerung"),"ms",m.Conceal,0,5000,v=>m.Conceal=v,450,MonitorCopy(t=>t.Conceal=m.Conceal));
         }
         void BarEditor()
         {

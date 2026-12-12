@@ -12,6 +12,7 @@ namespace GlassDesk
     internal sealed class RainController : IDisposable
     {
         Process child;
+        internal bool Running { get { return child!=null && !child.HasExited; } }
         EventWaitHandle reload,stop;
         static string Signal(int pid) { return @"Local\GlassStudio.Rain."+pid; }
         public void Apply(Settings settings,IntPtr preview=default(IntPtr),string key=null)

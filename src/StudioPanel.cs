@@ -108,12 +108,13 @@ namespace GlassDesk
             if (history.Count > 10) history.RemoveAt(0);
         }
         internal void SelectLegacyPage(int i) { page = new[] { 0,1,6,4,2,8,11 }[Math.Min(6,Math.Max(0,i))]; Rebuild(); }
-        internal void Rebuild()
+        internal void Rebuild() { Rebuild(MonitorTarget.Inventory()); }
+        internal void Rebuild(List<MonitorTarget> inventory)
         {
             building=true;
             try {
                 var key=selected == null ? "" : selected.Key;
-                targets=MonitorTarget.Inventory(); selected=targets.Find(t=>t.Key==key) ?? targets.FirstOrDefault();
+                targets=inventory; selected=targets.Find(t=>t.Key==key) ?? targets.FirstOrDefault();
                 searchLabel.Text=L("Search settings","Einstellungen suchen"); undo.Text=L("Undo","Rückgängig");
                 navigation.Items.Clear(); for(int i=0;i<pages.Length;i++) navigation.Items.Add(PageName(i));
                 navigation.SelectedIndex=page;
@@ -183,7 +184,19 @@ namespace GlassDesk
         }
         static void StyleButton(Button b) { b.FlatStyle=FlatStyle.Flat; b.FlatAppearance.BorderColor=Color.FromArgb(59,83,104);
             b.FlatAppearance.MouseOverBackColor=Color.FromArgb(41,65,82); b.BackColor=card; b.ForeColor=ink; b.AutoSize=true; }
-        void Row(string name, string detail, Control editor, Action reset)
+        Action AllDisplays(Action<string> copy)
+        {
+            if(targets.Count<2) return null;
+            string source=selected.Key;
+            return delegate {
+                foreach(var target in targets) if(target.Key!=source) copy(target.Key);
+            };
+        }
+        Action MonitorCopy(Action<MonitorOptions> copy)
+        {
+            return AllDisplays(key=>copy(S.Display(key)));
+        }
+        void Row(string name, string detail, Control editor, Action reset, Action copy=null)
         {
             if (search.Text.Trim().Length>0 && lastSearchSection!=section) {
                 lastSearchSection=section; SectionLabel(PageName(section));
@@ -199,7 +212,20 @@ namespace GlassDesk
             editor.BackColor=card; editor.ForeColor=ink;
             grid.Controls.AddRange(new Control[] {label,description,editor});
             int category=section;
-            Button resetButton=null;
+            Button resetButton=null, allButton=null;
+            if(copy!=null) {
+                var hint=new ToolTip();
+                string why=L("Copy only this setting to all connected displays","Nur diesen Wert auf alle angeschlossenen Monitore übertragen");
+                allButton=new Button {Text=L("All","Alle"), AccessibleName=L("Apply to all: ","Für alle: ")+name,AccessibleDescription=why};
+                StyleButton(allButton); allButton.AutoSize=false; allButton.ForeColor=mint;
+                hint.SetToolTip(allButton,why);
+                allButton.Disposed+=delegate { hint.Dispose(); };
+                allButton.Click+=delegate {
+                    if(Change(copy,false,category) && !allButton.IsDisposed)
+                        hint.Show(L("Applied to all displays","Auf alle Monitore übertragen"),allButton,0,allButton.Height,1500);
+                };
+                grid.Controls.Add(allButton);
+            }
             if (reset!=null) {
                 resetButton=new Button {Text="↺", AccessibleName=L("Reset ","Zurücksetzen: ")+name};
                 StyleButton(resetButton); resetButton.AutoSize=false;
@@ -209,6 +235,12 @@ namespace GlassDesk
                 int h=grid.ClientSize.Height, w=grid.ClientSize.Width, gap=8;
                 int resetWidth=30, editorWidth=Math.Min(190, Math.Max(96,w/3));
                 int right=w-8-resetWidth-gap;
+                if(allButton!=null) {
+                    int width=Math.Max(52,TextRenderer.MeasureText(allButton.Text,allButton.Font).Width+16);
+                    allButton.SetBounds(right-width,(h-32)/2,width,32);
+                    right-=width+gap;
+                    editorWidth=Math.Min(editorWidth,Math.Max(92,(right-12)/2));
+                }
                 int x=Math.Max(12,right-editorWidth);
                 int mid=h/2;
                 label.SetBounds(12,2,Math.Max(1,x-20),mid);
@@ -219,9 +251,9 @@ namespace GlassDesk
             };
             Add(grid,65);
         }
-        void Change(Action apply, bool rebuild, int category = -1)
+        bool Change(Action apply, bool rebuild, int category = -1)
         {
-            if(building) return;
+            if(building) return false;
             int pos=-scroll.AutoScrollPosition.Y;
             try {
                 Remember(); apply(); S.Save();
@@ -231,31 +263,32 @@ namespace GlassDesk
                 else { Lang.Init(S.Language); app.ApplySettings(); }
                 undo.Enabled=true; previewDelay.Stop(); previewDelay.Start();
                 if(rebuild) { Rebuild(); scroll.AutoScrollPosition=new Point(0,pos); }
-            } catch(Exception ex) { Program.Log(ex); MessageBox.Show(this,ex.Message,Text); }
+                return true;
+            } catch(Exception ex) { Program.Log(ex); MessageBox.Show(this,ex.Message,Text); return false; }
         }
-        void Toggle(string name,string detail,bool value,Action<bool> set,bool defaultValue)
+        void Toggle(string name,string detail,bool value,Action<bool> set,bool defaultValue,Action copy=null)
         {
             if(!Matches(name,detail)) return;
             var c=new CheckBox {Checked=value,Text=value?L("On","Ein"):L("Off","Aus"),AutoSize=true};
             int category=section;
             c.CheckedChanged+=delegate { c.Text=c.Checked?L("On","Ein"):L("Off","Aus"); Change(()=>set(c.Checked),false,category); };
-            Row(name,detail,c,()=>set(defaultValue));
+            Row(name,detail,c,()=>set(defaultValue),copy);
         }
-        void Number(string name,string detail,int value,int min,int max,Action<int> set,int defaultValue)
+        void Number(string name,string detail,int value,int min,int max,Action<int> set,int defaultValue,Action copy=null)
         {
             if(!Matches(name,detail)) return;
             var c=new NumericUpDown {Minimum=min,Maximum=max,Value=Math.Max(min,Math.Min(max,value)),TextAlign=HorizontalAlignment.Right};
             int category=section;
-            c.ValueChanged+=delegate { Change(()=>set((int)c.Value),false,category); }; Row(name,detail,c,()=>set(defaultValue));
+            c.ValueChanged+=delegate { Change(()=>set((int)c.Value),false,category); }; Row(name,detail,c,()=>set(defaultValue),copy);
         }
-        void Select(string name,string detail,string value,string[] keys,string[] labels,Action<string> set,string defaultValue)
+        void Select(string name,string detail,string value,string[] keys,string[] labels,Action<string> set,string defaultValue,Action copy=null)
         {
             if(!Matches(name,detail)) return;
             var c=new ComboBox {DropDownStyle=ComboBoxStyle.DropDownList,DropDownWidth=240,FlatStyle=FlatStyle.Flat};
             c.Items.AddRange(labels); c.SelectedIndex=Array.IndexOf(keys,value);
             int category=section;
             c.SelectionChangeCommitted+=delegate { string next=keys[c.SelectedIndex]; Change(()=>set(next),true,category); };
-            Row(name,detail,c,()=>set(defaultValue));
+            Row(name,detail,c,()=>set(defaultValue),copy);
         }
         void ActionRow(string name,string detail,string label,Action action)
         {

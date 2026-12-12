@@ -2,6 +2,36 @@
 
 Die Windows-Tests liefen auf Build 26300.10251 in einer angemeldeten Sitzung. Der Testtreiber erzeugte einen **privaten Win32-Desktop** und liess den Eingabedesktop des Benutzers aktiv. Die Monitore gehörten zur tatsächlichen Displaytopologie der Sitzung. Die Explorer-Fenster für den Wiederherstellungstest waren eine gesonderte Testnachbildung.
 
+## Studio 1.4.0
+
+60 automatisierte Prüfungen bestanden. Windows-Smokes liefen auf einem privaten Desktop mit einer physischen Anzeige. Die UI-Prüfung nutzte zusätzlich zwei synthetische Monitorprofile. Sie prüfte unter anderem Icon-Grösse, Rückgängig und Wallpaper-FPS. Ersteinrichtung, Wiederöffnen, Notfall-Wiederherstellung, Auto-Hide ohne Maustreffer, zweite Instanz und Fenster-Vorschau bestanden. Bei leerem oder abgeschaltetem Dock blieb die Test-Taskleiste sichtbar. Nach neu angelegten Explorer-Testfenstern und nach hartem Prozessende funktionierte die Wiederherstellung. Die native AppBar-Reservierung war ohne echten Explorer blockiert.
+
+### Vergleich gleicher Testprofile
+
+Drei Starts je EXE mit windows-smoke.py --login-check --startup-samples 3 --comparison-exe PFAD. Zeit vom Prozessstart bis zum sichtbaren Dock bzw. zur erkannten Wallpaper-Fensterfläche. Das misst weder einen kompletten Bootvorgang noch das erste bewegte Bild.
+
+| Version | Dock in ms | Wallpaper in ms | Median Wallpaper |
+|---|---|---|---|
+| 1.3.0 | 359 / 172 / 172 | 6531 / 6344 / 6328 | 6344 ms |
+| 1.4.0 | 375 / 187 / 187 | 578 / 375 / 344 | 375 ms |
+
+Das Dock erschien im Median 15 ms später. Der feste Aufschub für GlassWallpaper entfällt. Je ein 30-s-Leerlauf mit --with-bar --observe 30 --comparison-exe PFAD, ohne Rain und Update-Abfrage, mit Dock und angeforderter oberer Leiste. Werte für den Hauptprozess am Ende der Messung.
+
+| Version | CPU-Zeit | Working Set | Private Bytes | Handles | GDI / USER |
+|---|---|---|---|---|---|
+| 1.3.0 | 0,1406 s | 73584640 | 40775680 | 628 | 104 / 74 |
+| 1.4.0 | 0,1094 s | 72896512 | 40136704 | 616 | 105 / 75 |
+
+Ein kurzer Lauf erlaubt keine Aussage über dauerhafte Einsparungen. Ein Zwischenbuild hielt bei der ersten Zeichnung einen zusätzlichen monitorfüllenden Bitmap-Cache. Dieser Pfad wurde für Live-Glas entfernt. GitHub latest mit GZip (Release 1.3.0) lieferte 1980 Byte Antwortinhalt, mit unverändertem ETag HTTP 304 und 0 Byte. Header und Verbindungsaufbau sind nicht enthalten. UpdateProbe bestätigte die bedingte Abfrage und prüfte EXE und MSI ohne Installation.
+
+RainBench auf einer logischen 3440 × 1440-Fläche mit Intel Arc Pro erreichte 90 Bilder in 3002 ms, im Sparmodus 36 in 3010 ms. CPU-Zeit 78,1 bzw. 31,3 ms. Keine GPU-Lastmessung. Beide simulierten Shell-Varianten, Deaktivierung, Ausschluss, Span und Bereinigung nach Absturz bestanden. Separater Rain-Prozess nach 15 s mit 64184320 privaten Bytes und 0,2656 s CPU-Zeit.
+
+### Offen am anderen Windows-PC
+
+1. Autostart in Studio und Windows aktivieren, ein Dock mit Pins und Wallpaper speichern, abmelden und neu starten. Nach der Anmeldung Windows-Taste, Desktop-Icons und Klicks auf beiden Monitoren prüfen.
+2. Taskleiste ausblenden, mit unterschiedlicher Skalierung unten bis zur echten Bildschirmkante fahren. Obere Leiste mit maximiertem Fenster, Explorer-Neustart, Standby und Wiederanschluss testen.
+3. Notaus Strg + Alt + X prüfen und bei Bedarf Funktionen erneut aktivieren. Der gemeldete vollständige Eingabeausfall konnte im Labor nicht reproduziert werden. Keine Installation oder Änderung am normalen Desktop vorgenommen.
+
 ## Studio 1.3.0
 
 49 Kerntests bestanden, darunter Auswahl und leere Pin-Liste, Erkennung bestehender Profile, Ablehnung fremder URLs, Vorabversionen und veränderter Dateien sowie Wiederherstellung bei fehlgeschlagenem Austausch. Der private Testdesktop bestätigte mit leerem Profil das Speichern der Auswahl ohne Desktop-Apps oder Widgets, das erneute Öffnen ohne Assistent und den Austausch einer laufenden Test-EXE samt Sicherung. Die bisherigen Dock-, Taskleisten- und UI-Tests bestanden. Die drei Reservierungen der oberen Leiste benötigen weiterhin echten Explorer.

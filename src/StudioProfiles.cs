@@ -44,6 +44,7 @@ namespace GlassDesk
                 if (name == "Development" || name == "Productivity") { result.MenuBarOn = true; result.DockRunning = true; }
                 if (name == "School") { result.ShowNotes = true; result.ShowFocus = true; result.ShowCalendar = true; }
             }
+            result.StartWithWindows=previous.StartWithWindows;
             result.ProfileName = name; result.Save(); return result;
         }
     }

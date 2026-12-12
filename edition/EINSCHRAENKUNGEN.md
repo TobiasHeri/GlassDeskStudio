@@ -1,5 +1,9 @@
 # Bekannte Einschränkungen
 
+## Anmeldung und Monitore
+
+Der Run-Eintrag garantiert keinen Start vor Explorer. Windows kann Autostart-Einträge verzögern oder blockieren. „Alle“ kopiert einmalig auf angeschlossene Monitore. Nach dem Notaus müssen Dock, obere Leiste und Wallpaper bei Bedarf wieder eingeschaltet werden. Der gemeldete Eingabeausfall auf einem anderen PC war auf dem Testdesktop nicht reproduzierbar.
+
 ## Starthilfe und Updates
 
 Der einmalige Import liest die Windows-Verknüpfungen im TaskBar-Ordner. Nicht jede angeheftete Store-App ist dort vertreten. Ohne Treffer bleibt die Pin-Liste leer. Die automatische Suche benötigt Zugriff auf api.github.com. Rate-Limits, Offlinebetrieb oder fehlende Prüfsummen können das Update verhindern. Die SHA-256-Prüfung erkennt abweichende Downloads. Sie ersetzt keine unabhängige Signatur des Herausgebers. Die Dateien sind unsigniert. Schreibgeschützte Verzeichnisse oder gesperrte Dateien können ein manuelles Update erfordern.

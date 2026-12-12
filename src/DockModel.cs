@@ -356,6 +356,7 @@ namespace GlassDesk
             }
             var oldByKey = new Dictionary<string, DockItem>();
             foreach (var r in oldRunning) oldByKey[r.Path.ToLowerInvariant() + "|" + r.Name] = r;
+            var grouped = new Dictionary<string, DockItem>();
             foreach (IntPtr h in WindowSnapshot())
             {
                 if (monitor.HasValue && System.Windows.Forms.Screen.FromHandle(h).Bounds != monitor.Value) continue;
@@ -369,14 +370,14 @@ namespace GlassDesk
                 {
                     string name = frame ? DockNative.Title(h) : (exe.Length > 0 ? FriendlyName(exe) : DockNative.Title(h));
                     string rk = (exe.Length > 0 ? key : "?") + "|" + (frame ? name : "");
-                    owner = running.Find(x => (x.Path.ToLowerInvariant() + "|" + (x.Path.ToLowerInvariant().EndsWith("\\applicationframehost.exe") ? x.Name : "")) == rk);
-                    if (owner == null)
+                    if (key.Length == 0 || !grouped.TryGetValue(rk, out owner))
                     {
                         DockItem old;
                         if (!oldByKey.TryGetValue(exe.ToLowerInvariant() + "|" + name, out old)) old = null;
                         owner = old ?? new DockItem { Kind = DockKind.Running, Path = exe, Name = name, Appear = 0f };
                         owner.Windows.Clear(); owner.Active = false;
                         if (frame && old == null) owner.SetIcon(null);
+                        if (key.Length != 0) grouped[rk] = owner;
                         running.Add(owner);
                     }
                 }
@@ -392,7 +393,7 @@ namespace GlassDesk
         public static string FriendlyName(string exe)
         {
             string n;
-            if (names.TryGetValue(exe, out n)) return n;
+            lock (names) if (names.TryGetValue(exe, out n)) return n;
             n = System.IO.Path.GetFileNameWithoutExtension(exe);
             try
             {
@@ -402,7 +403,7 @@ namespace GlassDesk
             }
             catch { }
             if (exe.EndsWith("\\explorer.exe", StringComparison.OrdinalIgnoreCase)) n = "File Explorer";
-            names[exe] = n;
+            lock (names) names[exe] = n;
             return n;
         }
     }

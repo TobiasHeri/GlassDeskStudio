@@ -1,5 +1,16 @@
 # Änderungen
 
+## GlassDesk Studio 1.4.0
+
+- Studio zeichnet beim Anmelden zuerst das Dock und startet das gespeicherte Wallpaper direkt danach. Ohne einsatzbereites Dock bleibt die Windows-Taskleiste verfügbar.
+- „Alle“ überträgt eine einzelne Monitor- oder Wallpaper-Einstellung auf die angeschlossenen Displays. Die Übertragung lässt sich rückgängig machen.
+- Neue Einrichtungen starten mit oberer Leiste und ohne Desktop-Widgets. „Neu einrichten“ sichert vorhandene Profile vor einem Neustart der Starthilfe.
+- Das untere Dock nutzt bei ausgeblendeter Windows-Taskleiste die physische Bildschirmkante.
+- Die obere Leiste liest Hintergrund-Apps ausserhalb des UI-Threads. Automatische Update-Prüfungen vermeiden das erneute Laden unveränderter Versionsdaten.
+- Unsignierte Testversion. Echte Anmeldungen, Explorer und mehrere physische Monitore bleiben Hardwaretests.
+
+**English** · Faster wallpaper startup, safer taskbar recovery, per-setting display copy with undo, optional desktop widgets and a setup reset with backup.
+
 ## GlassDesk Studio 1.3.0
 
 - Die neue Starthilfe führt durch Sprache, Design, Apps und Monitore. Vorhandene Profile bleiben erhalten.

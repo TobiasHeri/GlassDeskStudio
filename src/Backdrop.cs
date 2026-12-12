@@ -75,7 +75,7 @@ namespace GlassDesk
         }
 
         /// <summary>True when the wallpaper changed since we last blurred it.</summary>
-        public static bool Changed() { return SourceKey() != sourceKey; }
+        public static bool Changed() { return cache.Count != 0 && SourceKey() != sourceKey; }
 
         static string WallpaperFile()
         {

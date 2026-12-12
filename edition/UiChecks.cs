@@ -15,7 +15,7 @@ internal static class UiChecks
             foreach (Control child in Descendants(control)) yield return child;
         }
     }
-    static void Check(string name,bool value) { if (!value) throw new Exception(name); checks.Add("PASS " + name); }
+    static void Check(string name,bool value) { if (!value) throw new Exception(name); checks.Add("PASS " + name); File.AppendAllText(Path.Combine(StudioStorage.Root,"steps.txt"),DateTime.UtcNow.ToString("T")+" "+name+Environment.NewLine); }
     static bool Until(Func<bool> predicate, int milliseconds)
     {
         var timer = System.Diagnostics.Stopwatch.StartNew();
@@ -52,9 +52,6 @@ internal static class UiChecks
         using(var worker=System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(fixtureExe,"--window-fixture") {UseShellExecute=false,CreateNoWindow=true})) {
             try {
                 Check("Window churn fixture completed",Until(()=>File.Exists(ready),8000));
-                File.Copy(fixtureExe,fixtureExe+".next");
-                StudioRelease.Swap(fixtureExe,fixtureExe+".next",fixtureExe+".previous");
-                Check("Replace live test executable and retain backup",File.Exists(fixtureExe) && File.Exists(fixtureExe+".previous") && !worker.HasExited);
                 var handles=File.ReadAllText(ready).Split('|').Select(s=>new IntPtr(long.Parse(s))).ToArray();
                 Check("Native maximization belongs to its monitor",DockNative.MaximizedOnScreen(handles[0],targets[0].Bounds));
                 if(targets.Count>1) Check("Maximization leaves the other monitor alone",!DockNative.MaximizedOnScreen(handles[0],targets.Last().Bounds));
@@ -80,6 +77,9 @@ internal static class UiChecks
                 Check("Tray fixture minimized",Until(()=>DockNative.IsIconic(handles[0]),2000));
                 TrayApps.Open(trayEntry);
                 Check("Tray click restores existing app window",Until(()=>!DockNative.IsIconic(handles[0]),2000));
+                File.Copy(fixtureExe,fixtureExe+".next");
+                StudioRelease.Swap(fixtureExe,fixtureExe+".next",fixtureExe+".previous");
+                Check("Replace live test executable and retain backup",File.Exists(fixtureExe) && File.Exists(fixtureExe+".previous") && !worker.HasExited);
                 if (!popup.IsDisposed) dock.ClosePreview();
                 dock.OpenPreview(entry);
                 popup=Application.OpenForms.OfType<DockPreviewForm>().Single();
@@ -112,11 +112,21 @@ internal static class UiChecks
                 advance.PerformClick(); Application.DoEvents();
                 Check("Wizard lists taskbar shortcuts only",Descendants(welcome).OfType<CheckedListBox>().Single(x=>x.Visible).Items.Count==DockItem.TaskbarPins().Count);
                 advance.PerformClick(); Application.DoEvents();
+                var choices=Descendants(welcome).OfType<CheckedListBox>().Single(x=>x.Visible);
+                Check("Wizard desktop starts empty",choices.Items.Count==18 && choices.CheckedItems.Count==0);
+                choices.SetItemChecked(1,true);
+                advance.PerformClick(); Application.DoEvents();
+                Descendants(welcome).OfType<Button>().Single(c=>c.Text=="Back").PerformClick();
+                Check("Widget selection survives navigation",choices.GetItemChecked(1) && choices.CheckedItems.Count==1);
+                choices.SetItemChecked(1,false);
+                advance.PerformClick(); Application.DoEvents();
+                Check("Top bar is on by default",Descendants(welcome).OfType<CheckBox>().Single(x=>x.Text=="Show top bar").Checked);
                 Check("Wizard display selection",advance.Text=="Start Studio" && Descendants(welcome).OfType<CheckedListBox>().Single(x=>x.Visible).CheckedItems.Count==MonitorTarget.Inventory().Count);
                 if(args.Contains("--welcome")) {
                     Check("Clean wizard storage",FirstRun.Needed(Settings.FilePath));
                     advance.PerformClick(); Application.DoEvents();
                     var saved=Settings.Load();
+                    Check("Clean desktop saved with top bar",!saved.ShowFences && !saved.HideDesktopIcons && !saved.ShowClock && saved.MenuBarOn);
                     Check("First run saved",!FirstRun.Needed(Settings.FilePath) && saved.Language=="en" && saved.PinsInitialized && saved.DockPinsImported);
                     var links=DockItem.TaskbarPins();
                     Check("No desktop or widget pins",saved.DockItems.All(x=>links.Contains(DockItem.Parse(x).Path)) && saved.DockItems.Count==links.Count);
@@ -155,6 +165,28 @@ internal static class UiChecks
                     shortcut.PerformClick();
                     Check("Overview opens monitor positioning",nav.SelectedIndex==5);
                     Check("Advanced monitor options start collapsed",!Descendants(form).Any(c=>c.AccessibleName=="Reveal delay"));
+                    var screens=MonitorTarget.Inventory();
+                    while(screens.Count<3) screens.Add(new MonitorTarget { Key="QA"+screens.Count,Name="Test display",Bounds=new Rectangle(0,0,1920,1080),Scale=1 });
+                    if(screens.Count>1) {
+                        for(int i=0;i<screens.Count;i++) {
+                            var options=app.Settings.Display(screens[i].Key);
+                            options.Offset=8+i;
+                            options.Icon=30+i;
+                            app.Settings.Rain.For(screens[i].Key)[RainOption.Speed]=15+i;
+                        }
+                        app.Settings.Save();
+                        form.Rebuild(screens); Application.DoEvents();
+                        var size=Descendants(form).OfType<NumericUpDown>().Single(c=>c.AccessibleName=="Icon size override");
+                        size.Value=57;
+                        var copy=Descendants(form).OfType<Button>().Single(c=>c.AccessibleName=="Apply to all: Icon size override");
+                        copy.PerformClick(); Application.DoEvents();
+                        var stored=Settings.Load();
+                        Check("Copy just icon size to connected displays",screens.All(t=>stored.Display(t.Key).Icon==57) &&
+                            screens.Select(t=>stored.Display(t.Key).Offset).Distinct().Count()==screens.Count);
+                        Descendants(form).OfType<Button>().Single(b=>b.Text=="Undo").PerformClick(); Application.DoEvents();
+                        stored=Settings.Load();
+                        Check("Undo only the cross-display copy",screens.Count(t=>stored.Display(t.Key).Icon==57)==1);
+                    }
                     search.Text="reveal delay";
                     Check("Search finds collapsed options",Descendants(form).Any(c=>c.AccessibleName=="Reveal delay"));
                     search.Clear();
@@ -162,12 +194,20 @@ internal static class UiChecks
                         nav.SelectedIndex=i; Application.DoEvents();
                         Check("Settings page "+nav.SelectedItem,Descendants(form).OfType<Button>().Count()>=2);
                     }
+                    form.Rebuild(screens); Application.DoEvents();
                     var sample=Descendants(form).OfType<Panel>().Single(x=>x.AccessibleName=="GlassWallpaper");
                     Check("Preview panel "+sample.Bounds,sample.Visible && sample.Height>5);
                     Check("Wallpaper preview child",Until(()=>Native.FindWindowEx(sample.Handle,IntPtr.Zero,null,null)!=IntPtr.Zero,6000));
                     var fps=Descendants(form).OfType<TrackBar>().Single(x=>x.AccessibleName=="FPS limit");
                     fps.Value=39; Application.DoEvents();
                     Check("Wallpaper FPS saved",Settings.Load().Rain.Displays.Values.Any(v=>v[RainOption.Fps]==39));
+                    if(screens.Count>1) {
+                        var copy=Descendants(form).OfType<Button>().Single(c=>c.AccessibleName=="Apply to all: FPS limit");
+                        copy.PerformClick(); Application.DoEvents();
+                        var stored=Settings.Load();
+                        Check("Wallpaper FPS copy preserves other monitor styles",screens.All(t=>stored.Rain.For(t.Key)[RainOption.Fps]==39) &&
+                            screens.Select(t=>stored.Rain.For(t.Key)[RainOption.Speed]).Distinct().Count()==screens.Count);
+                    }
                     search.Text="Refraction"; Application.DoEvents();
                     var value=Descendants(form).OfType<NumericUpDown>().Single();
                     int old=(int)value.Value; value.Value=42; Application.DoEvents();

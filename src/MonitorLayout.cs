@@ -97,6 +97,13 @@ namespace GlassDesk
             list.Sort((a,b) => b.Primary.CompareTo(a.Primary)); return list;
         }
 
+        internal static Rectangle DockArea(Rectangle screen,Rectangle work,bool taskbarHidden)
+        {
+            var area=Rectangle.Intersect(screen,work);
+            if(area.Width<=0 || area.Height<=0) return screen;
+            return taskbarHidden?Rectangle.FromLTRB(area.Left,area.Top,area.Right,screen.Bottom):area;
+        }
+
         public static Rectangle Place(Rectangle work, string edge, string align, int length, int thickness)
         {
             bool v = edge == "left" || edge == "right";
@@ -116,7 +123,7 @@ namespace GlassDesk
             }
             if (point.X < bar.Left || point.X >= bar.Right) return false;
             return edge == "top" ? Math.Abs(point.Y - work.Top) < band || point.Y == screen.Top
-                : Math.Abs(point.Y - (work.Bottom - 1)) < band || point.Y == screen.Bottom - 1;
+                : screen.Bottom-point.Y <= band;
         }
     }
 }

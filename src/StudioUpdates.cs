@@ -136,9 +136,26 @@ namespace GlassDesk
         {
             busy=true;
             try {
-                release=await Task.Run(()=>StudioRelease.Parse(Http.GetJson(StudioRelease.Api),StudioRelease.Installed()));
+                string stamp=Path.Combine(StudioStorage.Root,"update-check.utc");
+                string previous=null, tag=null;
+                if(!manual) App.Safe("read update timestamp",delegate {
+                    if(!File.Exists(stamp) || new FileInfo(stamp).Length>512) return;
+                    string[] parts=File.ReadAllLines(stamp);
+                    if(parts.Length==2 && parts[0]==App.Version &&
+                        System.Text.RegularExpressions.Regex.IsMatch(parts[1],"^(W/)?\"[a-fA-F0-9]+\"$")) previous=parts[1];
+                });
+                release=await Task.Run(()=>{
+                    var data=Http.ReleaseJson(previous,out tag);
+                    return data==null?null:StudioRelease.Parse(data,StudioRelease.Installed());
+                });
                 if(disposed) return;
-                App.Safe("update timestamp",()=>StudioStorage.Replace(Path.Combine(StudioStorage.Root,"update-check.utc"),DateTime.UtcNow.ToString("o"),false));
+                // The user may have opened the manager while an automatic request was in flight.
+                if(release==null && dialog!=null)
+                    release=await Task.Run(()=>StudioRelease.Parse(Http.ReleaseJson(null,out tag),StudioRelease.Installed()));
+                if(disposed) return;
+                App.Safe("update timestamp",()=>StudioStorage.Replace(stamp,App.Version+"\n"+
+                    (release==null || release.Version<=App.VersionNumber?tag:""),false));
+                if(release==null) return;
                 bool newer=release.Version>App.VersionNumber;
                 if(dialog!=null) {
                     status.Text="GlassDesk Studio "+App.Version+"   ·   "+(newer?release.Tag+L(" verfügbar"," available"):L("Auf dem neuesten Stand","Up to date"));

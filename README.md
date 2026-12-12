@@ -10,7 +10,12 @@ Ein Glas-Dock für mehrere Bildschirme, eine anpassbare obere Leiste und animier
 
 ## Erste Einrichtung und Updates
 
-Beim ersten Start wählst du Sprache, Glasdesign, Wallpaper, Update-Suche und bei regulären Installationen den Windows-Autostart. Im zweiten Schritt wählst du aus den erkannten **Windows-Taskleisten-Verknüpfungen**. Studio übernimmt keine zusätzlichen Programme vom Desktop. Manche Store-Apps und die genaue Windows-Reihenfolge sind über die Verknüpfungen nicht verfügbar. Ziehe fehlende Apps später auf das Dock. Laufende Apps werden separat angezeigt und lassen sich abschalten. Im letzten Schritt wählst du die Dock-Monitore und die Sichtbarkeit der Windows-Taskleiste.
+Beim ersten Start wählst du Sprache, Glasdesign, Wallpaper, Update-Suche und den Windows-Autostart. Im zweiten Schritt wählst du aus den erkannten **Windows-Taskleisten-Verknüpfungen**. Studio übernimmt keine zusätzlichen Programme vom Desktop. Manche Store-Apps und die genaue Windows-Reihenfolge sind über die Verknüpfungen nicht verfügbar. Ziehe fehlende Apps später auf das Dock. Laufende Apps werden separat angezeigt und lassen sich abschalten. Danach wählst du die Dock-Monitore und die Sichtbarkeit der Windows-Taskleiste. Die obere Leiste ist bei einer neuen Einrichtung aktiv. Desktop-Bereiche und Widgets erscheinen erst nach deiner Auswahl.
+
+- **Übersicht → Bei Anmeldung starten** lädt Einstellungen, Docks und GlassWallpaper bei der Windows-Anmeldung. Bei einer neuen regulären Einrichtung ist die Option vorausgewählt. Bei der portablen Ausgabe aktiviere sie selbst und lasse den Ordner am gleichen Ort. Vor dem Entfernen der portablen Ausgabe den Autostart ausschalten. Windows kann den Start verzögern oder unter **Apps → Autostart** deaktivieren.
+- **Monitore** und **Wallpaper** bieten bei individuellen Einstellungen den Knopf **Alle**. Wähle einen Monitor, ändere etwa die Symbolgrösse und drücke daneben **Alle**. Nur dieser Wert wird einmalig auf die verbundenen Anzeigen kopiert. **Rückgängig** nimmt die Übertragung zurück.
+- **Erweitert → Neu einrichten → Einrichten…** startet nach Bestätigung die Starthilfe erneut. Studio archiviert Einstellungen und Profile im Datenordner unter `Recovery` und lässt die Desktop-Dateien unberührt.
+- **Strg + Alt + X** schaltet Dock, obere Leiste und GlassWallpaper dauerhaft aus und stellt Windows wieder her. Öffne Studio erneut, um die gewünschten Funktionen wieder einzuschalten. Bei fehlendem Dock zuerst **Übersicht → Dock aktiv**, den ausgewählten Monitor und die angehefteten Apps prüfen.
 
 Vorhandene Einstellungen und Sicherungskopien überspringen den Assistenten. Wer von Version 1.2.1 oder älter kommt, aktualisiert einmal über den Installer oder die portable Ausgabe. Ab 1.3.0 findest du **Übersicht → Update-Manager → Updates suchen**. Studio fragt standardmässig einmal täglich bei GitHub nach einer neuen stabilen Ausgabe. Die automatische Suche ist abschaltbar. Erst nach Bestätigung wird der Download geprüft und die Aktualisierung gestartet.
 
@@ -56,7 +61,7 @@ Dieser Befehl entpackt Studio nach `%USERPROFILE%\GlassDeskStudio` und startet d
 
 ## Windows-Edition
 
-GlassDesk Studio 1.3.0 ist eine eigenständige Windows-Edition von GlassDesk 3.0. Sie ergänzt das Liquid-Glass-Dock um monitorbezogene Fenster, eigene Profile und einen unabhängigen Wiederherstellungsprozess für Änderungen an Explorer. Das Release ist eine **Testversion für Windows 11**. Die geprüften Konfigurationen und offenen Hardwaretests stehen im [Testbericht](edition/TESTBERICHT.md).
+GlassDesk Studio 1.4.0 ist eine eigenständige Windows-Edition von GlassDesk 3.0. Sie ergänzt das Liquid-Glass-Dock um monitorbezogene Fenster, eigene Profile und einen unabhängigen Wiederherstellungsprozess für Änderungen an Explorer. Das Release ist eine **Testversion für Windows 11**. Die geprüften Konfigurationen und offenen Hardwaretests stehen im [Testbericht](edition/TESTBERICHT.md).
 
 ## Obere Leiste in 1.2.1
 
@@ -92,7 +97,7 @@ Standardmässig bleiben Windows-Taskleiste und native Desktop-Icons sichtbar. Un
 
 Die Übersicht bietet direkte Einstiege zu Monitoren, Dock und Darstellung. Unter **Monitore** erscheinen die häufig verwendeten Optionen zuerst. Weitere Monitoroptionen lassen sich aufklappen und bleiben über die Suche erreichbar. **Strg + F** setzt den Fokus in die Suche.
 
-Beim Windows-Autostart erhält das Dock Vorrang. Die Desktop-Bereiche und bestimmte Wartungsaufgaben folgen nach etwa sechs Sekunden.
+Beim Windows-Autostart wird zuerst das Dock gezeichnet. Danach startet GlassWallpaper ohne feste Wartezeit. Die Desktop-Bereiche und bestimmte Wartungsaufgaben folgen nach etwa sechs Sekunden.
 
 ## Dock, Glas und Desktop
 

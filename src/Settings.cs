@@ -68,7 +68,7 @@ namespace GlassDesk
         public int PhotoMinutes = 10;
 
         // Organizer
-        public bool ShowFences = true, HideEmptyFences = true, HideDesktopIcons = false;
+        public bool ShowFences = false, HideEmptyFences = true, HideDesktopIcons = false;
         public Dictionary<string, bool> Categories = new Dictionary<string, bool>();
         public List<string> FolderFences = new List<string>();
         public List<string> CustomFences = new List<string>();     // ids of fences you made yourself
@@ -116,7 +116,7 @@ namespace GlassDesk
         public bool DockTiles = true;
         // 2.4
         public bool SpotlightOn = false;                               // Win + Space opens Spotlight
-        public bool MenuBarOn = false;                                 // the bar at the top of the screen (with the dock)
+        public bool MenuBarOn = true;                                 // the bar at the top of the screen (with the dock)
         public bool MenuBarStats = true;                              // (2.4.0) replaced by MenuBarIsland
         public string MenuBarIsland = "notch";                        // notch | pill | off
         public string MenuBarIslandShows = "cpu,ram";                 // what the island shows: cpu, ram, net, music

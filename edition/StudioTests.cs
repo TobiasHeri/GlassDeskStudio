@@ -57,7 +57,14 @@ internal class StudioTests
         StudioRelease.Swap(sample,sample+".new",sample+".backup");
         Check("Backup retained after swap",File.ReadAllText(sample)=="new" && File.ReadAllText(sample+".backup")=="xyz");
         File.Delete(sample); File.Delete(sample+".backup");
+        var nowUtc=DateTime.UtcNow;
+        Check("New Windows boot can bypass stale session marker",Program.PreviousBoot(nowUtc.AddHours(-2).ToString("o"),nowUtc,60000));
+        Check("Same-boot crash still opens recovery",!Program.PreviousBoot(nowUtc.AddSeconds(-30).ToString("o"),nowUtc,60000));
+        Check("Only remove exact registered executable",StudioLogin.Owns(StudioLogin.Command(@"C:\My Studio\app.exe"),@"C:\My Studio\app.exe") &&
+            !StudioLogin.Owns(StudioLogin.Command(@"C:\My Studio\app.exe"),@"D:\Other\app.exe"));
         var fresh=new Settings();
+        Check("New profile uses top bar and no desktop groups",fresh.MenuBarOn && !fresh.ShowFences && !fresh.HideDesktopIcons);
+        Check("Widgets opt in",!fresh.ShowClock && !fresh.ShowWeather && !fresh.ShowQuick && !fresh.ShowNotes && !fresh.ShowSystem && !fresh.ShowPhotos && !fresh.ShowTodo && !fresh.ShowCalendar && !fresh.ShowDay && !fresh.ShowClip && !fresh.ShowFocus && !fresh.ShowGame && !fresh.ShowCountdown && !fresh.ShowMusic && !fresh.ShowNetwork && !fresh.ShowGitHub && !fresh.ShowQuote);
         FirstRun.SetPins(fresh,new[]{@"C:\Test\One.lnk",@"C:\Test\ONE.lnk"});
         Check("Wizard keeps only selected shortcuts",fresh.DockItems.Count==1 && DockItem.Parse(fresh.DockItems[0]).Path==@"C:\Test\One.lnk");
         FirstRun.SetPins(fresh,new string[0]);
@@ -71,6 +78,8 @@ internal class StudioTests
         fresh.CheckStudioUpdates=false;
         fresh.Save();
         Check("Wizard not repeated and update opt-out persists",!FirstRun.Needed(Settings.FilePath) && !Settings.Load().CheckStudioUpdates);
+        var archive=StudioStorage.ArchiveSettings();
+        Check("Start over archives settings and unlocks wizard",FirstRun.Needed(Settings.FilePath) && File.Exists(Path.Combine(archive,"settings.ini")));
         var s = new Settings { DockIcon = 39 };
         s.Save(); s.DockIcon = 72; s.Save();
         string file = Path.Combine(StudioStorage.Root, "settings.ini");
@@ -102,6 +111,13 @@ internal class StudioTests
         }
         Check("All 144 monitor placement cases", layouts == 144);
         var screen = new Rectangle(-3440, 0, 3440, 1440); var bar = new Rectangle(-2000, 1330, 600, 80);
+        var workWithTaskbar=Rectangle.FromLTRB(screen.Left,35,screen.Right,screen.Bottom-60);
+        var usable=MonitorTarget.DockArea(screen,workWithTaskbar,true);
+        Check("Hidden taskbar releases all 60 pixels while top bar stays reserved",usable.Top==35 && usable.Bottom==1440);
+        Check("Slide uses real monitor bottom",MonitorTarget.Place(usable,"bottom","center",600,125).Bottom==screen.Bottom);
+        Check("Visible taskbar retains working area",MonitorTarget.DockArea(screen,workWithTaskbar,false)==workWithTaskbar);
+        Check("Old taskbar boundary does not trigger a reveal",!MonitorTarget.AtEdge(screen,workWithTaskbar,bar,new Point(-1750,1379),"bottom",4));
+        Check("Physical edge triggers even with reserved space",MonitorTarget.AtEdge(screen,workWithTaskbar,bar,new Point(-1750,1437),"bottom",4));
         Check("Adjacent screen cannot reveal dock", !MonitorTarget.AtEdge(screen,screen,bar,new Point(-1750,1440),"bottom",4));
         Check("Own edge reveals dock", MonitorTarget.AtEdge(screen,screen,bar,new Point(-1750,1439),"bottom",4));
         Check("Empty edge does not reveal dock", !MonitorTarget.AtEdge(screen,screen,bar,new Point(-3200,1439),"bottom",4));

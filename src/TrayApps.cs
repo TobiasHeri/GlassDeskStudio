@@ -20,21 +20,40 @@ namespace GlassDesk
 
         static List<Entry> list = new List<Entry>();
         static int at;
-        static bool loaded;
+        static bool loaded, reading;
+        static int generation;
+        static string filter;
         static readonly Dictionary<string, Bitmap> icons = new Dictionary<string, Bitmap>(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>The running background apps, the ones shown by the clock first. Checked every few seconds.</summary>
         public static List<Entry> Get(App app)
         {
             if (app.Preview) return Samples();
-            if (loaded && unchecked((uint)(Environment.TickCount - at)) < 4000) return list;
-            loaded=true;
-            at = Environment.TickCount;
-            try { list = Read(app); } catch (Exception ex) { Program.Log(ex); }
+            if (filter != app.Settings.MenuBarTrayHidden) {
+                filter = app.Settings.MenuBarTrayHidden;
+                Forget();
+            }
+            if (!reading && (!loaded || unchecked((uint)(Environment.TickCount - at)) >= 4000))
+                Refresh(filter, generation);
             return list;
         }
 
-        static List<Entry> Read(App app)
+        // One scanner for all bars. Publish a complete snapshot back on the WinForms thread.
+        static async void Refresh(string hiddenNames, int request)
+        {
+            reading = true;
+            try {
+                var next = await System.Threading.Tasks.Task.Run(() => Read(hiddenNames));
+                if (generation == request) list = next;
+            } catch (Exception ex) { Program.Log(ex); }
+            finally {
+                reading = false;
+                loaded = generation == request;
+                at = Environment.TickCount;
+            }
+        }
+
+        static List<Entry> Read(string hiddenNames)
         {
             var running = new Dictionary<string,List<int>>(StringComparer.OrdinalIgnoreCase);
             var resolved = new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
@@ -50,7 +69,7 @@ namespace GlassDesk
                 catch(InvalidOperationException) { continue; }
                 catch(System.ComponentModel.Win32Exception) { continue; }
             }
-            var hidden = new HashSet<string>(app.Settings.MenuBarTrayHidden.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries), StringComparer.OrdinalIgnoreCase);
+            var hidden = new HashSet<string>(hiddenNames.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries), StringComparer.OrdinalIgnoreCase);
             string self = Path.GetFileNameWithoutExtension(System.Windows.Forms.Application.ExecutablePath);
             var found = new List<Entry>();
             var byName = new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
@@ -287,7 +306,7 @@ namespace GlassDesk
                 Feedback("Die App konnte nicht vollständig beendet werden.","Could not quit the entire app.");
             } finally { foreach(var p in matches) p.Dispose(); }
         }
-        public static void Forget() { loaded=false; }
+        public static void Forget() { generation++; loaded=false; list=new List<Entry>(); }
 
         // ---- pictures for the preview ----
         static List<Entry> samples;

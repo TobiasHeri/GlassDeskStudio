@@ -15,6 +15,31 @@ namespace GlassDesk
                 return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GlassDesk Studio");
             }
         }
+        internal static string ArchiveSettings()
+        {
+            string archive=Path.Combine(Root,"Recovery","Setup-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmss")+"-"+Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(archive);
+            var moved=new System.Collections.Generic.Stack<Action>();
+            try {
+                foreach(string name in new[]{"settings.ini","settings.ini.bak","Profiles","update-check.utc"}) {
+                    string from=Path.Combine(Root,name), to=Path.Combine(archive,name);
+                    if(name=="Profiles") {
+                        if(!Directory.Exists(from)) continue;
+                        Directory.Move(from,to);
+                        moved.Push(()=>Directory.Move(to,from));
+                    } else if(File.Exists(from)) {
+                        File.Move(from,to);
+                        moved.Push(()=>File.Move(to,from));
+                    }
+                }
+                return archive;
+            } catch {
+                while(moved.Count>0) {
+                    try { moved.Pop()(); } catch(Exception rollback) { Program.Log(rollback); }
+                }
+                throw;
+            }
+        }
         public static void Replace(string path, string content, bool backup)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));

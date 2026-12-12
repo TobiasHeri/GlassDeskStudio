@@ -35,6 +35,25 @@ namespace GlassDesk
         {
             using (var c = new Client()) { c.Encoding = Encoding.UTF8; return c.DownloadString(url); }
         }
+        internal static Dictionary<string, object> ReleaseJson(string previous, out string tag)
+        {
+            using (var c = new Client()) {
+                c.Encoding = Encoding.UTF8;
+                if (!string.IsNullOrEmpty(previous))
+                    c.Headers[HttpRequestHeader.IfNoneMatch] = previous;
+                try {
+                    var body = c.DownloadString(StudioRelease.Api);
+                    tag = c.ResponseHeaders[HttpResponseHeader.ETag];
+                    return (Dictionary<string, object>)Json.Parse(body);
+                } catch (WebException ex) {
+                    using (var r = ex.Response as HttpWebResponse) {
+                        if (r == null || r.StatusCode != HttpStatusCode.NotModified || string.IsNullOrEmpty(previous)) throw;
+                        tag = previous;
+                        return null;
+                    }
+                }
+            }
+        }
         public static Dictionary<string, object> GetJson(string url)
         {
             var o = Json.Parse(Get(url)) as Dictionary<string, object>;

@@ -12,14 +12,23 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Stapc-svg")]
 [assembly: System.Reflection.AssemblyProduct("GlassDesk Studio")]
 [assembly: System.Reflection.AssemblyDescription("Glass desktop organizer with widgets")]
-[assembly: System.Reflection.AssemblyVersion("1.3.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.3.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.4.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.4.0.0")]
 
 namespace GlassDesk
 {
     internal static class Program
     {
-        internal static bool RestartStudio;
+        internal static bool RestartStudio, ResetOnExit;
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+        static extern ulong GetTickCount64();
+        internal static bool PreviousBoot(string prior,DateTime now,ulong uptime)
+        {
+            DateTime start;
+            return DateTime.TryParse(prior,System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.RoundtripKind,out start) &&
+                (now-start.ToUniversalTime()).TotalMilliseconds>uptime+3000.0;
+        }
         [STAThread]
         static int Main(string[] args)
         {
@@ -35,11 +44,7 @@ namespace GlassDesk
             if (Array.IndexOf(args, "--uninstall") >= 0) {
                 int result = AskRunningToExit(instance);
                 if (result != 0) return result;
-                using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true)) {
-                    if (key != null && string.Equals(key.GetValue("GlassDesk Studio") as string,
-                        "\"" + Application.ExecutablePath + "\" --startup", StringComparison.OrdinalIgnoreCase))
-                        key.DeleteValue("GlassDesk Studio", false);
-                }
+                StudioLogin.Set(false);
                 return 0;
             }
             using (var mutex = new Mutex(false, instance))
@@ -58,13 +63,15 @@ namespace GlassDesk
                     AppDomain.CurrentDomain.UnhandledException += delegate(object sender, UnhandledExceptionEventArgs e) {
                         StudioStorage.Crash(e.ExceptionObject as Exception);
                     };
-                    if (File.Exists(marker)) {
+                    bool recover=File.Exists(marker);
+                    if (recover) {
                         string prior = File.ReadAllText(marker);
+                        if(Array.IndexOf(args,"--startup")>=0 && PreviousBoot(prior,DateTime.UtcNow,GetTickCount64())) recover=false;
                         string report = Path.Combine(StudioStorage.Root, "Crashes", "last-interrupted-session.txt");
                         StudioStorage.Replace(report, "GlassDesk Studio " + App.Version + "\r\nPrevious session started: " + prior +
                             "\r\nNo clean shutdown was recorded. No managed stack trace is available.\r\n", false);
                     }
-                    if (File.Exists(marker) || Array.IndexOf(args, "--safe") >= 0) {
+                    if (recover || Array.IndexOf(args, "--safe") >= 0) {
                         using (var recovery = new RecoveryForm()) {
                             var handle = recovery.Handle;
                             var stopRecovery = Register(exitSignal, recovery, recovery.Close);
@@ -80,6 +87,10 @@ namespace GlassDesk
                         }
                     }
                     StudioStorage.Replace(marker, DateTime.UtcNow.ToString("o"), false);
+                    Microsoft.Win32.SessionEndedEventHandler ended=delegate {
+                        App.Safe("session ending",delegate { File.Delete(marker); });
+                    };
+                    Microsoft.Win32.SystemEvents.SessionEnded+=ended;
                     StudioStorage.Log("Session started " + App.Version);
                     using (var app = new App(false))
                     using (var invoker = new Control()) {
@@ -89,9 +100,15 @@ namespace GlassDesk
                         try { Application.Run(app); }
                         finally { show.Unregister(null); stop.Unregister(null); }
                     }
+                    Microsoft.Win32.SystemEvents.SessionEnded-=ended;
                     ShellRecovery.Restore();
                     File.Delete(marker);
                     StudioStorage.Log("Session closed");
+                    if(ResetOnExit) {
+                        StudioLogin.Set(false);
+                        StudioStorage.ArchiveSettings();
+                        RestartStudio=true;
+                    }
                     return 0;
                 } catch (Exception ex) {
                     StudioStorage.Crash(ex);

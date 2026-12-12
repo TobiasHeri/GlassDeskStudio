@@ -93,7 +93,33 @@ namespace GlassDesk
 
         // =============================================================== start
         internal StudioUpdates Updates;
-        Timer startupWork, taskbarMonitor;
+        bool startingAtLogin;
+        Timer startupWork, taskbarMonitor, startupChecks;
+        bool NeedsBin { get { return Settings.ShowFences || System.Linq.Enumerable.Any(docks.Values,d=>d.Items.Exists(i=>i.Kind==DockKind.Trash)); } }
+        void ScheduleStartupChecks()
+        {
+            if(Preview || exiting) return;
+            if(startupChecks!=null) startupChecks.Dispose();
+            int attempt=0;
+            startupChecks=new Timer {Interval=1200};
+            startupChecks.Tick+=delegate {
+                if(exiting) return;
+                if(++attempt>=3) { startupChecks.Dispose(); startupChecks=null; }
+                else startupChecks.Interval=attempt==1?3000:6000;
+                Safe("login display check",delegate {
+                    var connected=MonitorTarget.Inventory();
+                    bool retry=connected.Exists(t=>{
+                        var options=Settings.Display(t.Key);
+                        DockWindow dock;
+                        return Settings.DockOn && options.Enabled && (!docks.TryGetValue(t.Key,out dock) || !dock.RenderReady || dock.Target.Bounds!=t.Bounds || dock.Target.Scale!=t.Scale)
+                            || Settings.MenuBarOn && options.TopBar && !bars.ContainsKey(t.Key);
+                    });
+                    if(retry) ApplyDock();
+                    if(Settings.Rain.Enabled && !rain.Running) ApplyRain();
+                });
+            };
+            startupChecks.Start();
+        }
         public void Start(bool login = false)
         {
             Settings = Settings.Load();
@@ -122,7 +148,11 @@ namespace GlassDesk
             lastDay = Now.Date;
 
             Safe("system settings", ApplySystemSettings);
+            startingAtLogin=login;
             Safe("dock", ApplyDock);
+            startingAtLogin=false;
+            ApplyRain();
+            ScheduleStartupChecks();
             SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
             SystemEvents.PowerModeChanged += OnPowerChanged;
             SystemEvents.UserPreferenceChanged += OnUserPrefChanged;
@@ -136,8 +166,7 @@ namespace GlassDesk
                     Rebuild();
                     if (Settings.DockFences.Count>0) UpdateMonitorWindows();
                 });
-                ApplyRain();
-                if (!Preview) Safe("recycle bin watcher", WatchRecycleBin);
+                if (!Preview && NeedsBin) Safe("recycle bin watcher", WatchRecycleBin);
                 if (login && Settings.HideDesktopIcons) Safe("desktop icons", ApplySystemSettings);
                 Safe("backup", delegate { Backup.Daily(this); });
             };
@@ -199,8 +228,8 @@ namespace GlassDesk
         public void ApplyDock()
         {
             if (preview) return;
-            UpdateMonitorWindows();
-            ApplyTaskbar();
+            try { UpdateMonitorWindows(); }
+            finally { ApplyTaskbar(); }
             // fences that live in the dock leave the desktop (and come back when the dock is off)
             bool any = false;
             foreach (var f in fences.Values) if (Settings.DockFences.Contains(f.Id)) any = true;
@@ -234,18 +263,34 @@ namespace GlassDesk
                 var old = docks[key]; docks.Remove(key); old.Shutdown(); old.Dispose();
             }
             Dock = null; Bar = null;
-            foreach (var target in connected) {
-                MenuBar bar;
-                if (desiredBars.Contains(target.Key)) {
-                    if (!bars.TryGetValue(target.Key, out bar)) { bar = new MenuBar(this, target); bars.Add(target.Key, bar); bar.Start(); }
-                    else { bar.Target = target; bar.Place(); }
-                    if (Bar == null) Bar = bar;
+            // AppBar registration depends on Explorer. Bring the docks up independently first.
+            foreach(var target in connected) {
+                if(!desired.Contains(target.Key)) continue;
+                DockWindow dock=null;
+                try {
+                    if(!docks.TryGetValue(target.Key,out dock)) {
+                        dock=new DockWindow(this,target);
+                        dock.Start(startingAtLogin);
+                        docks.Add(target.Key,dock);
+                    } else { dock.Target=target; dock.SyncPins(); dock.Relayout(); dock.Kick(); }
+                    if(Dock==null) Dock=dock;
+                } catch(Exception ex) {
+                    Program.Log(ex); docks.Remove(target.Key);
+                    if(dock!=null) Safe("discard failed dock",delegate { try { dock.Shutdown(); } finally { dock.Dispose(); } });
                 }
-                if (!desired.Contains(target.Key)) continue;
-                DockWindow dock;
-                if (!docks.TryGetValue(target.Key, out dock)) { dock = new DockWindow(this, target); docks.Add(target.Key, dock); dock.Start(); }
-                else { dock.Target = target; dock.SyncPins(); dock.Relayout(); dock.Kick(); }
-                if (Dock == null) Dock = dock;
+            }
+            foreach(var target in connected) {
+                if(!desiredBars.Contains(target.Key)) continue;
+                MenuBar bar=null;
+                try {
+                    if(!bars.TryGetValue(target.Key,out bar)) {
+                        bar=new MenuBar(this,target); bar.Start(); bars.Add(target.Key,bar);
+                    } else { bar.Target=target; bar.Place(); }
+                    if(Bar==null) Bar=bar;
+                } catch(Exception ex) {
+                    Program.Log(ex); bars.Remove(target.Key);
+                    if(bar!=null) Safe("discard failed bar",delegate { try { bar.Shutdown(); } finally { bar.Dispose(); } });
+                }
             }
         }
         internal void PublishPins(DockWindow source)
@@ -263,18 +308,21 @@ namespace GlassDesk
         public void ApplyTaskbar()
         {
             if (preview || exiting) return;
-            if (Settings.HideWindowsTaskbar || ShellRecovery.FullTaskbarRestorePending) {
+            if (Settings.HideWindowsTaskbar && Settings.DockOn || ShellRecovery.FullTaskbarRestorePending) {
                 if (taskbarMonitor == null) {
                     taskbarMonitor = new Timer { Interval = 500 };
                     taskbarMonitor.Tick += delegate { Safe("Windows taskbar", ApplyTaskbar); };
                 }
                 taskbarMonitor.Start();
-                if (Settings.HideWindowsTaskbar) { ShellRecovery.HideAllTaskbars(); return; }
+                if (Settings.HideWindowsTaskbar && Settings.DockOn &&
+                    System.Linq.Enumerable.Any(docks.Values,d=>d.CanReplaceTaskbar)) {
+                    ShellRecovery.HideAllTaskbars(); return;
+                }
                 ShellRecovery.RestoreTaskbar();
-                if (ShellRecovery.FullTaskbarRestorePending) return;
+                if (Settings.HideWindowsTaskbar && Settings.DockOn || ShellRecovery.FullTaskbarRestorePending) return;
             }
             if (taskbarMonitor != null) taskbarMonitor.Stop();
-            ShellRecovery.Taskbar(TaskbarMode);
+            ShellRecovery.Taskbar(Dock!=null && Dock.CanReplaceTaskbar ? TaskbarMode : "keep");
         }
         public void KeepTaskbarHidden() { if (TaskbarMode == "hide" && Native.IsWindowVisible(DockNative.Taskbar())) ApplyTaskbar(); }
         public static void RestoreTaskbar() { ShellRecovery.RestoreTaskbar(); }
@@ -708,7 +756,7 @@ namespace GlassDesk
         }
         void UpdateWatchers()
         {
-            var folders = new List<string>(Organizer.DesktopFolders());
+            var folders = Settings.ShowFences ? new List<string>(Organizer.DesktopFolders()) : new List<string>();
             foreach (string f in Settings.FolderFences) if (Directory.Exists(f)) folders.Add(f);
             string key = string.Join("|", folders.ToArray());
             if (key == watchKey) return;
@@ -935,19 +983,7 @@ namespace GlassDesk
 
         void ApplySystemSettings()
         {
-            // start with Windows
-            try
-            {
-                if (!StudioStorage.Portable) using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true))
-                {
-                    if (k != null)
-                    {
-                        if (Settings.StartWithWindows) k.SetValue("GlassDesk Studio", "\"" + Application.ExecutablePath + "\" --startup");
-                        else if (k.GetValue("GlassDesk Studio") != null) k.DeleteValue("GlassDesk Studio", false);
-                    }
-                }
-            }
-            catch { }
+            if(!StudioStorage.Portable && !Preview) Safe("Windows startup",delegate { StudioLogin.Set(Settings.StartWithWindows); });
             // hotkey
             if (hotkey == null && Native.IsWindows) hotkey = new HotkeyWindow(this);
             if (hotkey != null) { hotkey.Set(1, Settings.Hotkey, Keys.G); hotkey.Set(2, Settings.SearchHotkey, Keys.F); hotkey.Set(3, Settings.PeekHotkey, Keys.Space); hotkey.Set(5, true, Keys.X); hotkey.Set(8, Settings.ProfileHotkey, Keys.P);
@@ -1032,7 +1068,7 @@ namespace GlassDesk
         }
         void BeginInvokeUi(Action a)
         {
-            foreach (var f in fences.Values) if (f.IsHandleCreated) { f.BeginInvoke(a); return; }
+            if (!exiting && invoker.IsHandleCreated) invoker.BeginInvoke(a);
         }
 
         void CheckRecycleBin(bool force = false)
@@ -1053,7 +1089,7 @@ namespace GlassDesk
         void StatsTick()
         {
             CheckPause();
-            if (!Paused && !hiddenByUser) CheckRecycleBin();
+            if (!Paused && !hiddenByUser && NeedsBin) CheckRecycleBin();
             bool dockStats = System.Linq.Enumerable.Any(docks.Values, d => d.WantsStats);
             if (Paused || (hiddenByUser || !system.Visible) && !dockStats) return;
             Stats.Sample();
@@ -1164,7 +1200,7 @@ namespace GlassDesk
                     topologyTimer = new Timer { Interval = 300 };
                     topologyTimer.Tick += delegate {
                         topologyTimer.Stop(); Backdrop.Clear();
-                        SwitchDisplayLayout(); PlaceAll(); ApplyDock(); ApplyRain();
+                        SwitchDisplayLayout(); PlaceAll(); ApplyDock(); ApplyRain(); ScheduleStartupChecks();
                         if (studio != null && !studio.IsDisposed) studio.Rebuild();
                         StudioStorage.Log("Display topology refreshed: " + Screen.AllScreens.Length);
                     };
@@ -1559,6 +1595,7 @@ namespace GlassDesk
                 SystemEvents.PowerModeChanged -= OnPowerChanged;
                 if (topologyTimer != null) topologyTimer.Dispose();
                 if (startupWork != null) startupWork.Dispose();
+                if(startupChecks!=null) startupChecks.Dispose();
                 if (taskbarMonitor != null) taskbarMonitor.Dispose();
                 SystemEvents.UserPreferenceChanged -= OnUserPrefChanged;
                 if (iconsHiddenByUs) ShellRecovery.SetIcons(false);

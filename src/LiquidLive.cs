@@ -451,16 +451,16 @@ namespace GlassDesk
             Array.Copy(tmp, a, w * h);
         }
 
-        public void Push(IntPtr window, int x, int y, byte alpha)
+        public bool Push(IntPtr window, int x, int y, byte alpha)
         {
             PushedAt = Environment.TickCount; PushedTo = new Point(x, y); PushedAlpha = alpha;
-            if (mem == IntPtr.Zero) return;
+            if (mem == IntPtr.Zero) return false;
             IntPtr scr = Native.GetDC(IntPtr.Zero);
             try
             {
                 var size = new Native.SIZE(Width, Height); var src = new Native.POINT(0, 0); var dst = new Native.POINT(x, y);
                 var blend = new Native.BLENDFUNCTION { BlendOp = Native.AC_SRC_OVER, SourceConstantAlpha = alpha, AlphaFormat = Native.AC_SRC_ALPHA };
-                Native.UpdateLayeredWindow(window, scr, ref dst, ref size, mem, ref src, 0, ref blend, Native.ULW_ALPHA);
+                return Native.UpdateLayeredWindow(window, scr, ref dst, ref size, mem, ref src, 0, ref blend, Native.ULW_ALPHA);
             }
             finally { Native.ReleaseDC(IntPtr.Zero, scr); }
         }

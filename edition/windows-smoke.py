@@ -46,6 +46,8 @@ options.add_argument("--installed",type=Path,help="exercise the MSI test install
 options.add_argument("--portable-zip",type=Path,help="use the executable and marker from a portable release archive")
 options.add_argument("--rain",action="store_true")
 options.add_argument("--welcome",action="store_true")
+options.add_argument("--with-bar",action="store_true")
+options.add_argument("--login-check",action="store_true")
 args=options.parse_args()
 duration=args.observe
 if duration and (duration<5 or duration%5): options.error("use a positive multiple of five seconds")
@@ -66,6 +68,9 @@ if (build/ui.name).exists(): shutil.copy2(build/ui.name,ui)
 data=run/"StudioData"
 data.mkdir()
 (data/"settings.ini").write_text("StartWithWindows=0\nStartupV2=1\nIconsV2=1\nHideDesktopIcons=0\nDockOn=1\nDockAsked=1\nDockTaskbar=keep\nDockShow=always\nDockReserve=0\nDockRealBlur=1\nShowFences=0\nMenuBarOn=0\nHotkey=0\nSearchHotkey=0\nPeekHotkey=0\nProfileHotkey=0\nSpotlightOn=0\nDockPinsImported=1\n",encoding="utf-8")
+if args.with_bar:
+    ini=data/"settings.ini"
+    ini.write_text(ini.read_text(encoding="utf-8").replace("MenuBarOn=0","MenuBarOn=1")+"CheckStudioUpdates=0\n",encoding="utf-8")
 deskname="GlassDeskStudioQA"+uuid.uuid4().hex
 sid = wt.DWORD()
 session_for_pid = api(kernel,"ProcessIdToSessionId",wt.BOOL,[wt.DWORD,ct.POINTER(wt.DWORD)])
@@ -143,15 +148,7 @@ try:
         finished(start("--exit")); finished(owner)
         print("PASS profile reopened without wizard",flush=True)
         raise SystemExit(0)
-    if args.rain:
-        from explorer_fixture import ShellFixture
-        rain=run/"RainBench.exe"
-        shutil.copy2(build/rain.name,rain)
-        print("Evidence",data,flush=True)
-        process=start("",rain)
-        assert wait(process.process,35000)==0
-        print((run/"rain.txt").read_text(),flush=True)
-        finished(process)
+    if args.rain or args.login_check:
         children=api(user,"EnumChildWindows",wt.BOOL,[wt.HWND,callback,wt.LPARAM])
         def surfaces(f):
             found=[]
@@ -162,6 +159,64 @@ try:
                 return True
             children(f.surface,visit,0)
             return found
+    if args.login_check:
+        from explorer_fixture import ShellFixture
+        ini=data/"settings.ini"
+        original=ini.read_text(encoding="utf-8")
+        seed=original+"\nCheckStudioUpdates=0\nPinsInitialized=1\nDockRunning=0\nHideWindowsTaskbar=1\n"
+        fixture=ShellFixture(desk,taskbars=True,wallpaper="classic")
+        try:
+            if args.startup_samples:
+                for n in range(args.startup_samples):
+                    ini.write_text(seed+"\ndock.0=start||Start\nRain.enabled=1\n",encoding="utf-8")
+                    began=time.monotonic()
+                    owner=start("--startup"); expect(owner,"GlassDesk Dock")
+                    first=(time.monotonic()-began)*1000
+                    while time.monotonic()-began<14 and not surfaces(fixture): time.sleep(.02)
+                    assert surfaces(fixture)
+                    print(f"LOGIN {n+1} dock {first:.0f} ms wallpaper {(time.monotonic()-began)*1000:.0f} ms",flush=True)
+                    finished(start("--exit")); finished(owner)
+                raise SystemExit(0)
+            ini.write_text(seed.replace("DockOn=1","DockOn=0"),encoding="utf-8")
+            owner=start("--startup")
+            time.sleep(1.8)
+            assert wait(owner.process,0)!=0 and visible(fixture.bars[0])
+            finished(start("--exit")); finished(owner)
+            print("PASS disabled dock never suppresses taskbar",flush=True)
+            ini.write_text(seed,encoding="utf-8")
+            owner=start("--startup"); expect(owner,"GlassDesk Dock"); time.sleep(.8)
+            assert visible(fixture.bars[0])
+            finished(start("--exit")); finished(owner)
+            print("PASS empty dock keeps Windows controls available",flush=True)
+            ini.write_text(seed+"\ndock.0=start||Start\nRain.enabled=1\n",encoding="utf-8")
+            (data/"session.open").write_text("2001-01-01T00:00:00.0000000Z",encoding="utf-8")
+            began=time.monotonic()
+            owner=start("--startup"); expect(owner,"GlassDesk Dock")
+            first=(time.monotonic()-began)*1000
+            end=began+12
+            while time.monotonic()<end and not surfaces(fixture): time.sleep(.03)
+            assert surfaces(fixture) and not visible(fixture.bars[0]), windows(owner)
+            print(f"PASS saved login dock {first:.0f} ms and wallpaper {(time.monotonic()-began)*1000:.0f} ms",flush=True)
+            fixture.close()
+            fixture=ShellFixture(desk,taskbars=True,wallpaper="raised")
+            end=time.monotonic()+10
+            while time.monotonic()<end and (not surfaces(fixture) or visible(fixture.bars[0])): time.sleep(.1)
+            assert surfaces(fixture) and not visible(fixture.bars[0]) and "GlassDesk Dock" in windows(owner)
+            finished(start("")); expect(owner,"GlassDesk Studio")
+            finished(start("--exit")); finished(owner)
+            assert visible(fixture.bars[0]) and not surfaces(fixture)
+            print("PASS shell recreation, second launch and clean restore",flush=True)
+        finally: fixture.close()
+        raise SystemExit(0)
+    if args.rain:
+        from explorer_fixture import ShellFixture
+        rain=run/"RainBench.exe"
+        shutil.copy2(build/rain.name,rain)
+        print("Evidence",data,flush=True)
+        process=start("",rain)
+        assert wait(process.process,35000)==0
+        print((run/"rain.txt").read_text(),flush=True)
+        finished(process)
         for tree in ("classic","raised"):
             shell=ShellFixture(desk,wallpaper=tree)
             try:
@@ -246,7 +301,12 @@ try:
         launch_time=time.monotonic()
         first=start("--startup"); expect(first,"GlassDesk Dock")
         print(f"Login to visible dock: {(time.monotonic()-launch_time)*1000:.0f} ms",flush=True)
-        if duration: observe(first,duration)
+        if duration:
+            observe(first,duration)
+            if args.comparison_exe:
+                finished(start("--exit")); finished(first)
+                print("Evidence",data,flush=True)
+                raise SystemExit(0)
         second=start(""); finished(second); expect(first,"GlassDesk Studio")
         stopper=start("--exit"); finished(stopper); finished(first)
         assert not (data/"session.open").exists()
@@ -301,7 +361,7 @@ try:
             print("PASS malformed shell record archived without guessing prior state",flush=True)
         finally: fixture.close()
         (data/"session.open").unlink(missing_ok=True)
-        startup_config=config+"\nHideWindowsTaskbar=1\n"
+        startup_config=config+"\nHideWindowsTaskbar=1\nPinsInitialized=1\ndock.0=start||Start\n"
         settings.write_text(startup_config,encoding="utf-8")
         fixture=ShellFixture(desk,taskbars=True)
         hide=api(user,"ShowWindowAsync",wt.BOOL,[wt.HWND,ct.c_int])
@@ -333,7 +393,7 @@ try:
             while record.exists() and time.monotonic()<end: time.sleep(.03)
             assert not record.exists()
             print("PASS independent watcher restores primary and secondary taskbars after hard kill",flush=True)
-            settings.write_text(config,encoding="utf-8")
+            settings.write_text(config+"\nPinsInitialized=1\ndock.0=start||Start\n",encoding="utf-8")
             if (build/"UiChecks.exe").exists():
                 toggle=start("--taskbar-toggle",ui); finished(toggle)
                 assert_bars([True,True,False])

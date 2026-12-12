@@ -1,5 +1,11 @@
 # Architektur der Windows-Edition
 
+## Anmeldung und Oberfläche ab 1.4.0
+
+StudioLogin verwaltet den benutzerspezifischen Run-Eintrag mit dem Argument `--startup`. Ein älterer Sitzungsmarker vor der aktuellen Windows-Startzeit blockiert die automatische Anmeldung nicht. Nach einer Unterbrechung im laufenden System greift der Wiederherstellungsdialog. Erst ein erfolgreich gezeichnetes Dock mit Inhalt erlaubt das Verbergen der Taskleisten. Drei zeitlich begrenzte Kontrollen prüfen nach dem Start Anzeigegeometrie und Wallpaper-Prozess. Die Shell-Wiederherstellung bleibt unabhängig.
+
+TrayApps liest Prozesse und Infobereich seriell im Hintergrund. Der UI-Thread übernimmt nur fertige Ergebnisse zur aktuellen Filtergeneration. Das Dock gruppiert laufende Fenster per Schlüssel. Die erste Glaszeichnung verwendet die Tönung bis zum lokalen Bildausschnitt. Der automatische Versionscheck merkt sich den HTTP-ETag nur für eine bereits aktuelle Installation.
+
 ## GlassWallpaper
 
 [Modulaufbau und Prozessgrenzen](GLASSWALLPAPER.md) beschreiben die optionale Animation, die Verbindung mit Explorer und das Verhalten bei Ausfällen.

@@ -258,7 +258,7 @@ namespace GlassDesk
         int wifi = -1, bt = -1; bool dark;
         bool sample;
         System.Windows.Forms.Timer timer;
-        readonly Worker work = new Worker("GlassDesk quick settings");
+        readonly Lazy<Worker> work = new Lazy<Worker>(() => new Worker("GlassDesk quick settings"));
         int pendingBright = -1; bool brightBusy;
         string dragging;                       // "vol" or "bright" while a slider is being dragged
         RectangleF[] tiles = new RectangleF[4];
@@ -292,7 +292,7 @@ namespace GlassDesk
             volume = v; muted = m; dark = d;
             if (changed) Redraw();
             if (slow || bright == -2)
-                work.Do(delegate
+                work.Value.Do(delegate
                 {
                     int b = brightBusy ? bright : Brightness.Get();
                     int w, t; try { Radios.Read(out w, out t); } catch { w = t = -1; }
@@ -467,7 +467,7 @@ namespace GlassDesk
             pendingBright = v;
             if (brightBusy) return;
             brightBusy = true;
-            work.Do(delegate
+            work.Value.Do(delegate
             {
                 while (true)
                 {
@@ -486,7 +486,7 @@ namespace GlassDesk
             {
                 if (!tiles[i].Contains(p)) continue;
                 if (i == 3) { if (volume < 0) return; muted = !muted; if (!sample) Sound.SetMute(muted); Redraw(); return; }
-                if (i == 2) { dark = !dark; Redraw(); bool want = dark; if (!sample) work.Do(delegate { DarkMode.Set(want); }); return; }
+                if (i == 2) { dark = !dark; Redraw(); bool want = dark; if (!sample) work.Value.Do(delegate { DarkMode.Set(want); }); return; }
                 // Wi-Fi / Bluetooth: flip it straight away on screen, then ask Windows
                 int kind = i == 0 ? 1 : 3; int cur = i == 0 ? wifi : bt;
                 if (sample) { if (i == 0) wifi = wifi == 1 ? 0 : 1; else bt = bt == 1 ? 0 : 1; Redraw(); return; }
@@ -495,7 +495,7 @@ namespace GlassDesk
                 if (i == 0) wifi = turnOn ? 1 : 0; else bt = turnOn ? 1 : 0;
                 ignoreRadiosUntil = DateTime.Now.AddSeconds(4);
                 Redraw();
-                work.Do(delegate
+                work.Value.Do(delegate
                 {
                     bool ok = false; try { ok = Radios.Set(kind, turnOn); } catch { }
                     if (!ok) Ui(delegate { if (i == 0) wifi = cur; else bt = cur; Redraw(); OpenSettings(i == 0 ? "ms-settings:network-wifi" : "ms-settings:bluetooth"); });
