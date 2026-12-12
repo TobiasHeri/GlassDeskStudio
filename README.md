@@ -8,6 +8,40 @@ Ein Glas-Dock für mehrere Bildschirme, eine anpassbare obere Leiste und animier
 
 **English** · Download the Windows installer above or extract the portable ZIP and run `GlassDeskStudio.exe`. Launch again to open settings. Select English under General. This is an unsigned Windows 11 test build. Press **Ctrl + Alt + X** to restore the desktop. To quit, choose **Diagnostics → Exit Studio**.
 
+## Installation mit PowerShell
+
+Öffne **PowerShell** über das Windows-Startmenü. Wähle **eine** der beiden Varianten, kopiere den gesamten Codeblock und drücke die Eingabetaste. Beide Varianten laden die neueste veröffentlichte Version ohne GitHub-Konto herunter. Beende eine laufende Studio-Version vor dem Update.
+
+### Windows-Installer (empfohlen)
+
+Der Befehl öffnet den Installer. Starte danach **GlassDesk Studio** über das Startmenü.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $url = 'https://github.com/TobiasHeri/GlassDeskStudio/releases/latest/download/GlassDeskStudio.msi'
+    $file = Join-Path $env:TEMP 'GlassDeskStudio.msi'
+    Invoke-WebRequest -Uri $url -OutFile $file -UseBasicParsing
+    Start-Process msiexec.exe -ArgumentList "/i `"$file`"" -Wait
+}
+```
+
+### Portable Version ohne Installation
+
+Dieser Befehl entpackt Studio nach `%USERPROFILE%\GlassDeskStudio` und startet die App direkt. Bei erneutem Ausführen werden die Programmdateien im Zielordner ersetzt.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $url = 'https://github.com/TobiasHeri/GlassDeskStudio/releases/latest/download/GlassDeskStudio-portable.zip'
+    $file = Join-Path $env:TEMP 'GlassDeskStudio.zip'
+    $folder = Join-Path $env:USERPROFILE 'GlassDeskStudio'
+    Invoke-WebRequest -Uri $url -OutFile $file -UseBasicParsing
+    Expand-Archive -LiteralPath $file -DestinationPath $folder -Force
+    Start-Process -FilePath (Join-Path $folder 'GlassDeskStudio.exe')
+}
+```
+
 | Matrix Classic | Neon Purple |
 | --- | --- |
 | ![Matrix Classic](edition/messdaten/Matrix-Classic.png) | ![Neon Purple](edition/messdaten/Neon-Purple.png) |
