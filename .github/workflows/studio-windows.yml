@@ -58,9 +58,9 @@ jobs:
             echo "Already released $tag"
             exit 0
           fi
-          cd downloads
+          cd "downloads/downloads-$version"
           sha256sum -c SHA256SUMS.txt
-          cd ..
+          cd ../..
           cat > notes.md <<'EOF'
           **Windows 11 · Testversion / Test build · Deutsch & English**
 
@@ -72,4 +72,4 @@ jobs:
 
           [Changes](https://github.com/TobiasHeri/GlassDeskStudio/blob/main/CHANGELOG.md) · [Known limitations](https://github.com/TobiasHeri/GlassDeskStudio/blob/main/edition/EINSCHRAENKUNGEN.md)
           EOF
-          gh release create "$tag" downloads/* --target "$GITHUB_SHA" --title "GlassDesk Studio $version" --notes-file notes.md
+          gh release create "$tag" "downloads/downloads-$version/"* --target "$GITHUB_SHA" --title "GlassDesk Studio $version" --notes-file notes.md
