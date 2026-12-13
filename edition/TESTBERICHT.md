@@ -2,6 +2,10 @@
 
 Die Windows-Tests liefen auf Build 26300.10251 in einer angemeldeten Sitzung. Der Testtreiber erzeugte einen **privaten Win32-Desktop** und liess den Eingabedesktop des Benutzers aktiv. Die Monitore gehörten zur tatsächlichen Displaytopologie der Sitzung. Die Explorer-Fenster für den Wiederherstellungstest waren eine gesonderte Testnachbildung.
 
+## Studio 1.5.0
+
+63 Tests bestanden. Die UI-Prüfung wählte Clouds 2 auf einer Anzeige und kontrollierte das Speichern. Matrix-Profile der Vorgängerversion wurden eingelesen. Auf dem privaten Windows-Desktop mit drei Monitoren liefen die Shell-Nachbildungen, Ausschluss, Panorama, Abschalten und Bereinigung nach Prozessende. Native AppBar-Reservierung bleibt dort unprüfbar. RainBench auf Intel Arc Pro, 3440 × 1440, 24 Bilder nach Aufwärmen ohne FPS-Begrenzung, 67 ms ausgewogen und 16 ms sparsam. Der 768 × 324-Pixeltest erkannte Bewegung und verglich den rechten Teilausschnitt ohne Abweichung. Das ist keine Langzeitmessung oder Messung der GPU-Auslastung.
+
 ## Studio 1.4.1
 
 61 automatisierte Prüfungen bestanden. Der private Windows-Testdesktop zeigte nach erzwungenem Prozessende ohne Rückfrage wieder das Dock. Der Diagnosebericht blieb verfügbar. Der manuelle Start mit `--safe`, das Aufräumen der Sitzungsdatei, das Wiederherstellen der Taskleisten und der Shell-Wechsel bestanden. GlassWallpaper lief auf drei Anzeigen unter beiden nachgestellten Explorer-Varianten. Der Test umfasste Ausschluss und Wiederaufnahme von Anzeigen sowie die Bereinigung nach Prozessabbruch. Die AppBar-Reservierung durch echten Explorer lässt sich auf diesem Desktop weiterhin nicht testen.

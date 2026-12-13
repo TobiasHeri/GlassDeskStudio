@@ -7,7 +7,7 @@ using R = GlassDesk.RainOption;
 namespace GlassDesk
 {
     // One small glyph texture per context. All visible glyphs are submitted in batches.
-    internal sealed class RainRenderer : IDisposable
+    internal sealed partial class RainRenderer : IDisposable
     {
         const string GL="opengl32.dll";
         [DllImport("user32")] static extern IntPtr GetDC(IntPtr h);
@@ -115,6 +115,12 @@ namespace GlassDesk
         {
             if(area.Width<=0 || area.Height<=0) return;
             if(!wglMakeCurrent(dc,rc)) throw new InvalidOperationException("Lost wallpaper context");
+            if(s[R.Scene]!=0 && DrawScene(s,area,world,seconds,low)) {
+                Quads=0;
+                if(beforeSwap!=null) beforeSwap();
+                if(!SwapBuffers(dc)) throw new InvalidOperationException("Wallpaper swap failed");
+                return;
+            }
             Atlas(s[R.Alphabet],s[R.Glow]);
             glViewport(0,0,area.Width,area.Height);
             int bg=s.Colors[0],a=s[R.Tint]==1?tint:s.Colors[1],b=s.Colors[2];

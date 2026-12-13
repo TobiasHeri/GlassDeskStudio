@@ -1,5 +1,11 @@
 # Änderungen
 
+## GlassDesk Studio 1.5.0
+
+- Clouds 2 ergänzt Matrix Rain mit animierten Wolken aus Vanta.js (MIT).
+- Wähle pro Monitor einen Hintergrundtyp, Farben, Bewegung und Leistung. Ältere Profile bleiben auf Matrix Rain.
+- English · Clouds 2, independent wallpaper selection and adjustable GPU rendering quality.
+
 ## GlassDesk Studio 1.4.1
 
 - Bei aktivem Autostart nutzt Studio die Windows-Aufgabenplanung ohne feste Wartezeit. Der bisherige Autostart bleibt als Rückfalloption verfügbar.

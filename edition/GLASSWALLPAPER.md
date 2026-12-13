@@ -1,4 +1,6 @@
-# GlassWallpaper · Studio 1.2.0
+# GlassWallpaper
+
+Über **Anordnung → Individuell** und **Hintergrundtyp** lässt sich für jeden Monitor ein eigener Effekt wählen. Clouds 2 nutzt einen nativen OpenGL-Shader nach Vanta.js mit eigener Rauschtextur. Die drei Qualitätsstufen begrenzen die interne Bildfläche auf etwa 0,22, 0,64 oder 1,6 Millionen Pixel pro Anzeige. Der Energiesparmodus reduziert die interne Auflösung und begrenzt die Bildrate auf 12 FPS. Die Lizenz ist in LICENSE enthalten.
 
 ## So richtest du den Regen ein
 
@@ -6,7 +8,7 @@
 2. Starte Studio, öffne die Einstellungen über das Infobereich-Symbol und wähle **Wallpaper** ganz unten in der Navigation. Die Suche findet auch «Zeichensatz» oder «FPS-Limit».
 3. Sieh dir die Vorschau an. Wähle den Bildschirm und ein Farbprofil. Schalte **GlassWallpaper aktivieren** ein. **Auf diesem Monitor** nimmt einzelne Anzeigen aus. Neue Anzeigen sind zunächst eingeschlossen.
 4. **Individuell** speichert Stile pro Windows-Gerätekennung. **Synchron** wiederholt das gleiche Muster ab der linken oberen Ecke jeder Anzeige. Bei unterschiedlichen Grössen siehst du einen anderen Ausschnitt. **Panorama** berechnet eine durchgehende Fläche gemäss der Monitoranordnung in Windows. Die letzten beiden Modi teilen einen Stil und rechnen in physischen Pixeln. Beim ersten Wechsel starten sie mit Matrix Classic. Im individuellen Modus wird die Windows-Skalierung berücksichtigt.
-5. Wähle Matrix Classic, Crimson, Neon Purple, Ice Blue, Minimal Dark oder OLED Black. **Wallpaper-Profil speichern** sichert Farben, Bewegung und Leistungsoptionen als Kopie im aktuellen Studio-Profil. Maximal 64 eigene Namen mit je 40 Zeichen. **Stil zurücksetzen** setzt den aktuellen Stil auf Matrix Classic. Der Pfeil neben einem Wert setzt nur diesen zurück. Änderungen werden automatisch gespeichert.
+5. Wähle Matrix Classic, Crimson, Neon Purple, Ice Blue, Minimal Dark oder OLED Black. **Wallpaper-Profil speichern** sichert Farben, Bewegung und Leistungsoptionen als Kopie im aktuellen Studio-Profil. Maximal 64 eigene Namen mit je 40 Zeichen. **Stil zurücksetzen** setzt den gewählten Hintergrundtyp auf seine Standardwerte. Der Pfeil neben einem Wert setzt nur diesen zurück. Änderungen werden automatisch gespeichert.
 6. Zum Ausschalten den Hauptschalter deaktivieren oder Studio beenden. Windows behält seine eigene Hintergrundkonfiguration. Studios automatischer Bildwechsel setzt während des Regens aus. Windows-Diashows oder andere externe Programme können das darunterliegende Bild weiterhin ändern.
 
 ## Gestaltung und Leistung

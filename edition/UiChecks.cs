@@ -208,6 +208,15 @@ internal static class UiChecks
                         Check("Wallpaper FPS copy preserves other monitor styles",screens.All(t=>stored.Rain.For(t.Key)[RainOption.Fps]==39) &&
                             screens.Select(t=>stored.Rain.For(t.Key)[RainOption.Speed]).Distinct().Count()==screens.Count);
                     }
+                    for(int scene=1;scene<RainStyle.Scenes.Length;scene++) {
+                        var combo=Descendants(form).OfType<ComboBox>().Single(c=>c.Items.Contains("Matrix Rain") && c.Items.Contains("Clouds 2"));
+                        combo.SelectedIndex=scene;
+                        typeof(ComboBox).GetMethod("OnSelectionChangeCommitted",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).Invoke(combo,new object[]{EventArgs.Empty});
+                        Application.DoEvents();
+                        var state=Settings.Load().Rain;
+                        Check("Select wallpaper "+RainStyle.Scenes[scene],state.Displays.Values.Count(v=>v[RainOption.Scene]==scene)==1 &&
+                            Descendants(form).OfType<TrackBar>().All(c=>c.AccessibleName!="Character size"));
+                    }
                     search.Text="Refraction"; Application.DoEvents();
                     var value=Descendants(form).OfType<NumericUpDown>().Single();
                     int old=(int)value.Value; value.Value=42; Application.DoEvents();

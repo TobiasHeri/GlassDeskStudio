@@ -21,6 +21,14 @@ Vorhandene Einstellungen und Sicherungskopien überspringen den Assistenten. Wer
 
 **English** · Choose your style, taskbar shortcuts and displays on first launch. Existing profiles skip setup. To upgrade from 1.2.1 or earlier, download the new release once. From 1.3.0, use **General → Update manager → Check for updates**. Automatic checks are optional. Installation requires confirmation.
 
+## Animierte Hintergründe
+
+Unter **Wallpaper → Anordnung → Individuell** kannst du pro Monitor einen **Hintergrundtyp** wählen. Schalte GlassWallpaper ein, wähle eine Anzeige und entscheide dich für Matrix Rain oder Clouds 2. Wiederhole das für die nächste Anzeige. „Alle“ kopiert die Wahl auf alle verbundenen Monitore. Synchron und Panorama verwenden einen gemeinsamen Stil.
+
+Clouds 2 basiert auf [Vanta.js](https://github.com/tengbao/vanta) und rendert Wolken direkt über OpenGL. Himmel, Wolkenschatten, Sonnenlicht, Geschwindigkeit, Helligkeit und Renderqualität sind einstellbar. Die Vorschau, das FPS-Limit, die Vollbildpause und der Energiesparmodus funktionieren auch für diesen Effekt. Bei fehlender Shader-Unterstützung bleibt Matrix als Ersatz aktiv.
+
+**English** · Choose **Wallpaper → Layout → Individual** and pick a monitor and wallpaper type. Each display can use a different effect. The renderer runs locally without a browser.
+
 ## WinGet
 
 **Status prüfen** · [Ersteinreichung bei Microsoft](https://github.com/microsoft/winget-pkgs/pull/505230)
@@ -95,7 +103,7 @@ Dieser Befehl entpackt Studio nach `%USERPROFILE%\GlassDeskStudio` und startet d
 
 ## Windows-Edition
 
-GlassDesk Studio 1.4.1 ist eine eigenständige Windows-Edition von GlassDesk 3.0. Sie ergänzt das Liquid-Glass-Dock um monitorbezogene Fenster, eigene Profile und einen unabhängigen Wiederherstellungsprozess für Änderungen an Explorer. Das Release ist eine **Testversion für Windows 11**. Die geprüften Konfigurationen und offenen Hardwaretests stehen im [Testbericht](edition/TESTBERICHT.md).
+GlassDesk Studio 1.5.0 ist eine eigenständige Windows-Edition von GlassDesk 3.0. Sie ergänzt das Liquid-Glass-Dock um monitorbezogene Fenster, eigene Profile und einen unabhängigen Wiederherstellungsprozess für Änderungen an Explorer. Das Release ist eine **Testversion für Windows 11**. Die geprüften Konfigurationen und offenen Hardwaretests stehen im [Testbericht](edition/TESTBERICHT.md).
 
 ## Obere Leiste in 1.2.1
 

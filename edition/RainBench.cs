@@ -34,6 +34,38 @@ class RainBench
             f.Show(); Application.DoEvents();
             using(var r=new RainRenderer(f.Handle)) {
                 Log(r.Driver+" "+f.ClientSize);
+                for(int scene=1;scene<RainStyle.Scenes.Length;scene++) {
+                    var sceneStyle=new RainStyle(); sceneStyle[RainOption.Scene]=scene;
+                    var rect=new Rectangle(0,0,768,324);
+                    var values=new int[768*324]; var later=new int[values.Length];
+                    r.Frame(sceneStyle,0,rect,rect.Size,1,2,Point.Empty,false,()=>glReadPixels(0,0,768,324,6408,5121,values));
+                    Check(r.Quads==0 && glGetError()==0,"shader failed "+scene);
+                    r.Frame(sceneStyle,0,rect,rect.Size,1,5,Point.Empty,false,()=>glReadPixels(0,0,768,324,6408,5121,later));
+                    int motion=0;
+                    using(var image=new Bitmap(768,324)) {
+                        for(int i=0;i<values.Length;i++) {
+                            if(values[i]!=later[i]) motion++;
+                            int rgb=values[i];
+                            image.SetPixel(i%768,323-i/768,Color.FromArgb(rgb&255,(rgb>>8)&255,(rgb>>16)&255));
+                        }
+                        image.Save("scene-"+scene+".png");
+                    }
+                    Check(motion>300,"static scene "+scene);
+                    var tile=new int[384*324];
+                    r.Frame(sceneStyle,0,new Rectangle(384,0,384,324),rect.Size,1,2,Point.Empty,false,
+                        ()=>glReadPixels(0,0,384,324,6408,5121,tile));
+                    int mismatch=0;
+                    for(int i=0;i<tile.Length;i++) if(tile[i]!=values[i/384*768+384+i%384]) mismatch++;
+                    Check(mismatch<tile.Length/100,"seam "+mismatch);
+                    foreach(bool eco in new[]{false,true}) {
+                        r.Frame(sceneStyle,0,b,b.Size,1,1,Point.Empty,eco); glFinish();
+                        var timer=Stopwatch.StartNew();
+                        for(int fnum=0;fnum<24;fnum++) r.Frame(sceneStyle,0,b,b.Size,1,1+fnum/24.0,Point.Empty,eco);
+                        glFinish();
+                        Log("PASS "+RainStyle.Scenes[scene]+" animated pixels="+motion+" 24 frames "+timer.ElapsedMilliseconds+"ms eco="+eco+" mismatch="+mismatch);
+                        Check(glGetError()==0 && r.Quads==0,"scaled render");
+                    }
+                }
                 for(int i=0;i<6;i++) {
                     var style=RainStyle.Preset(i);
                     if(i==1) { style[RainOption.Alphabet]=1; style[RainOption.Gradient]=0; }
@@ -90,8 +122,9 @@ class RainBench
             if(args.Length==0) Bench();
             else using(var c=new RainController()) {
                 var s=Settings.Read(Settings.FilePath);
-                s.Rain.Enabled=true; s.Save(); c.Apply(s);
                 var targets=MonitorTarget.Inventory();
+                for(int i=0;i<targets.Count;i++) s.Rain.For(targets[i].Key)[RainOption.Scene]=(i+1)%RainStyle.Scenes.Length;
+                s.Rain.Enabled=true; s.Save(); c.Apply(s);
                 File.WriteAllText("count",targets.Count.ToString());
                 int stage=0;
                 for(int i=0;i<600 && !File.Exists("disable");i++) {

@@ -57,6 +57,17 @@ internal class StudioTests
         StudioRelease.Swap(sample,sample+".new",sample+".backup");
         Check("Backup retained after swap",File.ReadAllText(sample)=="new" && File.ReadAllText(sample+".backup")=="xyz");
         File.Delete(sample); File.Delete(sample+".backup");
+        var legacyRain=RainStyle.Decode("132613,3342217,554817,20,14,90,1,48,22,1,100,100,30,0,1,0,0,0,1,0");
+        Check("Legacy styles stay Matrix",legacyRain[RainOption.Scene]==0 && legacyRain[RainOption.Speed]==20);
+        var wallpapers=new Settings();
+        wallpapers.Rain.For("ultra")[RainOption.Scene]=1;
+        wallpapers.Rain.For("ultra").Palette[1]=0xdeadbe;
+        wallpapers.Rain.For("side")[RainOption.Speed]=16;
+        File.WriteAllText(Path.Combine(StudioStorage.Root,"screens.ini"),wallpapers.Serialize());
+        var savedScreens=Settings.Read(Path.Combine(StudioStorage.Root,"screens.ini")).Rain;
+        Check("Independent clouds and Matrix persist",savedScreens.For("ultra")[RainOption.Scene]==1 &&
+            savedScreens.For("ultra").Palette[1]==0xdeadbe && savedScreens.For("side")[RainOption.Scene]==0 &&
+            savedScreens.For("side")[RainOption.Speed]==16);
         Check("Automatic login and open continue silently",!Program.ManualRecovery(new[]{"--startup"}) && !Program.ManualRecovery(new string[0]));
         Check("Explicit safe start remains available",Program.ManualRecovery(new[]{"--safe"}));
         Check("Recognize legacy Studio Run entry without matching unrelated commands",

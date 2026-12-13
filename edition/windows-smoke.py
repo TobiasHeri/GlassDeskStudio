@@ -214,7 +214,7 @@ try:
         shutil.copy2(build/rain.name,rain)
         print("Evidence",data,flush=True)
         process=start("",rain)
-        assert wait(process.process,35000)==0
+        assert wait(process.process,55000)==0, (run/"rain.txt").read_text()
         print((run/"rain.txt").read_text(),flush=True)
         finished(process)
         for tree in ("classic","raised"):
