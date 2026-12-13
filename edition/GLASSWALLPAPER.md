@@ -2,6 +2,8 @@
 
 Über **Anordnung → Individuell** und **Hintergrundtyp** lässt sich für jeden Monitor ein eigener Effekt wählen. Clouds 2 nutzt einen nativen OpenGL-Shader nach Vanta.js mit eigener Rauschtextur. Die drei Qualitätsstufen begrenzen die interne Bildfläche auf etwa 0,22, 0,64 oder 1,6 Millionen Pixel pro Anzeige. Der Energiesparmodus reduziert die interne Auflösung und begrenzt die Bildrate auf 12 FPS. Die Lizenz ist in LICENSE enthalten.
 
+Black Hole verwendet zwei vorberechnete Schnittpunkte pro Lichtstrahl. Für Panorama werden die Koordinaten im gemeinsamen virtuellen Desktop berechnet. Bei einer Änderung der internen Auflösung, Monitorposition oder Desktopgrösse baut die GPU die Karte neu auf. Die Plasmaanimation verwendet diese Daten bei jedem Frame erneut.
+
 ## So richtest du den Regen ein
 
 1. Beende eine bereits laufende Studio-Version über das Infobereich-Symbol. Beende Lively für den Test. Du kannst es installiert lassen.

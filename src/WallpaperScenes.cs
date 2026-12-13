@@ -103,12 +103,13 @@ namespace GlassDesk
             if(failed[scene]) return false;
             try {
                 if(use==null) InitEffects();
-                var effect=effects[scene]??(effects[scene]=new Effect(Header+Clouds));
+                var effect=effects[scene]??(effects[scene]=new Effect(Header+(scene==2?BlackHole:Clouds)));
                 int quality=low || style[R.Eco]!=0?0:style[R.Quality];
                 int limit=quality==0?220000:quality==1?640000:1600000;
                 double ratio=Math.Min(1,Math.Sqrt(limit/((double)area.Width*area.Height)));
                 int w=Math.Max(1,(int)(area.Width*ratio)), h=Math.Max(1,(int)(area.Height*ratio));
                 glDisable(3042); glBindTexture(3553,1); glViewport(0,0,w,h);
+                if(scene==2) BindOptics(area,world,w,h);
                 use(effect.Id);
                 vector(effect.View,area.Width/(float)w,area.Height/(float)h,world.Width,world.Height);
                 vector(effect.Position,area.Left,world.Height-area.Bottom,(float)(time*style[R.Speed]/20.0),quality);

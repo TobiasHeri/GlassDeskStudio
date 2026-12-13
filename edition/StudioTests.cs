@@ -69,6 +69,15 @@ internal class StudioTests
         Check("Independent clouds and Matrix persist",savedScreens.For("ultra")[RainOption.Scene]==1 &&
             savedScreens.For("ultra").Palette[1]==0xdeadbe && savedScreens.For("side")[RainOption.Scene]==0 &&
             savedScreens.For("side")[RainOption.Speed]==16);
+        var oldCloud=string.Join(",",savedScreens.For("ultra").Encode().Split(','),0,25);
+        Check("1.5 cloud palette survives",RainStyle.Decode(oldCloud).Palette[1]==0xdeadbe);
+        wallpapers.Rain.For("third")[RainOption.Scene]=2;
+        wallpapers.Rain.For("third").Palette[1]=0x8020ff;
+        File.WriteAllText(Path.Combine(StudioStorage.Root,"screens.ini"),wallpapers.Serialize());
+        var triple=Settings.Read(Path.Combine(StudioStorage.Root,"screens.ini")).Rain;
+        Check("Three independent wallpaper choices",triple.For("third")[RainOption.Scene]==2 &&
+            triple.For("third").Palette[1]==0x8020ff && triple.For("ultra")[RainOption.Scene]==1 &&
+            triple.For("side")[RainOption.Scene]==0);
         Check("Automatic login and open continue silently",!Program.ManualRecovery(new[]{"--startup"}) && !Program.ManualRecovery(new string[0]));
         Check("Explicit safe start remains available",Program.ManualRecovery(new[]{"--safe"}));
         Check("Recognize legacy Studio Run entry without matching unrelated commands",

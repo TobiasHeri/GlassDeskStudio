@@ -23,9 +23,11 @@ Vorhandene Einstellungen und Sicherungskopien überspringen den Assistenten. Wer
 
 ## Animierte Hintergründe
 
-Unter **Wallpaper → Anordnung → Individuell** kannst du pro Monitor einen **Hintergrundtyp** wählen. Schalte GlassWallpaper ein, wähle eine Anzeige und entscheide dich für Matrix Rain oder Clouds 2. Wiederhole das für die nächste Anzeige. „Alle“ kopiert die Wahl auf alle verbundenen Monitore. Synchron und Panorama verwenden einen gemeinsamen Stil.
+Unter **Wallpaper → Anordnung → Individuell** kannst du pro Monitor einen **Hintergrundtyp** wählen. Schalte GlassWallpaper ein, wähle eine Anzeige und entscheide dich für Matrix Rain, Clouds 2 oder Black Hole. Wiederhole das für die nächste Anzeige. „Alle“ kopiert die Wahl auf alle verbundenen Monitore. Synchron und Panorama verwenden einen gemeinsamen Stil.
 
 Clouds 2 basiert auf [Vanta.js](https://github.com/tengbao/vanta) und rendert Wolken direkt über OpenGL. Himmel, Wolkenschatten, Sonnenlicht, Geschwindigkeit, Helligkeit und Renderqualität sind einstellbar. Die Vorschau, das FPS-Limit, die Vollbildpause und der Energiesparmodus funktionieren auch für diesen Effekt. Bei fehlender Shader-Unterstützung bleibt Matrix als Ersatz aktiv.
+
+Black Hole basiert auf [glsl-black-hole](https://github.com/sayed1145/glsl-black-hole). Wähle die Farben für Weltraum, Akkretionsscheibe und Lichtring. Die GPU berechnet die Lichtwege beim Aufbau der Ansicht und verwendet sie für die rotierende Scheibe wieder.
 
 **English** · Choose **Wallpaper → Layout → Individual** and pick a monitor and wallpaper type. Each display can use a different effect. The renderer runs locally without a browser.
 
@@ -103,7 +105,7 @@ Dieser Befehl entpackt Studio nach `%USERPROFILE%\GlassDeskStudio` und startet d
 
 ## Windows-Edition
 
-GlassDesk Studio 1.5.0 ist eine eigenständige Windows-Edition von GlassDesk 3.0. Sie ergänzt das Liquid-Glass-Dock um monitorbezogene Fenster, eigene Profile und einen unabhängigen Wiederherstellungsprozess für Änderungen an Explorer. Das Release ist eine **Testversion für Windows 11**. Die geprüften Konfigurationen und offenen Hardwaretests stehen im [Testbericht](edition/TESTBERICHT.md).
+GlassDesk Studio 1.6.0 ist eine eigenständige Windows-Edition von GlassDesk 3.0. Sie ergänzt das Liquid-Glass-Dock um monitorbezogene Fenster, eigene Profile und einen unabhängigen Wiederherstellungsprozess für Änderungen an Explorer. Das Release ist eine **Testversion für Windows 11**. Die geprüften Konfigurationen und offenen Hardwaretests stehen im [Testbericht](edition/TESTBERICHT.md).
 
 ## Obere Leiste in 1.2.1
 

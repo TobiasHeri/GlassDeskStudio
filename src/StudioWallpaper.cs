@@ -122,9 +122,15 @@ namespace GlassDesk
             }
             if(full) SectionLabel(L("Colour & light","Farbe und Licht"));
             if(scene!=0) {
+                if(scene==2) {
+                    RainColor(style,0,L("Space","Weltraum"));
+                    RainColor(style,1,L("Accretion disk","Akkretionsscheibe"));
+                    RainColor(style,2,L("Photon ring","Lichtring"));
+                } else {
                 RainColor(style,0,L("Sky","Himmel"));
                 RainColor(style,1,L("Cloud shadows","Wolkenschatten"));
                 RainColor(style,2,L("Sunlight","Sonnenlicht"));
+                }
                 RainSlider(style,R.Speed,L("Speed","Geschwindigkeit"),L("20 = normal","20 = normal"));
                 RainSlider(style,R.Brightness,L("Brightness","Helligkeit"),"%");
                 Select(L("Render quality","Renderqualität"),L("Internal resolution","Interne Auflösung"),style[R.Quality].ToString(),

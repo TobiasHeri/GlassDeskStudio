@@ -2,6 +2,10 @@
 
 Die Windows-Tests liefen auf Build 26300.10251 in einer angemeldeten Sitzung. Der Testtreiber erzeugte einen **privaten Win32-Desktop** und liess den Eingabedesktop des Benutzers aktiv. Die Monitore gehörten zur tatsächlichen Displaytopologie der Sitzung. Die Explorer-Fenster für den Wiederherstellungstest waren eine gesonderte Testnachbildung.
 
+## Studio 1.6.0
+
+65 Tests bestanden. Gespeicherte Monitorprofile mit Matrix, Clouds 2 und Black Hole wurden unabhängig zurückgelesen. Die UI-Prüfung wählte beide neuen Typen und prüfte die gespeicherte Auswahl. Mit drei Anzeigen und nachgebildeter Shell liefen alle drei Typen gleichzeitig. Die Prüfung umfasste Abschaltung einzelner Anzeigen, Panorama und die Bereinigung nach Prozessende. Die native Explorer-AppBar bleibt ein manueller Test. Black Hole lieferte nach dem Aufbau der Lichtkarte 24 Bilder in 17 ms, im Sparmodus 12 ms (Intel Arc Pro, 3440 × 1440, interne Auflösung reduziert, kein FPS-Limit). Im unskalierten Teilbildtest gab es null abweichende Pixel. Der erste Aufbau und dauerhaftes GPU-Verhalten sind darin nicht enthalten.
+
 ## Studio 1.5.0
 
 63 Tests bestanden. Die UI-Prüfung wählte Clouds 2 auf einer Anzeige und kontrollierte das Speichern. Matrix-Profile der Vorgängerversion wurden eingelesen. Auf dem privaten Windows-Desktop mit drei Monitoren liefen die Shell-Nachbildungen, Ausschluss, Panorama, Abschalten und Bereinigung nach Prozessende. Native AppBar-Reservierung bleibt dort unprüfbar. RainBench auf Intel Arc Pro, 3440 × 1440, 24 Bilder nach Aufwärmen ohne FPS-Begrenzung, 67 ms ausgewogen und 16 ms sparsam. Der 768 × 324-Pixeltest erkannte Bewegung und verglich den rechten Teilausschnitt ohne Abweichung. Das ist keine Langzeitmessung oder Messung der GPU-Auslastung.

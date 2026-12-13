@@ -1,5 +1,10 @@
 # Änderungen
 
+## GlassDesk Studio 1.6.0
+
+- Black Hole ergänzt Clouds 2 und Matrix Rain. Alle drei lassen sich gleichzeitig auf unterschiedlichen Monitoren nutzen.
+- English · Black Hole adds an animated accretion disk with cached light paths and adjustable colours. Adapted from sayed1145/glsl-black-hole (MIT).
+
 ## GlassDesk Studio 1.5.0
 
 - Clouds 2 ergänzt Matrix Rain mit animierten Wolken aus Vanta.js (MIT).

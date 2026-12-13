@@ -11,13 +11,14 @@ namespace GlassDesk
     internal sealed class RainStyle
     {
         public int[] Colors = { 0x020605, 0x32FF89, 0x087741 };
-        public static readonly string[] Scenes={"Matrix Rain","Clouds 2"};
+        public static readonly string[] Scenes={"Matrix Rain","Clouds 2","Black Hole"};
         readonly int[] clouds={0x5ca6ca,0x334d80,0xffffff};
-        public int[] SceneColours(int scene) { return scene==1 ? clouds : Colors; }
+        readonly int[] space={0x030411,0xff772e,0xffefd3};
+        public int[] SceneColours(int scene) { return scene==2 ? space : scene==1 ? clouds : Colors; }
         public int[] Palette { get { return SceneColours(this[RainOption.Scene]); } }
         readonly int[] values = { 20,14,90,1,48,22,1,100,100,30,0,1,0,0,0,1,0,0,1 };
         static readonly int[] min = { 1,9,5,0,2,0,0,5,0,5,0,0,0,0,0,0,0,0,0 };
-        static readonly int[] max = { 60,60,100,36,100,100,20,180,100,144,4,2,1,1,1,2,1,1,2 };
+        static readonly int[] max = { 60,60,100,36,100,100,20,180,100,144,4,2,1,1,1,2,1,2,2 };
         public static int Min(RainOption k) { return min[(int)k]; }
         public static int Max(RainOption k) { return max[(int)k]; }
         public int this[RainOption k] {
@@ -25,17 +26,18 @@ namespace GlassDesk
             set { values[(int)k]=Math.Max(Min(k), Math.Min(Max(k),value)); }
         }
         public int Rate(bool low) { return low || this[RainOption.Eco]>0 ? Math.Min(12,this[RainOption.Fps]) : this[RainOption.Fps]; }
-        public string Encode() { return string.Join(",",Colors.Concat(values).Concat(clouds)); }
+        public string Encode() { return string.Join(",",Colors.Concat(values).Concat(clouds).Concat(space)); }
         public static RainStyle Decode(string s)
         {
             var a=s.Split(',');
             var r=new RainStyle();
-            if(a.Length!=20 && a.Length!=25) throw new FormatException("GlassWallpaper style length");
+            if(a.Length!=20 && a.Length!=25 && a.Length!=28) throw new FormatException("GlassWallpaper style length");
             for(int i=0;i<a.Length;i++) {
                 int n=int.Parse(a[i]);
                 if(i<3) r.Colors[i]=n & 0xffffff;
                 else if(i<22) r[(RainOption)(i-3)]=n;
-                else r.clouds[i-22]=n & 0xffffff;
+                else if(i<25) r.clouds[i-22]=n & 0xffffff;
+                else r.space[i-25]=n & 0xffffff;
             }
             return r;
         }
