@@ -50,6 +50,9 @@ internal class StudioTests
         Check("Files keeps exact match and excludes apps",StartSearch.Rank(power,"power","file")[0].Path=="file");
         Check("Apps win even over exact document names",StartSearch.Rank(new[]{new StartEntry("word","doc","file"),new StartEntry("Microsoft Word","word","app")},"word","")[0].Kind=="app");
         Check("Win Alt Space enabled by default",new Settings().StartLetter=="WinAltSpace" && new Settings().StartKey);
+        var launchWork=new Rectangle(-3440,-208,3440,1412);
+        Check("Launch clamps oversized window",StartLaunch.Fit(new Size(4800,2000),launchWork)==launchWork);
+        Check("Launch centered on negative display",StartLaunch.Fit(new Size(640,412),launchWork)==new Rectangle(-2040,292,640,412));
         var keys=QuickSettings.Shortcut();
         Check("Quick settings Win+A press and release",keys.Length==4 && keys[0].data.key==91 && keys[1].data.key==65 &&
             keys[2].data.key==65 && keys[2].data.flags==2 && keys[3].data.key==91 && keys[3].data.flags==3);

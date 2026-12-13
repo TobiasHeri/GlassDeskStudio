@@ -1040,18 +1040,19 @@ namespace GlassDesk
 
         internal void ShowStartSettings() { ShowSettings(); studio.StartOptions(); }
         public void ShowSettings() { ShowSettings(-1); }
-        public void ShowSettings(int page)
+        public void ShowSettings(int page) { ShowSettings(page,null); }
+        internal void ShowSettings(int page,Screen target)
         {
             if (studio == null || studio.IsDisposed) studio = new StudioPanel(this);
             if (page >= 0) studio.SelectLegacyPage(page);
-            PresentSettings(studio);
+            PresentSettings(studio,target);
         }
 
-        static void PresentSettings(Form form)
+        static void PresentSettings(Form form,Screen target=null)
         {
             if (form.WindowState == FormWindowState.Minimized) form.WindowState = FormWindowState.Normal;
             if (!form.Visible) form.Show();
-            var area = Screen.FromPoint(Cursor.Position).WorkingArea;
+            var area = (target ?? Screen.FromPoint(Cursor.Position)).WorkingArea;
             if (form.WindowState == FormWindowState.Maximized && Screen.FromControl(form).WorkingArea != area)
                 form.WindowState = FormWindowState.Normal;
             if (form.WindowState == FormWindowState.Normal && !area.Contains(form.Bounds)) {
@@ -1667,6 +1668,7 @@ namespace GlassDesk
                 StopMonitorWindows();
                 RestoreTaskbar();
                 DockTiles.Music.Stop();
+                StartLaunch.Cancel();
                 if(startPanel!=null) startPanel.Close();
                 if (hotkey != null) { hotkey.Set(9,false,Keys.None,3); hotkey.Set(1, false, Keys.G); hotkey.Set(2, false, Keys.F); hotkey.Set(3, false, Keys.Space); hotkey.Set(5, false, Keys.X); hotkey.Set(6, false, Keys.Escape, 0); hotkey.Set(7, false, Keys.Space, 0); hotkey.Destroy(); }
                 if (dblClick != null) dblClick.Dispose();

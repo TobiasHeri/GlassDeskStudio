@@ -1,5 +1,9 @@
 # Änderungen
 
+## GlassDesk Studio 1.8.3
+
+- Glass Start verwendet den Bildschirm des Suchfensters für gestartete Apps und die Studio-Einstellungen. Bei erkennbaren Fenstern korrigiert Studio eine abweichende Startposition kurz nach dem Öffnen. Maximierte Fenster bleiben maximiert.
+
 ## GlassDesk Studio 1.8.2
 
 - Glass Start zeigt unter „Alle“ passende Apps vor Dateien. „power“ bevorzugt PowerShell. Beim ersten Öffnen wartet die Dateiliste in dieser Ansicht auf die App-Liste.

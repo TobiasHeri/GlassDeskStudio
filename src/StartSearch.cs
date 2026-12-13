@@ -10,10 +10,10 @@ namespace GlassDesk
 {
     internal sealed class StartEntry
     {
-        internal readonly string Name,Path,Kind;
+        internal readonly string Name,Path,Kind,Executable;
         internal readonly bool Pin;
-        internal StartEntry(string name,string path,string kind,bool pin=false) {
-            Name=name; Path=path; Kind=kind; Pin=pin;
+        internal StartEntry(string name,string path,string kind,bool pin=false,string executable=null) {
+            Name=name; Path=path; Kind=kind; Pin=pin; Executable=executable;
         }
     }
 
@@ -76,7 +76,17 @@ namespace GlassDesk
                             string name=item.Name,path=item.Path;
                             if(string.IsNullOrEmpty(name) || string.IsNullOrEmpty(path)) continue;
                             if(!Path.IsPathRooted(path)) path=@"shell:AppsFolder\"+path;
-                            list.Add(new StartEntry(name,path,"app"));
+                            // Desktop apps in AppsFolder often expose an ID instead of
+                            // an exe. Keep the actual launch command intact for arguments.
+                            string executable=null;
+                            if(path.StartsWith("shell:",StringComparison.OrdinalIgnoreCase)) {
+                                try {
+                                    string link=item.ExtendedProperty("System.Link.TargetParsingPath") as string;
+                                    if(!string.IsNullOrEmpty(link) && link.EndsWith(".exe",StringComparison.OrdinalIgnoreCase))
+                                        executable=Environment.ExpandEnvironmentVariables(link);
+                                } catch(COMException) { executable=null; } // virtual shell item
+                            }
+                            list.Add(new StartEntry(name,path,"app",false,executable));
                         } finally { Release(item); }
                     }
                 } catch(Exception ex) { Program.Log(ex); }

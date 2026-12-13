@@ -51,6 +51,44 @@ internal static class UiChecks
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     static extern IntPtr SendMessage(IntPtr hwnd, int msg, IntPtr w, IntPtr l);
 
+    static int LaunchFixture() {
+        var r=Screen.PrimaryScreen.WorkingArea;
+        using(var f=new Form { Text="Studio QA launch",StartPosition=FormStartPosition.Manual,
+            Bounds=new Rectangle(r.Left+40,r.Top+40,490,320) }) {
+            var limit=new Timer {Interval=9500};
+            limit.Tick+=delegate {f.Close();};
+            limit.Start();
+            Application.Run(f);
+            limit.Dispose();
+        }
+        return 0;
+    }
+
+    static void CheckPlacement(List<MonitorTarget> targets) {
+        if(targets.Count<2) return;
+        string path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"LaunchFixture.exe");
+        File.Copy(Application.ExecutablePath,path);
+        var screen=Screen.FromPoint(targets.Last().Bounds.Location);
+        var old=Screen.PrimaryScreen.Bounds;
+        IntPtr h=IntPtr.Zero;
+        try {
+            StartLaunch.Open(new StartEntry("QA",path,"app"),screen);
+            Check("Shell launch fixture created",Until(()=> (h=Native.FindWindow(null,"Studio QA launch"))!=IntPtr.Zero,4000));
+            Check("New application follows search display",Until(()=>Screen.FromHandle(h).Bounds==screen.Bounds,3000));
+            Check("Launched window fits work area",screen.WorkingArea.Contains(DockNative.Bounds(h)));
+            DockNative.ShowWindow(h,3);
+            Check("Launch fixture maximized",Until(()=>DockNative.IsZoomed(h),1500));
+            StartLaunch.Place(h,Screen.PrimaryScreen);
+            bool moved=Until(()=>DockNative.MaximizedOnScreen(h,old),2000);
+            Check("Maximized window retains state after transfer "+DockNative.Bounds(h)+" zoomed="+DockNative.IsZoomed(h)+" target="+old,moved);
+            DockNative.ShowWindow(h,9);
+            Check("Restore retains launch screen",Until(()=>!DockNative.IsZoomed(h) && Screen.FromHandle(h).Bounds==old,1500));
+        } finally {
+            StartLaunch.Cancel();
+            if(h!=IntPtr.Zero) DockNative.CloseWindow(h);
+        }
+    }
+
     static void CheckWindows(App app, List<MonitorTarget> targets)
     {
         string ready=Path.Combine(StudioStorage.Root,"fixture.ready");
@@ -110,6 +148,7 @@ internal static class UiChecks
         string report=Path.Combine(StudioStorage.Root,"ui-checks.txt");
         try {
             Application.EnableVisualStyles();
+            if(Path.GetFileName(Application.ExecutablePath)=="LaunchFixture.exe") return LaunchFixture();
             if(args.Length==1 && args[0]=="--window-fixture") return Fixture();
             using(var welcome=new FirstRun()) {
                 welcome.Show(); Application.DoEvents();
@@ -297,6 +336,7 @@ internal static class UiChecks
                     }
                     var displays=MonitorTarget.Inventory();
                     Check("Detected displays "+string.Join(", ",displays.Select(t=>t.Bounds.Width+"x"+t.Bounds.Height+" @ "+t.Scale.ToString("0.##")).ToArray()),displays.Count>0);
+                    CheckPlacement(displays);
                     CheckWindows(app,displays);
                     foreach(var target in displays) {
                         var options=app.Settings.Display(target.Key); options.SharedPins=false;

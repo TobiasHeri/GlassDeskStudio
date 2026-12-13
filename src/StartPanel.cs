@@ -175,11 +175,12 @@ namespace GlassDesk
         {
             if(index<0 || index>=matches.Count || done) return;
             var item=matches[index];
+            var target=Screen.FromHandle(Handle);
             Close();
             try {
-                if(item.Path=="studio:") app.ShowSettings();
-                else if(item.Path.StartsWith("shell:AppsFolder\\",StringComparison.OrdinalIgnoreCase))
-                    using(Process started=Process.Start(new ProcessStartInfo("explorer.exe","\""+item.Path.Replace("\"","")+"\"") {UseShellExecute=true})) { }
+                StartLaunch.Cancel();
+                if(item.Path=="studio:") app.ShowSettings(-1,target);
+                else if(item.Kind=="app") StartLaunch.Open(item,target);
                 else using(Process started=Process.Start(new ProcessStartInfo(item.Path){UseShellExecute=true})) { }
             } catch(Exception ex) { Program.Log(ex); MessageBox.Show(ex.Message,"Glass Start"); }
         }

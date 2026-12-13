@@ -2,6 +2,12 @@
 
 Die Windows-Tests liefen auf Build 26300.10251 in einer angemeldeten Sitzung. Der Testtreiber erzeugte einen **privaten Win32-Desktop** und liess den Eingabedesktop des Benutzers aktiv. Die Monitore gehörten zur tatsächlichen Displaytopologie der Sitzung. Die Explorer-Fenster für den Wiederherstellungstest waren eine gesonderte Testnachbildung.
 
+## Studio 1.8.3
+
+82 automatisierte Prüfungen und 120 erfolgreiche UI-Prüfungen. Eine separate Test-App startete auf dem privaten Desktop absichtlich am Hauptbildschirm. Glass Start verschob sie auf die angeforderte externe Anzeige. Beim Rücktransfer blieb das Fenster maximiert und beim Wiederherstellen auf der Zielanzeige. Die Tests berücksichtigen negative Koordinaten und übergrosse Fenster. Der Anmeldetest mit nachgebildetem Explorer war erfolgreich. Die drei AppBar-Reservierungen bleiben auf dem privaten Desktop nicht prüfbar.
+
+Die Monitorvorgabe erfolgt mit ShellExecuteEx und SEE_MASK_HMONITOR. Eine höchstens 6,5 Sekunden aktive Prüfung ordnet das neue Fenster über Prozess oder aktivierte App zu. Bereits vorhandene Fenster kommen nur bei passender Aktivierung kurz nach dem Start infrage. Die Tests decken keine konkreten Drittanbieter-Apps mit eigenen Startern, erhöhten Rechten oder dauerhafter Positionssteuerung ab.
+
 ## Studio 1.8.2
 
 80 automatisierte Prüfungen bestanden. Lokale Suchprobe mit installierten Apps und Dateitreffern ergab Windows PowerShell für „power“, Word für „word“ und Visual Studio Code für „code“. Der Dateifilter enthielt in allen drei Fällen nur Dateisystemtreffer. Das Startmenü öffnete sich auf dem isolierten Testdesktop auf drei Anzeigen.
