@@ -1,5 +1,10 @@
 # Änderungen
 
+## GlassDesk Studio 1.7.2
+
+- Die Einstellungen erscheinen auch nach einem versteckten Prozessstart. Beim Öffnen prüft Studio die tatsächliche Sichtbarkeit des Windows-Fensters.
+- Die Startmenü-Verknüpfung des Installers ruft die Einstellungen ausdrücklich mit `--settings` auf.
+
 ## GlassDesk Studio 1.7.1
 
 - Das Dock zeigt ein Zahnrad für die Windows-Einstellungen und sucht Symbole weiterer Windows-Apps über deren Paketkennung.

@@ -1029,6 +1029,14 @@ namespace GlassDesk
                 int w=Math.Min(form.Width,area.Width), h=Math.Min(form.Height,area.Height);
                 form.Bounds = new Rectangle(area.Left+(area.Width-w)/2,area.Top+(area.Height-h)/2,w,h);
             }
+            // A host using STARTF_USESHOWWINDOW with SW_HIDE can suppress the
+            // first Show even though WinForms considers the form visible.
+            // Only override that launch preference on an explicit user request.
+            if (!Native.IsWindowVisible(form.Handle)) {
+                DockNative.ShowWindow(form.Handle,5 /*SW_SHOW*/);
+                if (!Native.IsWindowVisible(form.Handle))
+                    StudioStorage.Log("Settings window still hidden after SW_SHOW");
+            }
             form.BringToFront();
             form.Activate();
             if (!form.ContainsFocus) DockNative.Activate(form.Handle);

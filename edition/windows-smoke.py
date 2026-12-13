@@ -81,8 +81,9 @@ journal = Path(os.environ["LOCALAPPDATA"])/"GlassDesk Studio"/"Shell"/(str(sid.v
 desk=create_desktop(deskname,None,None,0,0x1ff,None)
 if not desk: raise ct.WinError(ct.get_last_error())
 
-def start(args, appfile=exe):
+def start(args, appfile=exe, hidden=False):
     s=Startup(); s.cb=ct.sizeof(s); s.desktop=deskname
+    if hidden: s.flags=1; s.show=0  # STARTF_USESHOWWINDOW / SW_HIDE
     p=ProcessInfo()
     if not create_process(str(appfile),ct.create_unicode_buffer('"'+str(appfile)+'" '+args),None,None,False,0,None,str(run),ct.byref(s),ct.byref(p)):
         raise ct.WinError(ct.get_last_error())
@@ -310,6 +311,13 @@ try:
                 print(f"STARTUP {trial+1} {(time.monotonic()-began)*1000:.0f} ms",flush=True)
                 finished(start("--exit")); finished(started)
             raise SystemExit(0)
+        owner=start("--startup",hidden=True)
+        expect(owner,"GlassDesk Dock")
+        assert "GlassDesk Studio" not in windows(owner)
+        finished(start("--settings"))
+        expect(owner,"GlassDesk Studio",6)
+        finished(start("--exit")); finished(owner)
+        print("PASS hidden startup followed by Start menu settings request",flush=True)
         launch_time=time.monotonic()
         first=start("--startup"); expect(first,"GlassDesk Dock")
         print(f"Login to visible dock: {(time.monotonic()-launch_time)*1000:.0f} ms",flush=True)

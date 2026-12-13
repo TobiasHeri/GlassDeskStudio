@@ -2,6 +2,10 @@
 
 Die Windows-Tests liefen auf Build 26300.10251 in einer angemeldeten Sitzung. Der Testtreiber erzeugte einen **privaten Win32-Desktop** und liess den Eingabedesktop des Benutzers aktiv. Die Monitore gehörten zur tatsächlichen Displaytopologie der Sitzung. Die Explorer-Fenster für den Wiederherstellungstest waren eine gesonderte Testnachbildung.
 
+## Studio 1.7.2
+
+Der isolierte Windows-Test startet Studio mit `--startup` und der Windows-Startvorgabe `SW_HIDE`. Eine zweite Instanz sendet `--settings`. Bei 1.7.1 blieb das Einstellungsfenster auch nach sechs Sekunden unsichtbar. Bei 1.7.2 meldet Windows das Fenster der ersten Instanz als sichtbar. Der stille Start selbst öffnet weiterhin kein Einstellungsfenster.
+
 ## Studio 1.7.1
 
 - 69 automatisierte Prüfungen und 102 erfolgreiche UI-Prüfungen auf einem isolierten Desktop. Ein verborgenes Fenster ausserhalb der Anzeigen und ein minimiertes Studio wurden wieder angezeigt. Der erneute EXE-Aufruf erreichte die laufende Instanz.
