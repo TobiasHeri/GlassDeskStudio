@@ -53,7 +53,7 @@ namespace GlassDesk {
                 float dt=(float)(init?1.0/30:Math.Min(.1,Math.Max(0,seconds-flowLast)))*s[R.Speed]/20f;
                 flowLast=seconds;
                 use(flow.Id);
-                vector(flow.View,1f/columns,1f/rows,dt,(float)(seconds*s[R.Speed]/20));
+                vector(flow.View,1f/columns,1f/rows,dt,(float)motion.Motion);
                 vector(flow.A,s[R.Vortex]*.01f,s[R.Drag]*.01f,s[R.AutoFlow],init?1:0);
                 vector(flow.B,s[R.Audio]>0?Bass:0,columns/(float)rows,0,0);
                 float impulse=s[R.Mouse]==0 || init?0: System.Windows.Forms.Control.MouseButtons!=System.Windows.Forms.MouseButtons.None?1:mouse!=lastMouse?.64f:0;

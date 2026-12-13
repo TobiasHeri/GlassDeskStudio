@@ -125,10 +125,37 @@ namespace GlassDesk
                 palette[j]=(uint)(color|((int)(opacity*Math.Pow(1-f,1.65))<<24));
             }
         }
+        // Integrate only elapsed time. Re-scaling the entire session jumps the camera.
+        internal sealed class MotionClock {
+            double last;
+            public double Motion, Mutation, Rain, Wind, Train, Gap;
+            public void Advance(double now,RainStyle s) {
+                if(now<last) { Cycle=last=Motion=Mutation=Rain=Wind=Train=Gap=0; }
+                double dt=now-last;
+                last=now;
+                double step=dt*s[R.Speed]/20.0;
+                Motion+=step;
+                Mutation+=dt*s[R.Mutation];
+                Rain+=dt*(.25+.018*s[R.Fall]);
+                Wind+=step*(.07+.0029*s[R.Wind]);
+                // Finish the current train before adopting a new timetable.
+                if(Gap==0) Gap=50-.32*s[R.Train];
+                Train+=step;
+                if(Train>=Gap) {
+                    double cycles=Math.Floor(Train/Gap);
+                    Cycle+=cycles;
+                    Train%=Gap;
+                    Gap=50-.32*s[R.Train];
+                }
+            }
+            public double Cycle;
+        }
+        readonly MotionClock motion=new MotionClock();
         public void Frame(RainStyle s,int tint,Rectangle area,Size world,float scale,double seconds,Point mouse,bool low,Action beforeSwap=null)
         {
             if(area.Width<=0 || area.Height<=0) return;
             if(!wglMakeCurrent(dc,rc)) throw new InvalidOperationException("Lost wallpaper context");
+            motion.Advance(seconds,s);
             bool protect=s[R.Oled]!=0;
             exposure=Dim?Math.Min(52,s[R.Brightness]/2):protect?Math.Min(85,s[R.Brightness]):s[R.Brightness];
             shiftX=protect?(float)Math.Sin(seconds*.028)*2:0;
@@ -171,7 +198,7 @@ namespace GlassDesk
             for(int layer=layers-1;layer>=0;layer--) {
                 float cell=Math.Max(7,s[R.Size]*scale*(layer==0?1:.72f)), step=cell+s[R.Gap]*scale;
                 int rows=(int)Math.Ceiling(world.Height/cell);
-                double travel=seconds*s[R.Speed]*(layer==0?1:.56);
+                double travel=motion.Motion*20*(layer==0?1:.56);
                 for(int col=Math.Max(0,(int)(area.X/step)-1);col*step<area.Right+cell;col++) {
                     uint seed=Mix((uint)(col+37+layer*65536));
                     if(seed%100>=s[R.Density]) continue;
@@ -180,7 +207,7 @@ namespace GlassDesk
                     int head=(int)(phase%period);
                     float x=col*step-area.X;
                     int first=Math.Max(0,head-(int)(area.Bottom/cell)-1),last=Math.Min(length,head-(int)(area.Top/cell)+2);
-                    uint shift=(uint)(seconds*s[R.Mutation]+seed%100*.01);
+                    uint shift=(uint)(motion.Mutation+seed%100*.01);
                     uint rainbow=0;
                     if(gradient==2) {
                         double q=seconds*.8+col*.023;

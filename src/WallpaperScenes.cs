@@ -157,7 +157,7 @@ namespace GlassDesk
                 use(rain.Id);
                 vector(rain.View,1,1,world.Width,world.Height);
                 vector(rain.Position,area.Left,world.Height-area.Bottom,(float)time,0);
-                vector(rain.A,.01f*style[R.Drops],.01f*style[R.DropSize],.01f*style[R.Fall],.01f*style[R.Bend]);
+                vector(rain.A,.01f*style[R.Drops],.01f*style[R.DropSize],(float)motion.Rain,.01f*style[R.Bend]);
                 vector(rain.B,.01f*style[R.Blur],style[R.Thunder],world.Height/(float)area.Width,world.Height/(float)area.Height);
                 Quad(); return true;
             } catch(Exception ex) {
@@ -225,7 +225,7 @@ namespace GlassDesk
                 if(scene==4) Circuit(style,area,world,w,h);
                 use(effect.Id);
                 vector(effect.View,area.Width/(float)w,area.Height/(float)h,world.Width,world.Height);
-                vector(effect.Position,area.Left+shiftX,world.Height-area.Bottom+shiftY,(float)(time*style[R.Speed]/20.0),quality);
+                vector(effect.Position,area.Left+shiftX,world.Height-area.Bottom+shiftY,(float)motion.Motion,quality);
                 var colours=style.Palette;
                 Colour(effect.Sky,colours[0],exposure*.01f);
                 Colour(effect.Shade,colours[1],0);
@@ -237,8 +237,8 @@ namespace GlassDesk
                     vector(effect.Pointer,x,y,style[R.Audio]>0?Bass:0,style[R.Audio]>0?Volume:0);
                     switch(scene) {
                         case 7:
-                            vector(effect.A,style[R.Wind]*.01f,style[R.Train]*.01f,style[R.Petals]*.01f,style[R.Day]);
-                            vector(effect.B,(float)DateTime.Now.TimeOfDay.TotalHours,0,0,0);
+                            vector(effect.A,style[R.Wind]*.01f,(float)motion.Gap,style[R.Petals]*.01f,style[R.Day]);
+                            vector(effect.B,(float)DateTime.Now.TimeOfDay.TotalHours,(float)motion.Wind,(float)motion.Train,(float)motion.Cycle);
                             break;
                         case 6:
                             Solar(style,effect);

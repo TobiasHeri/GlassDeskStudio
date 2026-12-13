@@ -4,7 +4,7 @@ float petals(vec2 p,float layer) {
     float d=0.;
     for(int i=0;i<3;i++){
         float k=layer*3.+float(i);
-        vec2 g=p*(7.5-k*.62)+vec2(-t*(.07+a.x*.29)+k*6.3,t*(.26+.08*k));
+        vec2 g=p*(7.5-k*.62)+vec2(-b.y+k*6.3,t*(.26+.08*k));
         g.x+=.34*sin(g.y+1.5*k+t*.36);
         vec2 cell=floor(g);
         float n=hash(cell+4.*k);
@@ -18,9 +18,9 @@ float petals(vec2 p,float layer) {
     return min(d,1.);
 }
 vec3 train(vec2 p,vec3 bg,float night){
-    float gap=50.-a.y*32.;
-    float cycle=floor(t/gap);
-    float progress=mod(t,gap)-hash(vec2(cycle,0.))*max(0.,gap-16.);
+    float gap=a.y;
+    float cycle=b.w;
+    float progress=b.z-hash(vec2(cycle,0.))*max(0.,gap-16.);
     float x=progress*.29-p.x-.07;
     if(mod(cycle,2.)>.5)x+=2.*p.x-2.4;
     float y=p.y-.328;

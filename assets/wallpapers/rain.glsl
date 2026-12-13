@@ -3,7 +3,7 @@
 float pane(vec2 p,float speed){
     float lane=floor(p.x);
     float r=hash(vec2(lane,41.));
-    p.y+=t*speed*(.25+a.z*1.8)*(.32+.72*r);
+    p.y+=speed*a.z*(.32+.72*r);
     vec2 grid=vec2(p.x,p.y*.22+13.*r);
     float seed=hash(floor(grid));
     vec2 d=fract(grid)-.5;

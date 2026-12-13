@@ -1,5 +1,9 @@
 # Testbericht · GlassDesk Studio
 
+## 1.9.2
+
+111 Programmtests und 155 Prüfungen im UI-Lauf bestanden. Das Energiemenü wurde auf drei Anzeigen geöffnet und geschlossen, die Update-Zustände simuliert. Keine Energieaktion wurde ausgeführt. Im separaten Test war der globale Start-Hotkey belegt, drei Explorer-Reservierungen waren blockiert. Der Test der Animationszeit simuliert eine Stunde und prüft Positionskontinuität beim Wechsel der Geschwindigkeit. GPU-Test aller acht Szenen mit und ohne Regen in fünf Formaten bestanden. Keine Garantie für ruckelfreie tatsächliche Monitorwechsel.
+
 ## 1.9.1
 
 111 Programmtests und 141 Prüfungen im UI-Test bestanden. Getestet wurden unter anderem Richtungswechsel, Live-Zahl, Speichern nach Loslassen und die Drehlogik der Erde mit simulierten Eingaben. Drei Prüfungen zur Platzreservierung durch Explorer blieben auf dem separaten Desktop blockiert. Alle acht Szenen mit und ohne Regen liefen im GPU-Test in fünf Formaten von Hochformat bis 4K. Die Sakura-Nachtansicht wurde separat gerendert. Das Zusammenspiel der Maus mit der echten Explorer-Auswahl auf dem Desktop bleibt manuell zu prüfen.

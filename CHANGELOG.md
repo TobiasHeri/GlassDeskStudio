@@ -1,5 +1,10 @@
 # Änderungen
 
+## GlassDesk Studio 1.9.2
+
+- Energieoptionen in Glass Start (Alt + P) und Hinweis auf lokal bekannte Windows-Updates.
+- Geschwindigkeitsänderungen behalten die Animationsphase bei. Der Sakura-Zug beendet seine aktuelle Fahrt vor einem Wechsel des Fahrplans.
+
 ## GlassDesk Studio 1.9.1
 
 - Wallpaper-Regler reagieren in beide Richtungen, aktualisieren die Zahl beim Ziehen und speichern beim Loslassen.

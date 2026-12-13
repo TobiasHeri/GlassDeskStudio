@@ -10,7 +10,7 @@ using System.Windows.Forms;
 
 namespace GlassDesk
 {
-    internal sealed class StartPanel : Form
+    internal sealed partial class StartPanel : Form
     {
         readonly App app;
         readonly Settings s;
@@ -90,13 +90,14 @@ namespace GlassDesk
             Shown+=delegate {
                 SendMessage(search.Handle,0x1501,new IntPtr(1),L("Search apps, files and settings","Apps, Dateien und Einstellungen suchen"));
                 search.Focus();
+                CheckUpdates();
                 RefreshQuery();
                 ThreadPool.QueueUserWorkItem(delegate {
                     try { var all=StartSearch.Apps(); Post(delegate { catalog=all; loading=false; UpdateResults(); }); }
                     catch(Exception ex) { Program.Log(ex); Post(delegate { loading=false; UpdateResults(); }); }
                 });
             };
-            Deactivate+=delegate { if(!done && Visible) Close(); };
+            Deactivate+=delegate { if(!done && Visible && powerMenu==null) Close(); };
         }
         void AddPin(string name,string path) {
             if(string.IsNullOrEmpty(name)) name=Path.GetFileNameWithoutExtension(path);
@@ -192,6 +193,7 @@ namespace GlassDesk
         }
         protected override bool ProcessCmdKey(ref Message m,Keys key)
         {
+            if(key==(Keys.Alt|Keys.P)) { ShowPower(); return true; }
             if(key==Keys.Escape) { Close(); return true; }
             if(key==Keys.Enter) { OpenEntry(selected); return true; }
             if(key==Keys.Tab) { SetTab((tab+1)%4); return true; }
@@ -220,7 +222,8 @@ namespace GlassDesk
         int End { get{return Home?matches.Count:Math.Min(matches.Count,first+Rows);} }
         int Hit(Point p) {
             for(int i=0;i<4;i++) if(TabRect(i).Contains(p) && (i!=2 || s.StartFiles)) return 1000+i;
-            if(p.Y>Height-D(48) && p.X>Width-D(160)) return 2000;
+            if(PowerBox.Contains(p)) return 2001;
+            if(p.Y>Height-D(48) && p.X>Width-D(190)) return 2000;
             for(int i=first;i<End;i++) if(Row(i).Contains(p)) return i;
             return -1;
         }
@@ -231,7 +234,8 @@ namespace GlassDesk
         protected override void OnMouseDown(MouseEventArgs e) {
             if(e.Button!=MouseButtons.Left) return;
             int i=Hit(e.Location);
-            if(i==2000) { Close(); app.ShowStartSettings(); }
+            if(i==2001) ShowPower();
+            else if(i==2000) { Close(); app.ShowStartSettings(); }
             else if(i>=1000) SetTab(i-1000);
             else if(i>=0) OpenEntry(i);
             else search.Focus();
@@ -294,14 +298,15 @@ namespace GlassDesk
             using(var line=new Pen(Color.FromArgb(48,white))) g.DrawLine(line,D(25),bottom,Width-D(25),bottom);
             string hint=pending?L("Searching files…","Dateisuche läuft…"):limited?L("Local folders only","Nur lokale Ordner"):
                 Home?"Glass Start   ·   HyperGlass":matches.Count+L(" results"," Treffer")+"   ·   ↵ "+L("Open","Öffnen");
-            Label(g,hint,small,muted,new Rectangle(D(27),bottom,Width-D(190),D(43)));
-            Label(g,L("Customise","Anpassen")+"   ↗",body,hover==2000?white:accent,new Rectangle(Width-D(152),bottom,D(136),D(43)),true);
+            Label(g,hint,small,muted,new Rectangle(D(27),bottom,Width-D(224),D(43)));
+            PaintPower(g);
+            Label(g,L("Customise","Anpassen"),body,hover==2000?white:accent,new Rectangle(Width-D(190),bottom,D(120),D(43)),true);
             using(var path=Gfx.Round(new Rectangle(1,1,Width-3,Height-3),D(s.StartRadius)))
             using(var outline=new Pen(Color.FromArgb(71,white),1.5f)) g.DrawPath(outline,path);
         }
         protected override void Dispose(bool disposing) {
             if(disposing && !done) {
-                done=true; cancel.Cancel(); cancel.Dispose(); debounce.Dispose();
+                done=true; if(powerMenu!=null) powerMenu.Dispose(); cancel.Cancel(); cancel.Dispose(); debounce.Dispose();
                 lock(images) foreach(var image in images) image.Dispose();
                 if(glass!=null) glass.Dispose();
                 title.Dispose(); body.Dispose(); small.Dispose(); iconsFont.Dispose();

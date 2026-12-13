@@ -176,6 +176,17 @@ internal static class UiChecks
             Application.EnableVisualStyles();
             if(Path.GetFileName(Application.ExecutablePath)=="LaunchFixture.exe") return LaunchFixture();
             if(args.Length==1 && args[0]=="--window-fixture") return Fixture();
+            var clock=new RainRenderer.MotionClock();
+            var styleTest=new RainStyle();
+            styleTest[RainOption.Speed]=20;
+            clock.Advance(3601,styleTest);
+            double train=clock.Train,wind=clock.Wind,rain=clock.Rain;
+            styleTest[RainOption.Speed]=40; styleTest[RainOption.Train]=95;
+            styleTest[RainOption.Wind]=90; styleTest[RainOption.Fall]=10;
+            clock.Advance(3601,styleTest);
+            Check("No position jump after one hour",clock.Motion==3601 && train==clock.Train && wind==clock.Wind && rain==clock.Rain);
+            clock.Advance(3601.125,styleTest);
+            Check("Speed applies to new frames only",clock.Motion==3601.25);
             var globe=new RainRenderer.Globe();
             globe.Update(true,new Point(100,100),100,100,50,()=>true);
             globe.Update(true,new Point(200,100),100,100,50,()=>true);
@@ -306,6 +317,22 @@ internal static class UiChecks
                         Application.DoEvents();
                         var start=Application.OpenForms.OfType<StartPanel>().Single();
                         Check("Glass Start on target",start.Visible && target.Bounds.Contains(start.Bounds));
+                        using(var normal=start.PowerOptions(StartPanel.UpdateState.None))
+                        using(var available=start.PowerOptions(StartPanel.UpdateState.Available))
+                        using(var restart=start.PowerOptions(StartPanel.UpdateState.Restart)) {
+                            Check("Power menu hides absent updates",normal.Items.Count==4);
+                            Check("Power menu update states",available.Items.Count==6 && restart.Items.Count==6 &&
+                                restart.Items[0].Text!=available.Items[0].Text);
+                        }
+                        var powerKey=Message.Create(start.Handle,0x100,new IntPtr(80),IntPtr.Zero);
+                        typeof(StartPanel).GetMethod("ProcessCmdKey",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)
+                            .Invoke(start,new object[]{powerKey,Keys.Alt|Keys.P});
+                        Application.DoEvents();
+                        Check("Power popup stays on target",start.ActivePower!=null && start.ActivePower.Visible &&
+                            target.Bounds.Contains(start.ActivePower.Bounds));
+                        start.ActivePower.Close();
+                        Application.DoEvents();
+                        Check("Power menu dismissed safely",start.Visible && start.ActivePower==null);
                         var query=Descendants(start).OfType<TextBox>().Single();
                         if(target==screens[0]) {
                             Until(()=>false,850);
