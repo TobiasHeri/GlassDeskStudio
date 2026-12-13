@@ -41,7 +41,7 @@ namespace GlassDesk
         static string Cls(IntPtr h) { var sb = new StringBuilder(64); GetClassName(h, sb, sb.Capacity); return sb.ToString(); }
 
         /// <summary>True when the point is on the Windows desktop itself (not on an app, the taskbar or a GlassDesk panel).</summary>
-        static bool OnDesktop(Point p)
+        internal static bool OnDesktop(Point p)
         {
             IntPtr h = WindowFromPoint(new POINT { x = p.X, y = p.Y });
             if (h == IntPtr.Zero) return false;

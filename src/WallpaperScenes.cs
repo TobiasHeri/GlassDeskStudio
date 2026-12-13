@@ -27,6 +27,35 @@ namespace GlassDesk
         delegate void Info(int id,int max,out int n,StringBuilder message);
         delegate int Location(int id,string name);
         delegate void Vector(int slot,float x,float y,float z,float w);
+        internal bool IsPreview;
+        [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
+        internal sealed class Globe {
+            bool pressed, dragging;
+            Point previous;
+            internal float Turns, Tilt;
+            internal void Update(bool down,Point p,double cx,double cy,double radius,Func<bool> allowed) {
+                if(down && !pressed) {
+                    double dx=p.X-cx,dy=p.Y-cy;
+                    dragging=dx*dx+dy*dy<=radius*radius && allowed();
+                } else if(down && dragging) {
+                    Turns=(float)((Turns-(p.X-previous.X)/(radius*4))%1);
+                    Tilt=(float)Math.Max(-1.55,Math.Min(1.55,Tilt-(p.Y-previous.Y)/radius));
+                }
+                pressed=down; previous=p;
+            }
+        }
+        Globe globe;
+        void RotateEarth(RainStyle s,Point p,Size world,ref float x,ref float y) {
+            if(s[R.Mouse]==0) { globe=null; return; }
+            if(globe==null) globe=new Globe();
+            double radius=(.13+.0039*s[R.Radius])*Math.Min(world.Width,world.Height)/(.8+.005*s[R.Distance]);
+            globe.Update(GetAsyncKeyState(1)<0,p,world.Width*(.12+.0076*s[R.East]),
+                world.Height*(.88-.0076*s[R.North]),radius,CanRotate);
+            x=globe.Turns; y=globe.Tilt;
+        }
+        bool CanRotate() {
+            return IsPreview || DesktopDoubleClick.OnDesktop(System.Windows.Forms.Cursor.Position);
+        }
         static T Proc<T>(string name) where T:class {
             IntPtr p=wglGetProcAddress("gl"+name);
             if(p.ToInt64()>=-1 && p.ToInt64()<=3) throw new NotSupportedException(name);
@@ -204,6 +233,7 @@ namespace GlassDesk
                 if(scene>=3) {
                     float x=style[R.Mouse]>0?(mouse.X+area.X)/(float)world.Width-.5f:0;
                     float y=style[R.Mouse]>0?.5f-(mouse.Y+area.Y)/(float)world.Height:0;
+                    if(scene==6) RotateEarth(style,new Point(mouse.X+area.X,mouse.Y+area.Y),world,ref x,ref y);
                     vector(effect.Pointer,x,y,style[R.Audio]>0?Bass:0,style[R.Audio]>0?Volume:0);
                     switch(scene) {
                         case 7:

@@ -1,5 +1,11 @@
 # Testbericht · GlassDesk Studio
 
+## 1.9.1
+
+111 Programmtests und 141 Prüfungen im UI-Test bestanden. Getestet wurden unter anderem Richtungswechsel, Live-Zahl, Speichern nach Loslassen und die Drehlogik der Erde mit simulierten Eingaben. Drei Prüfungen zur Platzreservierung durch Explorer blieben auf dem separaten Desktop blockiert. Alle acht Szenen mit und ohne Regen liefen im GPU-Test in fünf Formaten von Hochformat bis 4K. Die Sakura-Nachtansicht wurde separat gerendert. Das Zusammenspiel der Maus mit der echten Explorer-Auswahl auf dem Desktop bleibt manuell zu prüfen.
+
+## Frühere Testläufe
+
 Die Windows-Tests liefen auf Build 26300.10251 in einer angemeldeten Sitzung. Der Testtreiber erzeugte einen **privaten Win32-Desktop** und liess den Eingabedesktop des Benutzers aktiv. Die Monitore gehörten zur tatsächlichen Displaytopologie der Sitzung. Die Explorer-Fenster für den Wiederherstellungstest waren eine gesonderte Testnachbildung.
 
 ## Studio 1.9.0 · 13. Dezember 2026

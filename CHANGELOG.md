@@ -1,5 +1,11 @@
 # Änderungen
 
+## GlassDesk Studio 1.9.1
+
+- Wallpaper-Regler reagieren in beide Richtungen, aktualisieren die Zahl beim Ziehen und speichern beim Loslassen.
+- Realistic Earth lässt sich mit aktivierter Mausinteraktion horizontal und vertikal drehen. Die Blickrichtung gilt für die aktuelle Sitzung der Szene.
+- Sakura Train erhält einen Mond, Spiegelungen und eine neue Nachtbeleuchtung.
+
 ## GlassDesk Studio 1.9.0
 
 - Fünf zusätzliche Live-Hintergründe mit Vorschau und eigenen Reglern. Rainy Window lässt sich über alle acht integrierten Szenen legen.

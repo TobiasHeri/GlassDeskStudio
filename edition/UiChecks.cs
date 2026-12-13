@@ -176,6 +176,14 @@ internal static class UiChecks
             Application.EnableVisualStyles();
             if(Path.GetFileName(Application.ExecutablePath)=="LaunchFixture.exe") return LaunchFixture();
             if(args.Length==1 && args[0]=="--window-fixture") return Fixture();
+            var globe=new RainRenderer.Globe();
+            globe.Update(true,new Point(100,100),100,100,50,()=>true);
+            globe.Update(true,new Point(200,100),100,100,50,()=>true);
+            Check("Half turn on drag",globe.Turns==-.5f);
+            globe.Update(false,Point.Empty,100,100,50,()=>true);
+            globe.Update(true,new Point(100,100),100,100,50,()=>false);
+            globe.Update(true,new Point(200,200),100,100,50,()=>true);
+            Check("Ignore drag started over application",globe.Turns==-.5f && globe.Tilt==0);
             using(var welcome=new FirstRun()) {
                 welcome.Show(); Application.DoEvents();
                 var lang=Descendants(welcome).OfType<ComboBox>().Single(c=>c.Items.Contains("English"));
@@ -325,6 +333,17 @@ internal static class UiChecks
                     var pagePanel=Descendants(form).OfType<Panel>().Single(x=>x.AutoScroll && x.VerticalScroll.Visible);
                     pagePanel.AutoScrollPosition=Point.Empty;
                     var beforeFps=fps.Value;
+                    var readout=fps.Parent.Controls.OfType<Label>().Single();
+                    pagePanel.ScrollControlIntoView(fps);
+                    SendMessage(fps.Handle,0x201,(IntPtr)1,(IntPtr)(fps.Width-9));
+                    Check("Slider right limit",fps.Value==fps.Maximum && readout.Text==fps.Value.ToString());
+                    SendMessage(fps.Handle,0x200,(IntPtr)1,(IntPtr)9);
+                    Check("Slider reverse and live value",fps.Value==fps.Minimum && readout.Text==fps.Value.ToString());
+                    SendMessage(fps.Handle,0x202,IntPtr.Zero,(IntPtr)9);
+                    Check("Slider releases mouse",!fps.Capture);
+                    Check("Drag saved on release",Settings.Load().Rain.Displays.Values.Any(v=>v[RainOption.Fps]==fps.Minimum));
+                    fps.Value=beforeFps;
+                    pagePanel.AutoScrollPosition=Point.Empty;
                     Wheel(fps);
                     Check("Wheel scrolls wallpaper page without changing slider",fps.Value==beforeFps && pagePanel.AutoScrollPosition.Y<0);
                     var dropdown=Descendants(form).OfType<ComboBox>().First(x=>x.Items.Count>1);

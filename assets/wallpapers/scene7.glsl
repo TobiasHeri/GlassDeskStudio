@@ -69,11 +69,24 @@ void main(){
     col=train(p,col,night);
     vec3 gold=pow(col,vec3(1.,1.29,1.43))*vec3(1.18,.79,.73)+vec3(.22,.052,.03)*smoothstep(.37,.72,p.y);
     col=mix(col,gold,dusk);
-    vec3 after=col*vec3(.112,.178,.37);
-    if(p.y>.348&&p.y<.53&&col.r>.59&&col.g>.39&&col.b<.78) after+=vec3(.88,.48,.12)*smoothstep(.55,.95,col.r);
-    vec2 stars=p*100.;
-    after+=step(.978,hash(floor(stars)))*exp(-80.*dot(fract(stars)-.5,fract(stars)-.5))*smoothstep(.7,.8,p.y);
+    if(night>0.) {
+    // Keep the pink petals distinct from warm windows and lanterns.
+    float blossom=smoothstep(.04,.27,col.r-col.g)*smoothstep(-.14,.05,col.b-col.g);
+    float skyMask=smoothstep(.02,.19,col.b-col.r)*smoothstep(.64,.82,p.y);
+    vec3 after=col*vec3(.20,.19,.38)+vec3(.012,.004,.033);
+    after+=blossom*vec3(.45,.11,.20);
+    float lantern=smoothstep(.16,.42,col.r-col.b)*smoothstep(.56,.94,col.r);
+    after+=vec3(.77,.42,.105)*lantern*smoothstep(.31,.36,p.y)*(1.-smoothstep(.48,.58,p.y));
+    vec2 stars=p*85.;
+    after+=step(.987,hash(floor(stars)))*exp(-55.*dot(fract(stars)-.5,fract(stars)-.5))*skyMask;
+    vec2 lunar=p-vec2(1.29,.805);
+    float d=length(lunar);
+    after+=vec3(.39,.34,.52)*(exp(-d*8.)*.65+exp(-d*26.)*.58)*skyMask;
+    after=mix(after,vec3(1.,.94,.88)-.08*smoothstep(.015,.049,d),1.-smoothstep(.048,.050,d));
+    float wave=sin(p.y*458.+t*1.4)+.5*sin(77.*p.x+184.*p.y-t);
+    after+=river*vec3(.44,.35,.52)*exp(-abs(lunar.x+.048*wave)*9.)*smoothstep(.44,1.48,wave);
     col=mix(col,after,night);
+    }
     float flower=petals(p,0.);
     if(position.w>0.) flower+=petals(p+pointer.xy*.04,1.);
     finish(mix(col,vec3(1.,.72,.81)*(1.-night*.43),min(flower,1.)));

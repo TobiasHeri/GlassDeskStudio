@@ -4,11 +4,11 @@ vec3 sampleEarth(vec2 u,float i){
 }
 void main(){
     float aspect=view.z/view.w;
-    vec2 p=(uv()-vec2(.12+.76*b.y,.12+.76*b.z))*vec2(aspect,1.)-pointer.xy*.065;
+    vec2 p=(uv()-vec2(.12+.76*b.y,.12+.76*b.z))*vec2(aspect,1.);
     float radius=(.13+.39*b.x)*min(1.,aspect)/( .8+b.w*.5);
     p/=radius;
     float r=length(p);
-    float rot=.045+t*.003;
+    float rot=.045+t*.003+pointer.x;
     float az=c.x>0.?(a.w-rot)*6.283185:(a.w-.5)*4.9;
     float el=c.x>0.?c.y:.38;
     vec3 sun=vec3(sin(az)*cos(el),sin(el),cos(az)*cos(el));
@@ -23,7 +23,9 @@ void main(){
         col+=step(1.-.082*a.z,star)*exp(-55.*dot(d,d))*.57;
         col+=blue*a.y*exp(-44.*(r-1.))*(.17+.74*max(0.,nd));
     }else{
-        vec2 map=vec2(.5+rot+atan(n.x,n.z)/6.283185,.5-asin(n.y)/3.141593);
+        float cs=cos(pointer.y),sn=sin(pointer.y);
+        vec2 yz=mat2(cs,sn,-sn,cs)*n.yz;
+        vec2 map=vec2(.5+rot+atan(n.x,yz.y)/6.283185,.5-asin(clamp(yz.x,-1.,1.))/3.141593);
         vec3 day=sampleEarth(map,0.);
         vec3 night=sampleEarth(map,1.);
         float cloud=sampleEarth(map+vec2(t*.00037,0.),2.).r*a.x;

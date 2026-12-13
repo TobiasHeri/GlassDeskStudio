@@ -69,7 +69,30 @@ namespace GlassDesk {
             }
         }
         sealed class Slider:TrackBar {
+            // Keep hit testing and the painted thumb on the same scale.
+            internal bool Sliding {get; private set;}
+            void MoveThumb(IntPtr packed) {
+                int x=unchecked((short)packed.ToInt64());
+                double fraction=Math.Max(0,Math.Min(1,(x-9.0)/Math.Max(1,Width-18)));
+                Value=Minimum+(int)Math.Round(fraction*(Maximum-Minimum));
+                Invalidate();
+            }
+            protected override void OnMouseCaptureChanged(EventArgs e) {
+                if(!Capture) Sliding=false;
+                base.OnMouseCaptureChanged(e);
+            }
+            protected override void OnValueChanged(EventArgs e) {
+                base.OnValueChanged(e); Invalidate();
+            }
             protected override void WndProc(ref Message msg) {
+                if(msg.Msg==0x201 || msg.Msg==0x203) {
+                    Focus(); Capture=true; Sliding=Capture; MoveThumb(msg.LParam); return;
+                }
+                if(Sliding && (msg.Msg==0x200 || msg.Msg==0x202)) {
+                    MoveThumb(msg.LParam);
+                    if(msg.Msg==0x202) Capture=false;
+                    return;
+                }
                 base.WndProc(ref msg);
                 if(!IsHandleCreated || Width<24 || (msg.Msg!=15 && msg.Msg!=0x317 && msg.Msg!=0x318))return;
                 if(msg.Msg!=15 && msg.WParam==IntPtr.Zero)return;

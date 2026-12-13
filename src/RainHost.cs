@@ -145,7 +145,7 @@ namespace GlassDesk
                     X=p.X,Y=p.Y,Width=Area.Width,Height=Area.Height });
                 if(GetParent(Handle)!=host || (after!=Zero && !SetLayeredWindowAttributes(Handle,0,255,2)))
                     throw new InvalidOperationException("Wallpaper attachment refused");
-                Renderer=new RainRenderer(Handle);
+                Renderer=new RainRenderer(Handle) { IsPreview=preview };
                 if(!SetWindowPos(Handle,after,p.X,p.Y,Area.Width,Area.Height,0x50))
                     throw new InvalidOperationException("Wallpaper positioning failed");
             }

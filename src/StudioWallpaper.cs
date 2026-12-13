@@ -43,13 +43,11 @@ namespace GlassDesk
                 AccessibleName=title,TickStyle=TickStyle.None,AutoSize=false,Dock=DockStyle.Fill,BackColor=card };
             amount.Text=bar.Value.ToString();
             panel.Controls.Add(bar); panel.Controls.Add(amount);
-            bool dragging=false;
-            bar.MouseDown+=delegate { dragging=true; };
             Action commit=delegate {
                 if(style[option]!=bar.Value) Change(()=>style[option]=bar.Value,false,13);
             };
-            bar.MouseCaptureChanged+=delegate { if(!bar.Capture) { dragging=false; commit(); } };
-            bar.ValueChanged+=delegate { amount.Text=bar.Value.ToString(); if(!dragging) commit(); };
+            bar.MouseCaptureChanged+=delegate { if(!bar.Capture) { commit(); } };
+            bar.ValueChanged+=delegate { amount.Text=bar.Value.ToString(); if(!bar.Sliding) commit(); };
             Row(title,unit,panel,()=>style[option]=new RainStyle()[option],RainCopy(style,option));
         }
 
@@ -126,7 +124,9 @@ namespace GlassDesk
                         v=>s[R.Day]=int.Parse(v),"0",RainCopy(s,R.Day));
                     slider(R.Wind,"Wind","Wind"); slider(R.Petals,"Petals","Blütenblätter"); slider(R.Train,"Train frequency","Zughäufigkeit"); break;
             }
-            if(scene!=4)flag(R.Mouse,"Mouse interaction","Mausinteraktion");
+            if(scene==6) Toggle(L("Mouse interaction","Mausinteraktion"),L("Drag the Earth with the left mouse button","Erde mit gedrückter linker Maustaste drehen"),s[R.Mouse]!=0,
+                v=>s[R.Mouse]=v?1:0,false,RainCopy(s,R.Mouse));
+            else if(scene!=4)flag(R.Mouse,"Mouse interaction","Mausinteraktion");
             if(scene<=5)Toggle(L("React to music","Auf Musik reagieren"),L("Local playback only · no recording","Nur lokale Wiedergabe · keine Speicherung"),s[R.Audio]!=0,
                 v=>s[R.Audio]=v?1:0,false,RainCopy(s,R.Audio));
         }
