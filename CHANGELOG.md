@@ -1,5 +1,10 @@
 # Änderungen
 
+## GlassDesk Studio 1.8.4
+
+- Neue und bereits laufende Apps folgen dem unteren Dock. Ein lokales Fenster erhält bei mehreren Fenstern Vorrang. Vorschau und Dock-Gruppen verwenden dieselbe Monitorwahl.
+- Dateitreffer aus Glass Start öffnen sich mit der Windows-Standardapp auf dem Bildschirm der Suche. Bei einem wiederverwendeten Fenster prüft Studio die App und den Dokumenttitel.
+
 ## GlassDesk Studio 1.8.3
 
 - Glass Start verwendet den Bildschirm des Suchfensters für gestartete Apps und die Studio-Einstellungen. Bei erkennbaren Fenstern korrigiert Studio eine abweichende Startposition kurz nach dem Öffnen. Maximierte Fenster bleiben maximiert.

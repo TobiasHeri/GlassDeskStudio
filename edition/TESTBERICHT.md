@@ -2,6 +2,12 @@
 
 Die Windows-Tests liefen auf Build 26300.10251 in einer angemeldeten Sitzung. Der Testtreiber erzeugte einen **privaten Win32-Desktop** und liess den Eingabedesktop des Benutzers aktiv. Die Monitore gehörten zur tatsächlichen Displaytopologie der Sitzung. Die Explorer-Fenster für den Wiederherstellungstest waren eine gesonderte Testnachbildung.
 
+## Studio 1.8.4
+
+Der private Testdesktop prüft die Platzierung einer neu gestarteten, einer laufenden und einer minimierten Test-App über das Dock. Ein Dateitreffer öffnet eine temporäre .lnk-Verknüpfung zur Test-App. Separate Tests prüfen Titel mit und ohne Dateiendung und die Abgrenzung ähnlich benannter Dokumente.
+
+Windows lieferte auf dem Testgerät App-Zuordnungen für TXT, PDF, DOCX und PNG. Echte Dokumente wurden dabei nicht geöffnet. Bei mehreren Tabs verschiebt sich das zugehörige Fenster als Ganzes, wenn die App und der Dokumenttitel erkennbar sind. Erhöhte Rechte, exklusive Vollbildfenster oder ein abweichender Fenstertitel können die Platzierung verhindern.
+
 ## Studio 1.8.3
 
 82 automatisierte Prüfungen und 120 erfolgreiche UI-Prüfungen. Eine separate Test-App startete auf dem privaten Desktop absichtlich am Hauptbildschirm. Glass Start verschob sie auf die angeforderte externe Anzeige. Beim Rücktransfer blieb das Fenster maximiert und beim Wiederherstellen auf der Zielanzeige. Die Tests berücksichtigen negative Koordinaten und übergrosse Fenster. Der Anmeldetest mit nachgebildetem Explorer war erfolgreich. Die drei AppBar-Reservierungen bleiben auf dem privaten Desktop nicht prüfbar.

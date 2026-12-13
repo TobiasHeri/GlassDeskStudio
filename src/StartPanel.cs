@@ -180,7 +180,7 @@ namespace GlassDesk
             try {
                 StartLaunch.Cancel();
                 if(item.Path=="studio:") app.ShowSettings(-1,target);
-                else if(item.Kind=="app") StartLaunch.Open(item,target);
+                else if(item.Kind=="app" || item.Kind=="file") StartLaunch.Open(item,target);
                 else using(Process started=Process.Start(new ProcessStartInfo(item.Path){UseShellExecute=true})) { }
             } catch(Exception ex) { Program.Log(ex); MessageBox.Show(ex.Message,"Glass Start"); }
         }

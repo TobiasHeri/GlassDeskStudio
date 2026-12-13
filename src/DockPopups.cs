@@ -392,7 +392,7 @@ namespace GlassDesk
                 return;
             }
             if (hotBtn == 1) { DockNative.Minimize(h); return; }
-            if (e.Button == MouseButtons.Left) { DockNative.Activate(h); dock.ClosePopups(); }
+            if (e.Button == MouseButtons.Left) { dock.ActivateHere(h); dock.ClosePopups(); }
         }
     }
 
@@ -606,7 +606,7 @@ namespace GlassDesk
             if (en.Member != null)
             {
                 dock.ClosePopups();
-                if (en.Member.Windows.Count > 0) DockNative.Activate(en.Member.Windows[0]); else dock.Launch(en.Member, null);
+                if (en.Member.Windows.Count > 0) dock.ActivateHere(en.Member); else dock.Launch(en.Member, null);
                 return;
             }
             OpenPath(en.Path);

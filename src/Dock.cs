@@ -1302,6 +1302,37 @@ namespace GlassDesk
         }
 
         // ================================================================ clicks
+        Screen LaunchScreen {
+            get { return Target==null?Screen.FromHandle(Handle):Screen.FromRectangle(Target.Bounds); }
+        }
+
+        internal void ActivateHere(IntPtr window)
+        {
+            if(!DockNative.IsWindow(window)) return;
+            StartLaunch.Cancel();
+            var target=LaunchScreen;
+            DockNative.Activate(window);
+            if(Screen.FromHandle(window).DeviceName!=target.DeviceName && !DockNative.FullscreenWindow(window))
+                StartLaunch.Place(window,target);
+        }
+
+        internal void ActivateHere(DockItem item)
+        {
+            var target=LaunchScreen;
+            var local=item.Windows.FindAll(h=>Screen.FromHandle(h).DeviceName==target.DeviceName);
+            var group=local.Count==0?item.Windows:local;
+            int active=group.IndexOf(DockNative.GetForegroundWindow());
+            if(active>=0 && local.Count==1 && item.Windows.Count==1) {
+                StartLaunch.Cancel();
+                DockNative.Minimize(group[0]);
+                return;
+            }
+            // Prefer a local window. If every window is elsewhere, bring the
+            // most recent one here, leaving its siblings alone.
+            int next=active>=0 && group.Count>1?(active+group.Count-1)%group.Count:0;
+            ActivateHere(group[next]);
+        }
+
         void Click(DockItem it, Point p)
         {
             switch (it.Kind)
@@ -1314,15 +1345,7 @@ namespace GlassDesk
                 case DockKind.App:
                 case DockKind.Running:
                     if (it.Windows.Count == 0) { Launch(it, null); break; }
-                    IntPtr fg = DockNative.GetForegroundWindow();
-                    if (it.Windows.Contains(fg) && it.Windows.Count == 1) { DockNative.Minimize(fg); break; }   // the app in front: minimize it, like the taskbar
-                    if (it.Windows.Contains(fg))
-                    {
-                        // several windows: the next one comes to the front
-                        int i = it.Windows.IndexOf(fg);
-                        DockNative.Activate(it.Windows[(i + it.Windows.Count - 1) % it.Windows.Count]);
-                    }
-                    else DockNative.Activate(it.Windows[0]);
+                    ActivateHere(it);
                     ClosePopups();
                     break;
                 case DockKind.Folder:
@@ -1365,7 +1388,8 @@ namespace GlassDesk
                     foreach (var f in files) sb.Append('"').Append(f).Append("\" ");
                     psi.Arguments = sb.ToString().Trim();
                 }
-                using (Process launched = Process.Start(psi)) { }
+                StartLaunch.Open(new StartEntry(it.Name,psi.FileName,"app"),LaunchScreen,
+                    string.IsNullOrEmpty(psi.Arguments)?null:psi.Arguments);
                 S.TrackLaunch(path);
                 it.BounceUntil = Environment.TickCount + 2500;
                 Kick();
@@ -1624,7 +1648,7 @@ namespace GlassDesk
                         {
                             IntPtr hw = h; string t = DockNative.Title(hw);
                             if (t.Length > 60) t = t.Substring(0, 57) + "…";
-                            m.Items.Add(t, null, delegate { DockNative.Activate(hw); });
+                            m.Items.Add(t, null, delegate { ActivateHere(hw); });
                         }
                         if (it.Windows.Count > 0) m.Items.Add(new ToolStripSeparator());
                         m.Items.Add(it.Windows.Count > 0 ? Lang.L("New window") : Lang.L("Open"), null, delegate { Launch(it, null); });

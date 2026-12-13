@@ -53,6 +53,10 @@ internal class StudioTests
         var launchWork=new Rectangle(-3440,-208,3440,1412);
         Check("Launch clamps oversized window",StartLaunch.Fit(new Size(4800,2000),launchWork)==launchWork);
         Check("Launch centered on negative display",StartLaunch.Fit(new Size(640,412),launchWork)==new Rectangle(-2040,292,640,412));
+        Check("Document tab matches full name",StartLaunch.DocumentTitle("Report 2026.pdf - Viewer","Report 2026.pdf"));
+        Check("Document tab matches hidden extension",StartLaunch.DocumentTitle("Report 2026 — Word","Report 2026.docx"));
+        Check("Different document stays put",!StartLaunch.DocumentTitle("Report 2026 backup.docx - Word","Report 2026.docx")
+            && !StartLaunch.DocumentTitle("Annual report.txt - Editor","report.txt"));
         var keys=QuickSettings.Shortcut();
         Check("Quick settings Win+A press and release",keys.Length==4 && keys[0].data.key==91 && keys[1].data.key==65 &&
             keys[2].data.key==65 && keys[2].data.flags==2 && keys[3].data.key==91 && keys[3].data.flags==3);

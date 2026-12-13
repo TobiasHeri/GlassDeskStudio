@@ -64,7 +64,7 @@ internal static class UiChecks
         return 0;
     }
 
-    static void CheckPlacement(List<MonitorTarget> targets) {
+    static void CheckPlacement(App app,List<MonitorTarget> targets) {
         if(targets.Count<2) return;
         string path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"LaunchFixture.exe");
         File.Copy(Application.ExecutablePath,path);
@@ -83,6 +83,32 @@ internal static class UiChecks
             Check("Maximized window retains state after transfer "+DockNative.Bounds(h)+" zoomed="+DockNative.IsZoomed(h)+" target="+old,moved);
             DockNative.ShowWindow(h,9);
             Check("Restore retains launch screen",Until(()=>!DockNative.IsZoomed(h) && Screen.FromHandle(h).Bounds==old,1500));
+            var dock=app.DockFor(targets.Last().Key);
+            var entry=DockItem.App(path);
+            entry.Windows.Add(h);
+            dock.ActivateHere(entry);
+            Check("Running app follows external dock",Until(()=>Screen.FromHandle(h).Bounds==screen.Bounds,2000));
+            DockNative.Minimize(h);
+            Check("Minimize before dock transfer",Until(()=>DockNative.IsIconic(h),1500));
+            app.DockFor(targets[0].Key).ActivateHere(h);
+            Check("Dock restores minimized app locally",Until(()=>!DockNative.IsIconic(h) && Screen.FromHandle(h).Bounds==old,2000));
+            DockNative.CloseWindow(h);
+            Check("First fixture closed",Until(()=>!DockNative.IsWindow(h),2000));
+            h=IntPtr.Zero;
+            dock.Launch(DockItem.App(path),null);
+            Check("New app follows external dock",Until(()=>(h=Native.FindWindow(null,"Studio QA launch"))!=IntPtr.Zero &&
+                Screen.FromHandle(h).Bounds==screen.Bounds,4500));
+            DockNative.CloseWindow(h);
+            Check("Dock fixture closed",Until(()=>!DockNative.IsWindow(h),2000));
+            h=IntPtr.Zero;
+            string link=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Document test.lnk");
+            dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+            dynamic shortcut=shell.CreateShortcut(link);
+            shortcut.TargetPath=path;
+            shortcut.Save();
+            StartLaunch.Open(new StartEntry("Document test.lnk",link,"file"),screen);
+            Check("File result follows search display",Until(()=>(h=Native.FindWindow(null,"Studio QA launch"))!=IntPtr.Zero &&
+                Screen.FromHandle(h).Bounds==screen.Bounds,4500));
         } finally {
             StartLaunch.Cancel();
             if(h!=IntPtr.Zero) DockNative.CloseWindow(h);
@@ -336,7 +362,7 @@ internal static class UiChecks
                     }
                     var displays=MonitorTarget.Inventory();
                     Check("Detected displays "+string.Join(", ",displays.Select(t=>t.Bounds.Width+"x"+t.Bounds.Height+" @ "+t.Scale.ToString("0.##")).ToArray()),displays.Count>0);
-                    CheckPlacement(displays);
+                    CheckPlacement(app,displays);
                     CheckWindows(app,displays);
                     foreach(var target in displays) {
                         var options=app.Settings.Display(target.Key); options.SharedPins=false;
