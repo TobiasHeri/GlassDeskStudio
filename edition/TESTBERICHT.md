@@ -2,6 +2,10 @@
 
 Die Windows-Tests liefen auf Build 26300.10251 in einer angemeldeten Sitzung. Der Testtreiber erzeugte einen **privaten Win32-Desktop** und liess den Eingabedesktop des Benutzers aktiv. Die Monitore gehörten zur tatsächlichen Displaytopologie der Sitzung. Die Explorer-Fenster für den Wiederherstellungstest waren eine gesonderte Testnachbildung.
 
+## Studio 1.6.1
+
+67 Tests bestanden. Der Assistent speicherte Start und die ausgewählten Windows-Verknüpfungen. Bei leerer Auswahl blieb Start erhalten. Die Migration bewahrte vorhandene Positionen und benutzerdefinierte Icons. Ein manuell entfernter Startknopf blieb nach erneutem Laden entfernt. Auf drei Anzeigen wurde jeweils an allen vier Kanten genau ein Startknopf erkannt. Anmeldung, Deaktivieren, leeres Dock nach bewusstem Entfernen, Prozessabbruch und Taskleistenwiederherstellung bestanden im isolierten Test. Das Öffnen des echten Windows-Startmenüs und die native AppBar-Reservierung bleiben manuelle Tests.
+
 ## Studio 1.6.0
 
 65 Tests bestanden. Gespeicherte Monitorprofile mit Matrix, Clouds 2 und Black Hole wurden unabhängig zurückgelesen. Die UI-Prüfung wählte beide neuen Typen und prüfte die gespeicherte Auswahl. Mit drei Anzeigen und nachgebildeter Shell liefen alle drei Typen gleichzeitig. Die Prüfung umfasste Abschaltung einzelner Anzeigen, Panorama und die Bereinigung nach Prozessende. Die native Explorer-AppBar bleibt ein manueller Test. Black Hole lieferte nach dem Aufbau der Lichtkarte 24 Bilder in 17 ms, im Sparmodus 12 ms (Intel Arc Pro, 3440 × 1440, interne Auflösung reduziert, kein FPS-Limit). Im unskalierten Teilbildtest gab es null abweichende Pixel. Der erste Aufbau und dauerhaftes GPU-Verhalten sind darin nicht enthalten.

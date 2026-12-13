@@ -4,13 +4,13 @@
 
 [**Windows-Installer herunterladen (.msi)**](https://github.com/TobiasHeri/GlassDeskStudio/releases/latest/download/GlassDeskStudio.msi) · [**Portable ZIP**](https://github.com/TobiasHeri/GlassDeskStudio/releases/latest/download/GlassDeskStudio-portable.zip) · [Alle Versionen und Prüfsummen](https://github.com/TobiasHeri/GlassDeskStudio/releases)
 
-Ein Glas-Dock für mehrere Bildschirme, eine anpassbare obere Leiste und animierter Matrix-Regen. Für den Einstieg lade den Installer herunter, öffne ihn und starte **GlassDesk Studio** über das Startmenü. Ein zweiter Start öffnet die Einstellungen. Der Download ist unsigniert. Bei Problemen mit der Taskleiste stellt **Strg + Alt + X** den Desktop wieder her.
+Ein Glas-Dock für mehrere Bildschirme, eine anpassbare obere Leiste und die animierten Hintergründe Matrix Rain, Clouds 2 und Black Hole. Für den Einstieg lade den Installer herunter, öffne ihn und starte **GlassDesk Studio** über das Startmenü. Ein zweiter Start öffnet die Einstellungen. Der Download ist unsigniert. Bei Problemen mit der Taskleiste stellt **Strg + Alt + X** den Desktop wieder her.
 
 **English** · Download the Windows installer above or extract the portable ZIP and run `GlassDeskStudio.exe`. Launch again to open settings. Select English under General. This is an unsigned Windows 11 test build. Press **Ctrl + Alt + X** to restore the desktop. To quit, choose **Diagnostics → Exit Studio**.
 
 ## Erste Einrichtung und Updates
 
-Beim ersten Start wählst du Sprache, Glasdesign, Wallpaper, Update-Suche und den Windows-Autostart. Im zweiten Schritt wählst du aus den erkannten **Windows-Taskleisten-Verknüpfungen**. Studio übernimmt keine zusätzlichen Programme vom Desktop. Manche Store-Apps und die genaue Windows-Reihenfolge sind über die Verknüpfungen nicht verfügbar. Ziehe fehlende Apps später auf das Dock. Laufende Apps werden separat angezeigt und lassen sich abschalten. Danach wählst du die Dock-Monitore und die Sichtbarkeit der Windows-Taskleiste. Die obere Leiste ist bei einer neuen Einrichtung aktiv. Desktop-Bereiche und Widgets erscheinen erst nach deiner Auswahl.
+Beim ersten Start wählst du Sprache, Glasdesign, Wallpaper, Update-Suche und den Windows-Autostart. Der Windows-Startknopf ist automatisch im Dock, auch wenn keine Verknüpfungen erkannt werden. Ältere Layouts erhalten ihn einmalig, sofern er fehlt. Wenn du ihn danach entfernst, bleibt das gespeichert. Im zweiten Schritt wählst du aus den erkannten **Windows-Taskleisten-Verknüpfungen**. Studio übernimmt keine zusätzlichen Programme vom Desktop. Manche Store-Apps und die genaue Windows-Reihenfolge sind über die Verknüpfungen nicht verfügbar. Ziehe fehlende Apps später auf das Dock. Laufende Apps werden separat angezeigt und lassen sich abschalten. Danach wählst du die Dock-Monitore und die Sichtbarkeit der Windows-Taskleiste. Die obere Leiste ist bei einer neuen Einrichtung aktiv. Desktop-Bereiche und Widgets erscheinen erst nach deiner Auswahl.
 
 - **Übersicht → Bei Anmeldung starten** lädt Einstellungen, Docks und GlassWallpaper bei der Windows-Anmeldung. Bei einer neuen regulären Einrichtung ist die Option vorausgewählt. Bei der portablen Ausgabe aktiviere sie selbst und lasse den Ordner am gleichen Ort. Vor dem Entfernen der portablen Ausgabe den Autostart ausschalten. Studio richtet eine Aufgabe für die eigene Windows-Anmeldung ohne feste Verzögerung ein. Sie läuft auch auf Akku mit normalen Benutzerrechten. Wenn die Aufgabenplanung nicht verfügbar ist, nutzt Studio den bisherigen Autostart. Windows und Explorer können den sichtbaren Start weiterhin verzögern. Zum Ausschalten nutze den Schalter in Studio.
 - **Monitore** und **Wallpaper** bieten bei individuellen Einstellungen den Knopf **Alle**. Wähle einen Monitor, ändere etwa die Symbolgrösse und drücke daneben **Alle**. Nur dieser Wert wird einmalig auf die verbundenen Anzeigen kopiert. **Rückgängig** nimmt die Übertragung zurück.
@@ -105,7 +105,7 @@ Dieser Befehl entpackt Studio nach `%USERPROFILE%\GlassDeskStudio` und startet d
 
 ## Windows-Edition
 
-GlassDesk Studio 1.6.0 ist eine eigenständige Windows-Edition von GlassDesk 3.0. Sie ergänzt das Liquid-Glass-Dock um monitorbezogene Fenster, eigene Profile und einen unabhängigen Wiederherstellungsprozess für Änderungen an Explorer. Das Release ist eine **Testversion für Windows 11**. Die geprüften Konfigurationen und offenen Hardwaretests stehen im [Testbericht](edition/TESTBERICHT.md).
+GlassDesk Studio 1.6.1 ist eine eigenständige Windows-Edition von GlassDesk 3.0. Sie ergänzt das Liquid-Glass-Dock um monitorbezogene Fenster, eigene Profile und einen unabhängigen Wiederherstellungsprozess für Änderungen an Explorer. Das Release ist eine **Testversion für Windows 11**. Die geprüften Konfigurationen und offenen Hardwaretests stehen im [Testbericht](edition/TESTBERICHT.md).
 
 ## Obere Leiste in 1.2.1
 

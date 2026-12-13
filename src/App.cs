@@ -252,6 +252,7 @@ namespace GlassDesk
         {
             if (preview || exiting) return;
             var connected = MonitorTarget.Inventory();
+            if (DockItem.AddStartToExistingLayouts(Settings)) Safe("save Start pin",Settings.Save);
             var desired = new HashSet<string>();
             var desiredBars = new HashSet<string>();
             foreach (var target in connected) {

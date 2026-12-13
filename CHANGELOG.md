@@ -1,5 +1,10 @@
 # Änderungen
 
+## GlassDesk Studio 1.6.1
+
+- Der Windows-Startknopf ist bei der Einrichtung und beim Zurücksetzen des Docks enthalten. Bestehende gemeinsame und individuelle Pin-Listen erhalten ihn einmalig, falls er fehlt. Ein vorhandenes Startsymbol behält seine Position.
+- English · Windows Start is included by default, even with no taskbar shortcuts. You can still remove it.
+
 ## GlassDesk Studio 1.6.0
 
 - Black Hole ergänzt Clouds 2 und Matrix Rain. Alle drei lassen sich gleichzeitig auf unterschiedlichen Monitoren nutzen.

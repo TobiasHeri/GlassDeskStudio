@@ -161,7 +161,7 @@ namespace GlassDesk
             DockBulge = false; GlassTint = name == "Color Glass" ? "357E77" : "536F93";
             Saturation = name == "Color Glass" ? 145 : 115; Brightness = name == "Liquid Dark" ? 80 : 100;
         }
-        public bool ShowRecent, PinsInitialized;
+        public bool ShowRecent, PinsInitialized, StartDefaultsApplied;
         public int BorderSize = 1;
         public readonly List<string> Recent = new List<string>();
         public void TrackLaunch(string path)
@@ -360,6 +360,7 @@ namespace GlassDesk
                 case "BarOrder": BarOrder = v; return;
                 case "ShowRecent": ShowRecent=B(v); return;
                 case "Recent": if (Recent.Count<8) Recent.Add(Unesc(v)); return;
+                case "StartDefaultsApplied": StartDefaultsApplied=B(v); return;
                 case "PinsInitialized": PinsInitialized=B(v); return;
                 case "BorderSize": BorderSize=Math.Max(1,Math.Min(5,I(v))); return;
                 case "MotionSpeed": MotionSpeed = Math.Max(0, Math.Min(250, I(v))); return;
@@ -477,7 +478,7 @@ namespace GlassDesk
             w("GlassTint", GlassTint); w("GlassShadow", b(GlassShadow)); w("ProfileHotkey", b(ProfileHotkey));
             w("Refraction", Refraction.ToString()); w("Saturation", Saturation.ToString()); w("Brightness", Brightness.ToString());
             w("BarAutoHide", b(BarAutoHide)); w("BarOrder", BarOrder);
-            w("ShowRecent",b(ShowRecent)); w("BorderSize",BorderSize.ToString()); w("PinsInitialized",b(PinsInitialized));
+            w("ShowRecent",b(ShowRecent)); w("BorderSize",BorderSize.ToString()); w("PinsInitialized",b(PinsInitialized)); w("StartDefaultsApplied",b(StartDefaultsApplied));
             foreach (string recent in Recent) w("Recent",Esc(recent));
             w("MotionSpeed", MotionSpeed.ToString()); w("FrameLimit", FrameLimit.ToString());
             foreach (var hidden in HiddenApps) w("hiddenApp", Esc(hidden));

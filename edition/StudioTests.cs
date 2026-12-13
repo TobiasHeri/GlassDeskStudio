@@ -90,9 +90,22 @@ internal class StudioTests
         Check("New profile uses top bar and no desktop groups",fresh.MenuBarOn && !fresh.ShowFences && !fresh.HideDesktopIcons);
         Check("Widgets opt in",!fresh.ShowClock && !fresh.ShowWeather && !fresh.ShowQuick && !fresh.ShowNotes && !fresh.ShowSystem && !fresh.ShowPhotos && !fresh.ShowTodo && !fresh.ShowCalendar && !fresh.ShowDay && !fresh.ShowClip && !fresh.ShowFocus && !fresh.ShowGame && !fresh.ShowCountdown && !fresh.ShowMusic && !fresh.ShowNetwork && !fresh.ShowGitHub && !fresh.ShowQuote);
         FirstRun.SetPins(fresh,new[]{@"C:\Test\One.lnk",@"C:\Test\ONE.lnk"});
-        Check("Wizard keeps only selected shortcuts",fresh.DockItems.Count==1 && DockItem.Parse(fresh.DockItems[0]).Path==@"C:\Test\One.lnk");
+        Check("Wizard keeps only selected shortcuts",fresh.DockItems.Count==2 && DockItem.Parse(fresh.DockItems[0]).Kind==DockKind.Start && DockItem.Parse(fresh.DockItems[1]).Path==@"C:\Test\One.lnk");
         FirstRun.SetPins(fresh,new string[0]);
-        Check("Intentional blank dock survives import",fresh.DockItems.Count==0 && fresh.DockPinsImported && fresh.PinsInitialized);
+        Check("Start without taskbar shortcuts",fresh.DockItems.Count==1 && fresh.DockItems[0]=="start||Start" && fresh.DockPinsImported && fresh.PinsInitialized);
+        var legacy=new Settings { PinsInitialized=true };
+        legacy.DockItems.Add("app|demo.exe|Demo");
+        var side=legacy.Display("side");
+        side.Pins.AddRange(new[]{"app|demo.exe|Demo","start||Start|custom.ico","start||Start"});
+        legacy.Display("empty").PinsInitialized=true;
+        legacy.Display("new");
+        Check("Add Start once to shared and separate pins",DockItem.AddStartToExistingLayouts(legacy) &&
+            legacy.DockItems[0]=="start||Start" && side.Pins.Count==2 && side.Pins[1]=="start||Start|custom.ico" &&
+            legacy.Display("empty").Pins.Count==1 && legacy.Display("new").Pins.Count==0);
+        legacy.DockItems.RemoveAt(0);
+        File.WriteAllText(Path.Combine(StudioStorage.Root,"start.ini"),legacy.Serialize());
+        var restarted=Settings.Read(Path.Combine(StudioStorage.Root,"start.ini"));
+        Check("Remember removed Start after relaunch",!DockItem.AddStartToExistingLayouts(restarted) && restarted.DockItems.Count==1);
         var probe=Path.Combine(StudioStorage.Root,Guid.NewGuid().ToString("N"));
         Check("Wizard on clean install",FirstRun.Needed(probe));
         Directory.CreateDirectory(StudioStorage.Root);

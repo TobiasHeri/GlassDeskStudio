@@ -36,6 +36,7 @@ namespace GlassDesk
         {
             get
             {
+                if (Kind == DockKind.Start) return "system:start";
                 if (Kind != DockKind.App) return "";
                 string n = (Name ?? "").Trim().ToLowerInvariant();
                 string k = ExeKey;
@@ -281,15 +282,36 @@ namespace GlassDesk
             }
         }
 
-        // ---- the first dock: Start, File Explorer, a browser, the apps on your desktop, two widgets, Downloads and the bin ----
+        internal static DockItem StartButton() { return new DockItem { Kind=DockKind.Start, Name="Start" }; }
+
+        // Upgrade each saved layout once. Later intentional removals must survive a restart.
+        internal static bool AddStartToExistingLayouts(Settings s)
+        {
+            if(s.StartDefaultsApplied) return false;
+            AddStart(s.DockItems,s.PinsInitialized);
+            foreach(var screen in s.Displays.Values) AddStart(screen.Pins,screen.PinsInitialized);
+            s.StartDefaultsApplied=true;
+            return true;
+        }
+        static void AddStart(List<string> pins,bool initialized) {
+            if(!initialized && pins.Count==0) return; // Defaults still needs to import taskbar links.
+            bool found=false;
+            pins.RemoveAll(line=>{
+                if(line==null || !line.StartsWith("start|",StringComparison.OrdinalIgnoreCase)) return false;
+                if(found) return true;
+                found=true;
+                return false;
+            });
+            if(!found) pins.Insert(0,StartButton().Save());
+        }
+        // Only the preview uses sample apps and widgets.
         public static List<DockItem> Defaults(GlassDesk.App app)
         {
-            var l = new List<DockItem>();
+            var l = new List<DockItem> { StartButton() };
             if (!app.Preview) {
                 foreach(string path in TaskbarPins()) l.Add(App(path));
                 return l;
             }
-            l.Add(new DockItem { Kind = DockKind.Start, Name = "Start" });
             foreach (var n in new[] { "File Explorer", "Browser", "Music", "Mail", "Photos", "Code", "Games", "Chat" })
                 l.Add(App(n + ".lnk"));
             l.Add(new DockItem { Kind = DockKind.Widget, Path = "clock", Name = "Clock" });

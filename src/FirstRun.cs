@@ -105,8 +105,8 @@ namespace GlassDesk
             for(int i=0;i<pages.Length;i++) pages[i].Visible=step==i;
             title.Text=(step+1)+" / "+pages.Length+"    "+new[]{L("Dein Studio","Your studio"),L("Apps im Dock","Dock apps"),L("Desktop-Widgets","Desktop widgets"),L("Deine Bildschirme","Your displays")}[step];
             hint.Text=step==0?L("Wähle Sprache und Design. Alles lässt sich später ändern.","Choose your language and style. You can change these later."):
-                step==1?(shortcuts.Count==0?L("Keine Taskleisten-Verknüpfungen gefunden. Ziehe Apps später direkt ins Dock.","No taskbar shortcuts found. Drag apps onto the dock later."):
-                    L("Nur erkannte Windows-Taskleisten-Verknüpfungen. Einige Store-Apps können fehlen.","Only detected Windows taskbar shortcuts. Some Store apps may be missing.")):
+                step==1?(shortcuts.Count==0?L("Start ist dabei. Ziehe später weitere Apps ins Dock.","Start is included. Drag more apps onto the dock later."):
+                    L("Start ist immer dabei. Wähle weitere Apps aus deiner Windows-Taskleiste.","Start is included. Choose more apps from your Windows taskbar.")):
                 step==2?L("Alles ist aus. Wähle nur, was auf dem Desktop erscheinen soll. Du kannst die Auswahl später ändern.","Everything is off. Choose what appears on your desktop. You can change this later."):
                 L("Wähle die Monitore für das Dock. Strg + Alt + X stellt die Windows-Taskleiste wieder her.","Choose displays for the dock. Ctrl + Alt + X restores the Windows taskbar.");
             caption.Text=L("Sprache","Language"); material.Text=L("Glasdesign","Glass style");
@@ -121,6 +121,8 @@ namespace GlassDesk
         }
         internal static void SetPins(Settings s,IEnumerable<string> links) {
             s.DockItems.Clear();
+            s.DockItems.Add(DockItem.StartButton().Save());
+            s.StartDefaultsApplied=true;
             var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach(string path in links) if(seen.Add(path)) s.DockItems.Add(DockItem.App(path).Save());
             s.PinsInitialized=true; s.DockPinsImported=true;

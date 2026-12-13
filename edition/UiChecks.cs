@@ -129,7 +129,7 @@ internal static class UiChecks
                     Check("Clean desktop saved with top bar",!saved.ShowFences && !saved.HideDesktopIcons && !saved.ShowClock && saved.MenuBarOn);
                     Check("First run saved",!FirstRun.Needed(Settings.FilePath) && saved.Language=="en" && saved.PinsInitialized && saved.DockPinsImported);
                     var links=DockItem.TaskbarPins();
-                    Check("No desktop or widget pins",saved.DockItems.All(x=>links.Contains(DockItem.Parse(x).Path)) && saved.DockItems.Count==links.Count);
+                    Check("No desktop or widget pins",saved.DockItems.First()=="start||Start" && saved.DockItems.Skip(1).All(x=>links.Contains(DockItem.Parse(x).Path)) && saved.DockItems.Count==1+links.Count);
                     File.WriteAllLines(report,checks.ToArray()); return 0;
                 }
                 welcome.Close();
@@ -235,6 +235,7 @@ internal static class UiChecks
                         var options=app.Settings.Display(target.Key); options.SharedPins=false;
                         foreach(var edge in new[]{"top","bottom","left","right"}) {
                             options.Edge=edge; app.ApplyDock(); var dock=app.DockFor(target.Key);
+                            Check("One Start button "+edge,dock.Shown.Count(x=>x.Kind==DockKind.Start)==1);
                             Check("Real HWND "+edge+" contained on display",target.Bounds.Contains(dock.Bounds));
                         }
                         options.Edge=Cursor.Position.Y < target.Bounds.Top+target.Bounds.Height/2 ? "bottom" : "top";

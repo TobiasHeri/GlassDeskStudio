@@ -183,7 +183,7 @@ try:
             assert wait(owner.process,0)!=0 and visible(fixture.bars[0])
             finished(start("--exit")); finished(owner)
             print("PASS disabled dock never suppresses taskbar",flush=True)
-            ini.write_text(seed,encoding="utf-8")
+            ini.write_text(seed+"StartDefaultsApplied=1\n",encoding="utf-8")
             owner=start("--startup"); expect(owner,"GlassDesk Dock"); time.sleep(.8)
             assert visible(fixture.bars[0])
             finished(start("--exit")); finished(owner)
