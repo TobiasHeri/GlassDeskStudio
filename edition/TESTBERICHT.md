@@ -2,6 +2,12 @@
 
 Die Windows-Tests liefen auf Build 26300.10251 in einer angemeldeten Sitzung. Der Testtreiber erzeugte einen **privaten Win32-Desktop** und liess den Eingabedesktop des Benutzers aktiv. Die Monitore gehörten zur tatsächlichen Displaytopologie der Sitzung. Die Explorer-Fenster für den Wiederherstellungstest waren eine gesonderte Testnachbildung.
 
+## Studio 1.8.1
+
+Beim Öffnen der echten Windows-Ausschnittauswahl mit drei Monitoren ersetzte Explorer die leere Region von 1.8.0 zeitweise. In 1.8.1 blieb der Alpha-Wert in allen 585 Fensterabfragen bei null, davon 129 mit gesetzter Windows-Sichtbarkeit. Beim regulären Beenden wurden alle drei Taskleisten sichtbar und hatten keine erzwungene Transparenz mehr. Nach Neustart von Studio waren alle drei wieder verborgen. Das sind Stichproben der Fensterattribute, keine Aufzeichnung einzelner Bildschirmframes. Es wurde kein Ausschnitt gespeichert.
+
+76 automatisierte Prüfungen und 114 UI-Prüfungen bestanden. Die simulierten Einblendungen prüften zusätzlich den Alpha-Wert und das Entfernen der Transparenz.
+
 ## Studio 1.8.0
 
 - 76 automatisierte Prüfungen. Startmenü über die Dock-Aktion auf drei Anzeigen geöffnet, „GlassDesk Studio“ ausgewählt und das Schliessen bei ausstehender Suche geprüft. Test der Einstellungen und Rückkehr zum bestehenden Fenster auf isoliertem Desktop.

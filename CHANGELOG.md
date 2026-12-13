@@ -1,5 +1,9 @@
 # Änderungen
 
+## GlassDesk Studio 1.8.1
+
+- Zusätzlicher Schutz gegen kurz sichtbare Windows-Taskleisten beim Öffnen der Ausschnittauswahl. Studio setzt vorübergehend die Fenstertransparenz auf null und nimmt die eigene Änderung beim Beenden zurück. Bereits von anderen Anwendungen eingerichtete Transparenz bleibt unangetastet.
+
 ## GlassDesk Studio 1.8.0
 
 - Glass Start mit HyperGlass-Optik, App- und Dateisuche, Dock-Favoriten, Direktzugriff und eigener Startmenü-Seite. Standardkürzel Strg + Alt + S.

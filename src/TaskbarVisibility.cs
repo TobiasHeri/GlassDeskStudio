@@ -118,8 +118,48 @@ namespace GlassDesk
                 if (DockNative.IsWindow(window)) throw new Win32Exception(Marshal.GetLastWin32Error());
                 return;
             }
+            Shield(window);
             Mask(window,false);
             if (visible) SetVisibility(window, false);
+        }
+
+        // Windows capture can replace the taskbar region before our SHOW event.
+        // Protect only originally non-layered windows. Preserve unrelated style
+        // bits and never take over a layered window owned by another utility.
+        const int Layered=0x80000;
+        const string AlphaKey=Original+".alpha";
+        [DllImport("user32.dll")] static extern int GetWindowLongW(IntPtr h,int index);
+        [DllImport("user32.dll")] static extern int SetWindowLongW(IntPtr h,int index,int value);
+        [DllImport("user32.dll")] static extern bool SetLayeredWindowAttributes(IntPtr h,uint key,byte alpha,uint flags);
+        [DllImport("user32.dll")] static extern bool GetLayeredWindowAttributes(IntPtr h,out uint key,out byte alpha,out uint flags);
+
+        internal static bool Shielded(IntPtr window)
+        {
+            uint key,flags; byte alpha;
+            return GetLayeredWindowAttributes(window,out key,out alpha,out flags) && (flags&2)!=0 && alpha==0;
+        }
+        static void Shield(IntPtr window)
+        {
+            int style=GetWindowLongW(window,-20);
+            bool owned=GetProp(window,AlphaKey)!=IntPtr.Zero;
+            if((style&Layered)!=0 && (!owned || Shielded(window))) return;
+            if(!owned && !SetProp(window,AlphaKey,Hidden)) return;
+            if((style&Layered)==0) SetWindowLongW(window,-20,style|Layered);
+            if(!SetLayeredWindowAttributes(window,0,0,2)) Unshield(window);
+        }
+        static bool Unshield(IntPtr window)
+        {
+            if(GetProp(window,AlphaKey)==IntPtr.Zero) return true;
+            int style=GetWindowLongW(window,-20);
+            if((style&Layered)!=0) {
+                SetWindowLongW(window,-20,style&~Layered);
+                if((GetWindowLongW(window,-20)&Layered)!=0) {
+                    SetLayeredWindowAttributes(window,0,255,2);
+                    return false;
+                }
+            }
+            RemoveProp(window,AlphaKey);
+            return true;
         }
 
         // SW_HIDE alone can lose one composited frame to the capture overlay.
@@ -213,6 +253,7 @@ namespace GlassDesk
                 bool visible = original == Visible;
                 try {
                     bool restored=Mask(window,true);
+                    restored &= Unshield(window);
                     SetVisibility(window,visible);
                     if(restored) pending.Add(window,visible);
                 }

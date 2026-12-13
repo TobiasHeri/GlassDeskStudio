@@ -165,11 +165,13 @@ internal static class UiChecks
                         System.Threading.Thread.Sleep(150);
                         for(int burst=0;burst<3;burst++) {
                             foreach(var bar in bars) DockNative.ShowWindow(bar,8);
+                            Check("Transparent during capture",bars.All(TaskbarVisibility.Shielded));
                             Check("Taskbars keep an empty paint region during capture",bars.All(h=>TaskbarVisibility.Masked(h)));
                             System.Threading.Thread.Sleep(120);
                             Check("Taskbar burst handled without UI pump",bars.All(h=>!Native.IsWindowVisible(h)));
                         }
                         option.Checked=false;
+                        Check("Transparency cleared",bars.All(h=>!TaskbarVisibility.Shielded(h)));
                         Check("Original paint regions restored",bars.All(h=>!TaskbarVisibility.Masked(h)));
                         Check("UI restores taskbar visibility",Until(()=>bars.Count(Native.IsWindowVisible)==2,3000));
                         return 0;
