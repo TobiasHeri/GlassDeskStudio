@@ -1,5 +1,10 @@
 # Änderungen
 
+## GlassDesk Studio 1.8.2
+
+- Glass Start zeigt unter „Alle“ passende Apps vor Dateien. „power“ bevorzugt PowerShell. Beim ersten Öffnen wartet die Dateiliste in dieser Ansicht auf die App-Liste.
+- Windows + Alt + Leertaste ist das Standardkürzel für neue Profile und unter Startmenü auswählbar. Bereits gespeicherte Tastenkürzel bleiben bei einem normalen Update erhalten.
+
 ## GlassDesk Studio 1.8.1
 
 - Zusätzlicher Schutz gegen kurz sichtbare Windows-Taskleisten beim Öffnen der Ausschnittauswahl. Studio setzt vorübergehend die Fenstertransparenz auf null und nimmt die eigene Änderung beim Beenden zurück. Bereits von anderen Anwendungen eingerichtete Transparenz bleibt unangetastet.

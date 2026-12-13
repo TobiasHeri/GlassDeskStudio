@@ -56,7 +56,8 @@ namespace GlassDesk
                 registeredStart=null;
             }
             if(!Settings.StartKey || registeredStart!=null) return;
-            if(hotkey.Set(9,true,(Keys)Settings.StartLetter[0],3)) registeredStart=Settings.StartLetter;
+            bool winSpace=Settings.StartLetter=="WinAltSpace";
+            if(hotkey.Set(9,true,winSpace?Keys.Space:(Keys)Settings.StartLetter[0],winSpace?0x9u:0x3u)) registeredStart=Settings.StartLetter;
             else StudioStorage.Log("Glass Start shortcut unavailable");
         }
         SpotlightForm spotlight;

@@ -43,6 +43,13 @@ internal class StudioTests
             new StartEntry("GlassDesk Studio","stale","app"),new StartEntry("Visual Studio Code","code","app")};
         Check("Current Studio wins over stale launchers",StartSearch.Rank(entries,"glassdesk studio","")[0].Path=="studio:");
         Check("File filter and initials",StartSearch.Rank(entries,"glassdesk","file").Count==1 && StartSearch.Rank(entries,"vsc","app")[0].Path=="code");
+        var power=new[]{new StartEntry("power","file","file"),new StartEntry("PowerPoint","ppt","app",true),
+            new StartEntry("Windows PowerShell","ps","app"),new StartEntry("Power","settings","action")};
+        var ranked=StartSearch.Rank(power,"PoWeR","");
+        Check("All places PowerShell then apps before exact file",ranked.Count==4 && ranked[0].Path=="ps" && ranked[1].Path=="ppt");
+        Check("Files keeps exact match and excludes apps",StartSearch.Rank(power,"power","file")[0].Path=="file");
+        Check("Apps win even over exact document names",StartSearch.Rank(new[]{new StartEntry("word","doc","file"),new StartEntry("Microsoft Word","word","app")},"word","")[0].Kind=="app");
+        Check("Win Alt Space enabled by default",new Settings().StartLetter=="WinAltSpace" && new Settings().StartKey);
         var keys=QuickSettings.Shortcut();
         Check("Quick settings Win+A press and release",keys.Length==4 && keys[0].data.key==91 && keys[1].data.key==65 &&
             keys[2].data.key==65 && keys[2].data.flags==2 && keys[3].data.key==91 && keys[3].data.flags==3);

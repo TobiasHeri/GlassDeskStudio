@@ -90,7 +90,7 @@ namespace GlassDesk
                     Toggle(L("Pause widgets in fullscreen","Widgets bei Vollbild pausieren"),L("Pause desktop widget activity","Aktivität der Desktop-Widgets reduzieren"),S.PauseFullscreen,v=>S.PauseFullscreen=v,true);
                     break;
                 case 9:
-                    ActionRow("Glass Start",S.StartKey?"Ctrl + Alt + "+S.StartLetter:L("Off","Aus"),L("Customise","Anpassen"),StartOptions);
+                    ActionRow("Glass Start",S.StartKey?(S.StartLetter=="WinAltSpace"?L("Win + Alt + Space","Win + Alt + Leertaste"):"Ctrl + Alt + "+S.StartLetter):L("Off","Aus"),L("Customise","Anpassen"),StartOptions);
                     Toggle(L("Switch profile","Profil wechseln"),"Ctrl + Alt + P",S.ProfileHotkey,v=>S.ProfileHotkey=v,true);
                     Toggle(L("Toggle desktop panels","Desktop-Bereiche umschalten"),"Ctrl + Alt + G",S.Hotkey,v=>S.Hotkey=v,true);
                     Toggle(L("Search desktop","Desktop durchsuchen"),"Ctrl + Alt + F",S.SearchHotkey,v=>S.SearchHotkey=v,true);
@@ -130,8 +130,8 @@ namespace GlassDesk
                 case 14:
                     Toggle(L("Glass Start","Glass Start"),L("Use HyperGlass on the dock Start button","HyperGlass am Startknopf im Dock verwenden"),S.StartGlass,v=>S.StartGlass=v,true);
                     Select(L("Keyboard shortcut","Tastenkürzel"),app.StartConflict?L("Already in use. Choose another key.","Bereits belegt. Andere Taste wählen."):"Glass Start",
-                        S.StartKey?S.StartLetter:"off",new[]{"S","A","M","off"},new[]{"Ctrl + Alt + S","Ctrl + Alt + A","Ctrl + Alt + M",L("Off","Aus")},
-                        v=>{ S.StartKey=v!="off"; if(S.StartKey) S.StartLetter=v; },"S");
+                        S.StartKey?S.StartLetter:"off",new[]{"WinAltSpace","S","A","M","off"},new[]{L("Win + Alt + Space","Win + Alt + Leertaste"),"Ctrl + Alt + S","Ctrl + Alt + A","Ctrl + Alt + M",L("Off","Aus")},
+                        v=>{ S.StartKey=v!="off"; if(S.StartKey) S.StartLetter=v; },"WinAltSpace");
                     ActionRow(L("Preview","Vorschau"),"Glass Start",L("Open","Öffnen"),()=>app.ToggleStart(null));
                     Toggle(L("Dock favourites","Dock-Favoriten"),L("Show pinned apps first","Angeheftete Apps zuerst anzeigen"),S.StartPins,v=>S.StartPins=v,true);
                     Toggle(L("File search","Dateisuche"),L("Windows index and local folders","Windows-Index und lokale Ordner"),S.StartFiles,v=>S.StartFiles=v,true);

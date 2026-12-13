@@ -2,6 +2,10 @@
 
 Die Windows-Tests liefen auf Build 26300.10251 in einer angemeldeten Sitzung. Der Testtreiber erzeugte einen **privaten Win32-Desktop** und liess den Eingabedesktop des Benutzers aktiv. Die Monitore gehörten zur tatsächlichen Displaytopologie der Sitzung. Die Explorer-Fenster für den Wiederherstellungstest waren eine gesonderte Testnachbildung.
 
+## Studio 1.8.2
+
+80 automatisierte Prüfungen bestanden. Lokale Suchprobe mit installierten Apps und Dateitreffern ergab Windows PowerShell für „power“, Word für „word“ und Visual Studio Code für „code“. Der Dateifilter enthielt in allen drei Fällen nur Dateisystemtreffer. Das Startmenü öffnete sich auf dem isolierten Testdesktop auf drei Anzeigen.
+
 ## Studio 1.8.1
 
 Beim Öffnen der echten Windows-Ausschnittauswahl mit drei Monitoren ersetzte Explorer die leere Region von 1.8.0 zeitweise. In 1.8.1 blieb der Alpha-Wert in allen 585 Fensterabfragen bei null, davon 129 mit gesetzter Windows-Sichtbarkeit. Beim regulären Beenden wurden alle drei Taskleisten sichtbar und hatten keine erzwungene Transparenz mehr. Nach Neustart von Studio waren alle drei wieder verborgen. Das sind Stichproben der Fensterattribute, keine Aufzeichnung einzelner Bildschirmframes. Es wurde kein Ausschnitt gespeichert.

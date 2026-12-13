@@ -150,7 +150,7 @@ namespace GlassDesk
         public string BarOrder = "clock,control,search,taskmgr,volume,wifi,battery,tray";
         public bool StartGlass=true, StartKey=true, StartFiles=true, StartPins=true;
         public int StartOpacity=58, StartBlur=10, StartRadius=24, StartWidth=640;
-        public string StartColor="0B1027", StartLetter="S";
+        public string StartColor="0B1027", StartLetter="WinAltSpace";
         public string GlassTint = "203448";
         public void Preset(string name)
         {
@@ -359,7 +359,7 @@ namespace GlassDesk
                 case "GlassTint": int tint; if (v.Length == 6 && int.TryParse(v, NumberStyles.HexNumber, CultureInfo.InvariantCulture,out tint)) GlassTint = v; return;
                 case "GlassShadow": GlassShadow = B(v); return;
                 case "StartGlass": StartGlass=B(v); return;
-                case "StartLetter": if(v=="S" || v=="A" || v=="M") StartLetter=v; return;
+                case "StartLetter": if(v=="WinAltSpace" || v=="S" || v=="A" || v=="M") StartLetter=v; return;
                 case "StartKey": StartKey=B(v); return;
                 case "StartFiles": StartFiles=B(v); return;
                 case "StartPins": StartPins=B(v); return;

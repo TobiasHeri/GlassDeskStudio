@@ -139,7 +139,11 @@ namespace GlassDesk
                 if(matches.Count==10) matches.AddRange(local.Where(i=>i.Kind=="action").Take(2));
             } else {
                 var apps=catalog.Where(i=>!local.Any(p=>p.Pin && p.Name.Equals(i.Name,StringComparison.OrdinalIgnoreCase)));
-                matches=StartSearch.Rank(local.Concat(apps).Concat(files),Query,kinds[tab]);
+                // A cold AppsFolder query can finish after the file index.
+                // Don't let Enter launch a temporary file hit ahead of an app.
+                var entries=local.Concat(apps);
+                if(!loading || tab!=0) entries=entries.Concat(files);
+                matches=StartSearch.Rank(entries,Query,kinds[tab]);
             }
             selected=Math.Max(0,Math.Min(selected,matches.Count-1));
             first=Math.Min(first,Math.Max(0,matches.Count-Rows));

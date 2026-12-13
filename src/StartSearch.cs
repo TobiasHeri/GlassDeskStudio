@@ -41,10 +41,18 @@ namespace GlassDesk
             return 0;
         }
         internal static List<StartEntry> Rank(IEnumerable<StartEntry> items,string q,string kind) {
-            return items.Where(i=>kind=="" || i.Kind==kind)
-                .Select(i=>new {Item=i,Points=i.Path=="studio:" && Compact(q)=="glassdesk"?1100:Score(i.Name,q)})
+            bool all=kind=="";
+            bool studio=Compact(q)=="glassdesk";
+            bool power=all && q.Equals("power",StringComparison.OrdinalIgnoreCase);
+            return items.Where(i=>all || i.Kind==kind)
+                .Select(i=>new {Item=i,Points=i.Path=="studio:" && studio?1100:Score(i.Name,q)})
                 .Where(x=>x.Points>0)
-                .OrderByDescending(x=>x.Points+(x.Item.Path=="studio:"?25:x.Item.Pin?10:0))
+                .OrderByDescending(x=>all && x.Item.Kind=="app")
+                .ThenByDescending(x=>power && x.Item.Kind=="app" &&
+                    (x.Item.Name.Equals("PowerShell",StringComparison.OrdinalIgnoreCase) ||
+                     x.Item.Name.Equals("Windows PowerShell",StringComparison.OrdinalIgnoreCase) ||
+                     x.Item.Name.StartsWith("PowerShell 7",StringComparison.OrdinalIgnoreCase)))
+                .ThenByDescending(x=>x.Points+(x.Item.Path=="studio:"?25:x.Item.Pin?10:0))
                 .ThenBy(x=>x.Item.Name,StringComparer.CurrentCultureIgnoreCase)
                 .GroupBy(x=>x.Item.Path,StringComparer.OrdinalIgnoreCase)
                 .Select(g=>g.First().Item).Take(200).ToList();
