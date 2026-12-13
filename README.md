@@ -21,6 +21,40 @@ Vorhandene Einstellungen und Sicherungskopien überspringen den Assistenten. Wer
 
 **English** · Choose your style, taskbar shortcuts and displays on first launch. Existing profiles skip setup. To upgrade from 1.2.1 or earlier, download the new release once. From 1.3.0, use **General → Update manager → Check for updates**. Automatic checks are optional. Installation requires confirmation.
 
+## WinGet
+
+**Status prüfen** · [Ersteinreichung bei Microsoft](https://github.com/microsoft/winget-pkgs/pull/505230)
+
+Die Paket-ID lautet `TobiasHeri.GlassDeskStudio`. Prüfe zuerst in PowerShell, ob das Paket bereits im Katalog verfügbar ist.
+
+```powershell
+winget search --id TobiasHeri.GlassDeskStudio --exact --source winget
+```
+
+Falls die Suche noch keinen Treffer liefert, nutze den [Windows-Installer](https://github.com/TobiasHeri/GlassDeskStudio/releases/latest/download/GlassDeskStudio.msi) oder die PowerShell-Anleitung unten. Nach der Freigabe wählst du jeweils **einen** der folgenden Befehle. WinGet verwendet die MSI-Ausgabe für dein Windows-Benutzerkonto. Beende Studio vor dem Update oder der Deinstallation.
+
+**Installieren / Install**
+
+```powershell
+winget install --id TobiasHeri.GlassDeskStudio --exact --source winget
+```
+
+**Aktualisieren / Upgrade**
+
+```powershell
+winget upgrade --id TobiasHeri.GlassDeskStudio --exact --source winget
+```
+
+**Deinstallieren / Uninstall**
+
+```powershell
+winget uninstall --id TobiasHeri.GlassDeskStudio --exact --source winget
+```
+
+Neue stabile GitHub-Releases werden für WinGet eingereicht. Microsoft prüft jede Einreichung. Bis zur Freigabe kann der GitHub-Download neuer sein. WinGet installiert Updates auf deinem PC erst auf Anforderung. Die portable Ausgabe nutzt den Studio-Update-Manager.
+
+**English** · Run the search command first. If the package is not available yet, use the MSI download above. After approval, choose the install, upgrade or uninstall command individually. GitHub releases can precede WinGet approval.
+
 ## Installation mit PowerShell
 
 Öffne **PowerShell** über das Windows-Startmenü. Wähle **eine** der beiden Varianten, kopiere den gesamten Codeblock und drücke die Eingabetaste. Beide Varianten laden die neueste veröffentlichte Version ohne GitHub-Konto herunter. Beende eine laufende Studio-Version vor dem Update.

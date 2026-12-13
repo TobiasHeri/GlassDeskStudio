@@ -74,3 +74,30 @@ jobs:
           [Changes](https://github.com/TobiasHeri/GlassDeskStudio/blob/main/CHANGELOG.md) · [Known limitations](https://github.com/TobiasHeri/GlassDeskStudio/blob/main/edition/EINSCHRAENKUNGEN.md)
           EOF
           gh release create "$tag" "downloads/downloads-$version/"* --target "$GITHUB_SHA" --title "GlassDesk Studio $version" --notes-file notes.md
+  winget-manifests:
+    needs: release
+    runs-on: windows-2022
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generate WinGet manifests from the published MSI
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $version=([xml](Get-Content edition/Studio.wxs -Raw)).Wix.Product.Version
+          if ($version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Invalid version' }
+          gh release download "v$version" --pattern GlassDeskStudio.msi --pattern SHA256SUMS.txt --dir published
+          if($LASTEXITCODE) { throw 'Release download failed' }
+          $hash=(Get-FileHash published/GlassDeskStudio.msi -Algorithm SHA256).Hash
+          if(!(Select-String -Path published/SHA256SUMS.txt -Pattern "^$hash\s+GlassDeskStudio\.msi$" -Quiet)) { throw 'MSI checksum mismatch' }
+          ./edition/winget.ps1 -Msi published/GlassDeskStudio.msi -Version $version -OutputDirectory "winget/manifests/t/TobiasHeri/GlassDeskStudio/$version"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WinGet-manifests
+          path: winget/
+          if-no-files-found: error
