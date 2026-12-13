@@ -108,12 +108,14 @@ namespace GlassDesk
                 else startupChecks.Interval=attempt==1?3000:6000;
                 Safe("login display check",delegate {
                     var connected=MonitorTarget.Inventory();
-                    bool retry=connected.Exists(t=>{
+                    bool retry=false;
+                    foreach(var t in connected) {
                         var options=Settings.Display(t.Key);
                         DockWindow dock;
-                        return Settings.DockOn && options.Enabled && (!docks.TryGetValue(t.Key,out dock) || !dock.RenderReady || dock.Target.Bounds!=t.Bounds || dock.Target.Scale!=t.Scale)
-                            || Settings.MenuBarOn && options.TopBar && !bars.ContainsKey(t.Key);
-                    });
+                        MenuBar bar;
+                        retry |= Settings.DockOn && options.Enabled && (!docks.TryGetValue(t.Key,out dock) || !dock.RenderReady || dock.Target.Bounds!=t.Bounds || dock.Target.Scale!=t.Scale)
+                            || Settings.MenuBarOn && options.TopBar && (!bars.TryGetValue(t.Key,out bar) || bar.NeedsRepair(t));
+                    }
                     if(retry) ApplyDock();
                     if(Settings.Rain.Enabled && !rain.Running) ApplyRain();
                 });
@@ -1011,10 +1013,25 @@ namespace GlassDesk
         public void ShowSettings() { ShowSettings(-1); }
         public void ShowSettings(int page)
         {
-            if (studio == null || studio.IsDisposed) { studio = new StudioPanel(this); studio.Show(); }
+            if (studio == null || studio.IsDisposed) studio = new StudioPanel(this);
             if (page >= 0) studio.SelectLegacyPage(page);
-            if (studio.WindowState == FormWindowState.Minimized) studio.WindowState = FormWindowState.Normal;
-            studio.Activate();
+            PresentSettings(studio);
+        }
+
+        static void PresentSettings(Form form)
+        {
+            if (form.WindowState == FormWindowState.Minimized) form.WindowState = FormWindowState.Normal;
+            if (!form.Visible) form.Show();
+            var area = Screen.FromPoint(Cursor.Position).WorkingArea;
+            if (form.WindowState == FormWindowState.Maximized && Screen.FromControl(form).WorkingArea != area)
+                form.WindowState = FormWindowState.Normal;
+            if (form.WindowState == FormWindowState.Normal && !area.Contains(form.Bounds)) {
+                int w=Math.Min(form.Width,area.Width), h=Math.Min(form.Height,area.Height);
+                form.Bounds = new Rectangle(area.Left+(area.Width-w)/2,area.Top+(area.Height-h)/2,w,h);
+            }
+            form.BringToFront();
+            form.Activate();
+            if (!form.ContainsFocus) DockNative.Activate(form.Handle);
         }
         internal void MoreSettings(int page)
         {
@@ -1029,7 +1046,7 @@ namespace GlassDesk
                 if (page >= 0) settingsForm.ShowPage(page);
                 if (settingsForm.WindowState == FormWindowState.Minimized) settingsForm.WindowState = FormWindowState.Normal;
             }
-            settingsForm.Activate();
+            PresentSettings(settingsForm);
         }
 
         // =============================================================== timers

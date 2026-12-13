@@ -2,6 +2,14 @@
 
 Die Windows-Tests liefen auf Build 26300.10251 in einer angemeldeten Sitzung. Der Testtreiber erzeugte einen **privaten Win32-Desktop** und liess den Eingabedesktop des Benutzers aktiv. Die Monitore gehörten zur tatsächlichen Displaytopologie der Sitzung. Die Explorer-Fenster für den Wiederherstellungstest waren eine gesonderte Testnachbildung.
 
+## Studio 1.7.1
+
+- 69 automatisierte Prüfungen und 102 erfolgreiche UI-Prüfungen auf einem isolierten Desktop. Ein verborgenes Fenster ausserhalb der Anzeigen und ein minimiertes Studio wurden wieder angezeigt. Der erneute EXE-Aufruf erreichte die laufende Instanz.
+- Anmeldetest mit nachgebildetem Explorer inklusive Neustart der Shell, Taskleisten-Rückgabe bei normalem und erzwungenem Ende bestanden.
+- Lokale Stichprobe mit acht angehefteten Anwendungen und einer laufenden Windows-App. Vorher fehlte ein Symbol, danach konnte Studio alle neun laden. Keine Aussage über ungeöffnete Apps.
+- Die Abfrage des undokumentierten Windows-Startdienstes und der Monitorobjekte gelang auf drei Anzeigen. Technische Referenz für die COM-Schnittstellen ist [TwinUIPatches.cpp](https://github.com/valinet/ExplorerPatcher/blob/master/ExplorerPatcher/TwinUIPatches.cpp). Die tatsächliche Menüposition nach Klick auf jedem Dock bleibt manuell zu prüfen.
+- Der private Desktop bietet keine Explorer-AppBar-Registrierung. Alle drei Leisten blieben dort wie vorgesehen ausgeblendet. Nach echter Windows-Anmeldung die obere Leiste auf jeder aktivierten Anzeige und die freien Fenstertasten prüfen, auch nach verzögertem Monitoranschluss.
+
 ## Studio 1.7.0
 
 67 automatisierte Tests bestanden. RainBench verglich zwei Animationszeitpunkte, Panorama-Ausschnitte und die sechs Matrix-Presets. Wolken-Restkörnung im unteren Testbereich (RMS des Grünkanals gegenüber vier Nachbarn) 0,296 statt 2,817 in 1.6.1. Der Black-Hole-Bildausschnitt wurde auf einer 3440 × 1440-Fläche geprüft.

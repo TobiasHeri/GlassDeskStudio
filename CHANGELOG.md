@@ -1,5 +1,12 @@
 # Änderungen
 
+## GlassDesk Studio 1.7.1
+
+- Das Dock zeigt ein Zahnrad für die Windows-Einstellungen und sucht Symbole weiterer Windows-Apps über deren Paketkennung.
+- Der Startknopf fordert das Startmenü auf dem Monitor des angeklickten Docks an. Bei fehlender Shell-Unterstützung greift der Windows-Standard.
+- Die obere Leiste wird nach erfolgreicher Platzreservierung erneut eingeblendet. Beim Anmelden überprüft Studio die Platzierung und Sichtbarkeit auf jedem Bildschirm.
+- Manuelles Öffnen der EXE ruft Studio auf und holt ein verborgenes oder minimiertes Einstellungsfenster zurück. Der Autostart bleibt im Hintergrund.
+
 ## GlassDesk Studio 1.7.0
 
 - Clouds 2 verwendet ein kontinuierliches Wolkenfeld ohne zufällige Pixelversätze.

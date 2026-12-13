@@ -1306,8 +1306,8 @@ namespace GlassDesk
             switch (it.Kind)
             {
                 case DockKind.Start:
-                    // the same message the Windows key sends: opens Start
-                    Native.SendMessage(Handle, 0x0112 /*WM_SYSCOMMAND*/, new IntPtr(0xF130 /*SC_TASKLIST*/), IntPtr.Zero);
+                    if (!MonitorStart.Request(Handle,false))
+                        Native.SendMessage(Handle, 0x0112 /*WM_SYSCOMMAND*/, new IntPtr(0xF130 /*SC_TASKLIST*/), IntPtr.Zero);
                     break;
                 case DockKind.App:
                 case DockKind.Running:

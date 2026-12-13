@@ -73,6 +73,56 @@ namespace GlassDesk
             }
         }
 
+        internal static bool IsSettings(string path, string name)
+        {
+            return path.StartsWith("ms-settings:", StringComparison.OrdinalIgnoreCase)
+                || path.EndsWith(@"\SystemSettings.exe", StringComparison.OrdinalIgnoreCase)
+                || (path.EndsWith(@"\ApplicationFrameHost.exe", StringComparison.OrdinalIgnoreCase)
+                    && (name == "Einstellungen" || name == "Settings"));
+        }
+
+        Bitmap FrameIcon()
+        {
+            foreach (var window in Windows)
+            {
+                var child = Native.FindWindowEx(window, IntPtr.Zero, "Windows.UI.Core.CoreWindow", null);
+                if (child == IntPtr.Zero) continue;
+                string model;
+                string exe = TrayApps.Identity((int)DockNative.ProcessId(child), out model);
+                if (IsSettings(exe, "")) return SettingsGear();
+                if (model.Contains("!"))
+                {
+                    var image = Native.GetLargeIcon(@"shell:AppsFolder\" + model, 96);
+                    if (image != null) return image;
+                }
+                if (exe.Length > 0 && !exe.Equals(Path, StringComparison.OrdinalIgnoreCase))
+                    return Native.GetShellIcon(exe);
+            }
+            return null;
+        }
+
+        static Bitmap SettingsGear()
+        {
+            var image = new Bitmap(128,128);
+            using (var g = Graphics.FromImage(image))
+            using (var metal = new System.Drawing.Drawing2D.LinearGradientBrush(
+                new Point(0,0), new Point(0,128), Color.FromArgb(160,185,209), Color.FromArgb(54,74,100)))
+            {
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                var teeth = new PointF[32];
+                for (int i=0; i<teeth.Length; i++) {
+                    double angle = (i-0.5)*Math.PI/16, radius = i%4 < 2 ? 61 : 46;
+                    teeth[i] = new PointF(64+(float)(radius*Math.Cos(angle)),64+(float)(radius*Math.Sin(angle)));
+                }
+                g.FillPolygon(metal,teeth);
+                g.FillEllipse(Brushes.MidnightBlue,33,33,62,62);
+                g.FillEllipse(Brushes.DeepSkyBlue,38,38,52,52);
+                g.CompositingMode = System.Drawing.Drawing2D.CompositingMode.SourceCopy;
+                g.FillEllipse(Brushes.Transparent,49,49,30,30);
+            }
+            return image;
+        }
+
         public Bitmap Icon
         {
             get
@@ -84,11 +134,17 @@ namespace GlassDesk
                     icon = LoadPicture(CustomIcon);
                     if (icon == null) { icon = FromPack(); PackIcon = icon != null; }
                     if (icon != null) return icon;
+                    if (Kind == DockKind.Running || Kind == DockKind.App)
+                    {
+                        if (IsSettings(Path, Name)) return icon = SettingsGear();
+                        if (Path.EndsWith(@"\ApplicationFrameHost.exe", StringComparison.OrdinalIgnoreCase))
+                            return icon = FrameIcon();
+                    }
                     if (Kind == DockKind.Trash) icon = Native.GetStockIcon(Native.RecycleBinFull() ? 32u : 31u);
                     else if ((Kind == DockKind.App || Kind == DockKind.Running || Kind == DockKind.Folder) && Path.Length > 0 && !Path.Contains("://") && !Path.EndsWith(":"))
                         icon = Native.GetShellIcon(Path);
                 }
-                catch { }
+                catch (Exception ex) { Program.Log(ex); }
                 return icon;
             }
         }
@@ -398,7 +454,7 @@ namespace GlassDesk
                         if (!oldByKey.TryGetValue(exe.ToLowerInvariant() + "|" + name, out old)) old = null;
                         owner = old ?? new DockItem { Kind = DockKind.Running, Path = exe, Name = name, Appear = 0f };
                         owner.Windows.Clear(); owner.Active = false;
-                        if (frame && old == null) owner.SetIcon(null);
+
                         if (key.Length != 0) grouped[rk] = owner;
                         running.Add(owner);
                     }

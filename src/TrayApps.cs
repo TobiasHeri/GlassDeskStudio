@@ -194,7 +194,7 @@ namespace GlassDesk
         [DllImport("kernel32.dll",CharSet=CharSet.Unicode,ExactSpelling=true)]
         static extern int GetApplicationUserModelId(IntPtr h,ref uint length,StringBuilder id);
 
-        static string Identity(int pid,out string model)
+        internal static string Identity(int pid,out string model)
         {
             model="";
             IntPtr h=OpenProcess(0x1000,false,pid);

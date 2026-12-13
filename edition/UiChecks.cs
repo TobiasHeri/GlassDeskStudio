@@ -140,6 +140,13 @@ internal static class UiChecks
                 try {
                     app.ShowSettings();
                     var form=Application.OpenForms.OfType<StudioPanel>().Single();
+                    form.Hide();
+                    form.Location=new Point(-30000,-30000);
+                    app.ShowSettings();
+                    Check("Recover hidden off-screen Studio",form.Visible && Screen.FromPoint(Cursor.Position).WorkingArea.IntersectsWith(form.Bounds));
+                    form.WindowState=FormWindowState.Minimized;
+                    app.ShowSettings();
+                    Check("Restore single Studio panel",form.WindowState!=FormWindowState.Minimized && Application.OpenForms.OfType<StudioPanel>().Single()==form);
                     var nav=Descendants(form).OfType<ListBox>().Single();
                     if (args.Contains("--taskbar-toggle")) {
                         var bars=TaskbarVisibility.Windows();

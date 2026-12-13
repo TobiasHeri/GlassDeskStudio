@@ -281,7 +281,7 @@ namespace GlassDesk
         [DllImport("gdi32.dll")] static extern int GetObject(IntPtr h, int size, out BITMAP bm);
 
         /// <summary>A crisp icon at the given size, with transparency and without the shortcut-arrow box. Null if Windows can't give one.</summary>
-        static Bitmap GetLargeIcon(string path, int size)
+        internal static Bitmap GetLargeIcon(string path, int size)
         {
             IShellItemImageFactory f = null; IntPtr hbm = IntPtr.Zero;
             try

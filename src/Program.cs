@@ -12,8 +12,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Stapc-svg")]
 [assembly: System.Reflection.AssemblyProduct("GlassDesk Studio")]
 [assembly: System.Reflection.AssemblyDescription("Glass desktop organizer with widgets")]
-[assembly: System.Reflection.AssemblyVersion("1.7.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.7.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.7.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.7.1.0")]
 
 namespace GlassDesk
 {
@@ -50,7 +50,7 @@ namespace GlassDesk
             using (var exitSignal = new EventWaitHandle(false, EventResetMode.AutoReset, instance + ".Exit")) {
                 bool owns;
                 try { owns = mutex.WaitOne(0); } catch (AbandonedMutexException) { owns = true; }
-                if (!owns) { if (Array.IndexOf(args, "--startup") < 0) settingsSignal.Set(); return 0; }
+                if (!owns) { if (Array.IndexOf(args, "--startup") < 0) RequestSettings(settingsSignal); return 0; }
                 string marker = Path.Combine(StudioStorage.Root, "session.open");
                 try {
                     ShellRecovery.Restore();
@@ -93,6 +93,7 @@ namespace GlassDesk
                         invoker.CreateControl(); app.Start(Array.IndexOf(args, "--startup") >= 0);
                         var show = Register(settingsSignal, invoker, app.ShowSettings);
                         var stop = Register(exitSignal, invoker, app.Exit);
+                        if (args.Length==0 || Array.IndexOf(args,"--settings")>=0) invoker.BeginInvoke(new Action(app.ShowSettings));
                         try { Application.Run(app); }
                         finally { show.Unregister(null); stop.Unregister(null); }
                     }
@@ -121,6 +122,22 @@ namespace GlassDesk
                 }
             }
         }
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        static extern bool AllowSetForegroundWindow(uint pid);
+        static void RequestSettings(EventWaitHandle signal)
+        {
+            // The second instance was launched by the user. Pass activation to
+            // the matching local binary before notifying its UI thread.
+            foreach (var title in new[]{"GlassDesk Studio","GlassDesk Dock","GlassDesk Menu bar"}) {
+                var window = Native.FindWindow(null,title);
+                if (window == IntPtr.Zero || !String.Equals(DockNative.ExeOf(window),Application.ExecutablePath,StringComparison.OrdinalIgnoreCase)) continue;
+                uint pid=DockNative.ProcessId(window);
+                if (pid!=0) AllowSetForegroundWindow(pid);
+                break;
+            }
+            signal.Set();
+        }
+
         static RegisteredWaitHandle Register(WaitHandle signal, Control invoker, Action action)
         {
             return ThreadPool.RegisterWaitForSingleObject(signal, delegate {

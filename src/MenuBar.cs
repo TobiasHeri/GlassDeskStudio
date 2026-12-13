@@ -61,9 +61,8 @@ namespace GlassDesk
             tick.Tick += delegate {
                 tick.Interval = AutoHide ? 150 : 1000;
                 CheckFullscreen();
-                if (!fsHidden && !appBar && unchecked((uint)(Environment.TickCount-lastReserveAttempt))>=3000) {
+                if (!app.Preview && !fsHidden && (!appBar || !Visible || !Native.IsWindowVisible(Handle)) && unchecked((uint)(Environment.TickCount-lastReserveAttempt))>=3000) {
                     Place();
-                    if (appBar) Show();
                 }
                 int now = Environment.TickCount;
                 if (Visible && unchecked((uint)(now-lastPaint)) >= 950) { lastPaint=now; Draw(); }
@@ -76,12 +75,25 @@ namespace GlassDesk
         protected override bool ShowWithoutActivation { get { return true; } }
 
         internal bool Reserved { get { return appBar; } }
+        internal bool NeedsRepair(MonitorTarget current)
+        {
+            if (Target.Bounds != current.Bounds || Target.Scale != current.Scale) return true;
+            if (fsHidden) return false;
+            if (!appBar || !Visible || !Native.IsWindowVisible(Handle)) return true;
+            // Explorer may have discarded its initial reservation during login.
+            if (current.Work.Top < Bottom || !current.Bounds.Contains(Bounds)) {
+                DockNative.ReleaseEdge(Handle, ref appBar);
+                Hide();
+                return true;
+            }
+            return false;
+        }
         int lastReserveAttempt;
         public void Start()
         {
             CreateHandle();
             Place();
-            if (app.Preview || appBar) Show();
+            if (app.Preview) Show();
             tick.Start();
             Draw();
         }
@@ -100,6 +112,14 @@ namespace GlassDesk
                 r = got;
             }
             Bounds = r;
+            // A shell callback can succeed after the initial registration failed.
+            // Commit visibility and the first layered frame in the same UI turn.
+            if (!app.Preview && appBar && !fsHidden && (!Visible || !Native.IsWindowVisible(Handle))) {
+                if (!Visible) Show();
+                if (!Native.IsWindowVisible(Handle)) DockNative.ShowWindow(Handle,8);
+                Native.SetWindowPos(Handle, Native.HWND_TOPMOST, 0, 0, 0, 0,
+                    Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE);
+            }
             Draw();
         }
 
@@ -121,8 +141,7 @@ namespace GlassDesk
             if (DockNative.ShellRestarted != 0 && m.Msg == DockNative.ShellRestarted && !Disposing)
                 BeginInvoke(new Action(delegate {
                     if (IsDisposed) return;
-                    appBar=false; Hide(); Place();
-                    if (appBar && !fsHidden) Show();
+                    DockNative.ReleaseEdge(Handle,ref appBar); Hide(); Place();
                 }));
             base.WndProc(ref m);
         }
@@ -138,7 +157,7 @@ namespace GlassDesk
                 && !(Target.Bounds.Contains(Cursor.Position) && Cursor.Position.Y <= Target.Bounds.Top + 2);
             full = full || barDelay.Update(away, Environment.TickCount, 200, 450);
             if (full && !fsHidden) { fsHidden = true; if (glass != null) glass.Hide(); Hide(); hot = -1; if (appBar) DockNative.ReleaseEdge(Handle,ref appBar); }
-            else if (!full && fsHidden) { fsHidden = false; Place(); if (!appBar) return; Show(); Native.SetWindowPos(Handle, Native.HWND_TOPMOST, 0, 0, 0, 0, Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE); }
+            else if (!full && fsHidden) { fsHidden = false; Place(); }
             lite = (S.DockLiteGames && (full || local && DockNative.GameInFront())) || (app.Dock != null && !app.Dock.IsDisposed && app.Dock.Busy);
         }
 

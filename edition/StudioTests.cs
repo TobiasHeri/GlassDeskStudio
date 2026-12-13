@@ -19,6 +19,12 @@ internal class StudioTests
             throw new InvalidOperationException("Run edition/test.ps1 for isolated storage.");
         foreach(string id in new[]{"MIT","Scenes","CC0"}) using(var embedded=typeof(StudioTests).Assembly.GetManifestResourceStream("GlassDesk.License."+id))
             Check("Embedded license "+id,embedded!=null && embedded.Length>100);
+        var frame = new DockItem { Kind=DockKind.Running, Path=@"C:\Windows\System32\ApplicationFrameHost.exe", Name="Einstellungen" };
+        Check("German Settings gear cached",frame.Icon!=null && frame.Icon.Width==128 && Object.ReferenceEquals(frame.Icon,frame.Icon));
+        frame.ResetIcon();
+        Check("Only Windows Settings gets the gear",DockItem.IsSettings(@"C:\Windows\ImmersiveControlPanel\SystemSettings.exe","")
+            && DockItem.IsSettings("ms-settings:display","") && DockItem.IsSettings(frame.Path,"Settings")
+            && !DockItem.IsSettings(frame.Path,"Photos") && !DockItem.IsSettings("editor.exe","Settings"));
         var keys=QuickSettings.Shortcut();
         Check("Quick settings Win+A press and release",keys.Length==4 && keys[0].data.key==91 && keys[1].data.key==65 &&
             keys[2].data.key==65 && keys[2].data.flags==2 && keys[3].data.key==91 && keys[3].data.flags==3);
