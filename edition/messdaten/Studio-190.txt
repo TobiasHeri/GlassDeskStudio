@@ -1,0 +1,212 @@
+base-start2
+PASS visible window: GlassDesk Dock
+STARTUP 1 641 ms
+PASS visible window: GlassDesk Dock
+STARTUP 2 250 ms
+PASS visible window: GlassDesk Dock
+STARTUP 3 234 ms
+PASS visible window: GlassDesk Dock
+STARTUP 4 235 ms
+PASS visible window: GlassDesk Dock
+STARTUP 5 234 ms
+PASS visible window: GlassDesk Dock
+STARTUP 6 250 ms
+PASS visible window: GlassDesk Dock
+STARTUP 7 266 ms
+
+start190
+PASS visible window: GlassDesk Dock
+STARTUP 1 594 ms
+PASS visible window: GlassDesk Dock
+STARTUP 2 219 ms
+PASS visible window: GlassDesk Dock
+STARTUP 3 235 ms
+PASS visible window: GlassDesk Dock
+STARTUP 4 219 ms
+PASS visible window: GlassDesk Dock
+STARTUP 5 234 ms
+PASS visible window: GlassDesk Dock
+STARTUP 6 235 ms
+PASS visible window: GlassDesk Dock
+STARTUP 7 235 ms
+
+base-idle2
+PASS visible window: GlassDesk Dock
+PASS visible window: GlassDesk Studio
+PASS hidden startup followed by Start menu settings request
+PASS visible window: GlassDesk Dock
+Login to visible dock: 203 ms
+Observed [25.0, 0.2969, 80035840, 46501888, 624, 132, 99]
+
+idle190
+PASS visible window: GlassDesk Dock
+PASS visible window: GlassDesk Studio
+PASS hidden startup followed by Start menu settings request
+PASS visible window: GlassDesk Dock
+Login to visible dock: 203 ms
+Observed [25.0, 0.25, 76124160, 43003904, 631, 133, 100]
+
+glass-old
+3.948 ms/frame, map 1197120 bytes
+3.890 ms/frame, map 1197120 bytes
+3.878 ms/frame, map 1197120 bytes
+3.886 ms/frame, map 1197120 bytes
+3.933 ms/frame, map 1197120 bytes
+D9-59-AB-AA-DF-6B-E1-89-D7-2D-AD-3F-9E-66-C3-F1-EC-F4-84-4D-67-83-1D-D1-0C-38-76-9E-72-8B-14-9D
+
+glass-new
+3.643 ms/frame, map 701760 bytes
+3.595 ms/frame, map 701760 bytes
+3.642 ms/frame, map 701760 bytes
+3.654 ms/frame, map 701760 bytes
+3.619 ms/frame, map 701760 bytes
+D9-59-AB-AA-DF-6B-E1-89-D7-2D-AD-3F-9E-66-C3-F1-EC-F4-84-4D-67-83-1D-D1-0C-38-76-9E-72-8B-14-9D
+
+before-gpu
+Matrix Rain q1 30fps: actual=30.00 CPU_ms/s=13.0 private_MiB=72.5 GPU_ms/frame=1.054 p95_interval_ms=33.75 p05=32.89 Intel(R) Arc(TM) Pro Graphics
+Clouds 2 q1 30fps: actual=30.00 CPU_ms/s=20.8 private_MiB=70.1 GPU_ms/frame=2.825 p95_interval_ms=33.74 p05=32.93 Intel(R) Arc(TM) Pro Graphics
+Black Hole q1 30fps: actual=30.00 CPU_ms/s=5.2 private_MiB=107.6 GPU_ms/frame=2.039 p95_interval_ms=33.75 p05=33.01 Intel(R) Arc(TM) Pro Graphics
+Black Hole q1 45fps: actual=45.00 CPU_ms/s=18.2 private_MiB=106.8 GPU_ms/frame=2.033 p95_interval_ms=22.64 p05=21.83 Intel(R) Arc(TM) Pro Graphics
+Black Hole q1 60fps: actual=60.00 CPU_ms/s=7.8 private_MiB=106.4 GPU_ms/frame=2.105 p95_interval_ms=17.01 p05=16.33 Intel(R) Arc(TM) Pro Graphics
+Clouds 2 q2 30fps: actual=30.00 CPU_ms/s=18.2 private_MiB=73.6 GPU_ms/frame=10.737 p95_interval_ms=33.76 p05=32.90 Intel(R) Arc(TM) Pro Graphics
+Black Hole q2 30fps: actual=30.00 CPU_ms/s=23.4 private_MiB=106.7 GPU_ms/frame=2.233 p95_interval_ms=33.73 p05=32.97 Intel(R) Arc(TM) Pro Graphics
+
+gpu190
+Matrix Rain q1 30fps: actual=30.00 CPU_ms/s=23.4 private_MiB=73.0 GPU_ms/frame=0.304 p95_interval_ms=33.59 p05=33.07 Intel(R) Arc(TM) Pro Graphics
+Clouds 2 q1 30fps: actual=30.00 CPU_ms/s=18.2 private_MiB=71.6 GPU_ms/frame=5.220 p95_interval_ms=33.70 p05=33.00 Intel(R) Arc(TM) Pro Graphics
+Black Hole q1 30fps: actual=30.00 CPU_ms/s=13.0 private_MiB=105.6 GPU_ms/frame=1.992 p95_interval_ms=33.61 p05=33.03 Intel(R) Arc(TM) Pro Graphics
+Black Hole q1 45fps: actual=45.00 CPU_ms/s=10.4 private_MiB=105.9 GPU_ms/frame=1.990 p95_interval_ms=22.57 p05=21.86 Intel(R) Arc(TM) Pro Graphics
+Black Hole q1 60fps: actual=60.00 CPU_ms/s=10.4 private_MiB=106.1 GPU_ms/frame=2.412 p95_interval_ms=17.01 p05=16.34 Intel(R) Arc(TM) Pro Graphics
+Clouds 2 q2 30fps: actual=30.00 CPU_ms/s=15.6 private_MiB=75.7 GPU_ms/frame=7.907 p95_interval_ms=33.74 p05=32.92 Intel(R) Arc(TM) Pro Graphics
+Black Hole q2 30fps: actual=30.00 CPU_ms/s=7.8 private_MiB=105.4 GPU_ms/frame=2.024 p95_interval_ms=33.74 p05=32.95 Intel(R) Arc(TM) Pro Graphics
+Cyber Terrain q1 30fps: actual=30.00 CPU_ms/s=20.8 private_MiB=72.7 GPU_ms/frame=2.991 p95_interval_ms=33.75 p05=32.96 Intel(R) Arc(TM) Pro Graphics
+Living Circuit Board q1 30fps: actual=30.00 CPU_ms/s=23.4 private_MiB=84.0 GPU_ms/frame=0.787 p95_interval_ms=33.70 p05=32.96 Intel(R) Arc(TM) Pro Graphics
+Liquid Fluid q1 30fps: actual=30.00 CPU_ms/s=15.6 private_MiB=93.1 GPU_ms/frame=1.027 p95_interval_ms=33.72 p05=32.94 Intel(R) Arc(TM) Pro Graphics
+Realistic Earth q1 30fps: actual=30.00 CPU_ms/s=23.4 private_MiB=124.8 GPU_ms/frame=0.975 p95_interval_ms=33.71 p05=32.91 Intel(R) Arc(TM) Pro Graphics
+Sakura Train q1 30fps: actual=30.00 CPU_ms/s=28.6 private_MiB=86.5 GPU_ms/frame=3.411 p95_interval_ms=33.55 p05=33.11 Intel(R) Arc(TM) Pro Graphics
+Sakura Train + rain q1 30fps: actual=30.00 CPU_ms/s=20.8 private_MiB=86.7 GPU_ms/frame=5.898 p95_interval_ms=33.66 p05=33.09 Intel(R) Arc(TM) Pro Graphics
+Cyber Terrain q0 15fps: actual=14.97 CPU_ms/s=5.2 private_MiB=69.7 GPU_ms/frame=1.484 p95_interval_ms=68.39 p05=65.29 Intel(R) Arc(TM) Pro Graphics
+Living Circuit Board q2 60fps: actual=60.00 CPU_ms/s=2.6 private_MiB=85.4 GPU_ms/frame=0.714 p95_interval_ms=17.01 p05=16.35 Intel(R) Arc(TM) Pro Graphics
+Living Circuit Board q0 120fps: actual=120.00 CPU_ms/s=59.9 private_MiB=71.6 GPU_ms/frame=0.686 p95_interval_ms=8.67 p05=7.99 Intel(R) Arc(TM) Pro Graphics
+
+old-cloud-1
+Clouds 2 q1 30fps: actual=30.00 CPU_ms/s=23.4 private_MiB=72.5 GPU_ms/frame=5.781 p95_interval_ms=33.74 p05=32.94 Intel(R) Arc(TM) Pro Graphics
+
+new-cloud-1
+Clouds 2 q1 30fps: actual=30.00 CPU_ms/s=10.4 private_MiB=71.9 GPU_ms/frame=2.637 p95_interval_ms=33.62 p05=33.09 Intel(R) Arc(TM) Pro Graphics
+
+old-cloud-2
+Clouds 2 q1 30fps: actual=30.00 CPU_ms/s=15.6 private_MiB=72.9 GPU_ms/frame=2.931 p95_interval_ms=33.71 p05=33.01 Intel(R) Arc(TM) Pro Graphics
+
+new-cloud-2
+Clouds 2 q1 30fps: actual=30.00 CPU_ms/s=10.4 private_MiB=72.7 GPU_ms/frame=3.737 p95_interval_ms=33.78 p05=32.91 Intel(R) Arc(TM) Pro Graphics
+
+formats190
+PASS eight scenes and rain on/off {Width=1080, Height=1920}
+PASS eight scenes and rain on/off {Width=1920, Height=1080}
+PASS eight scenes and rain on/off {Width=2560, Height=1440}
+PASS eight scenes and rain on/off {Width=3440, Height=1440}
+PASS eight scenes and rain on/off {Width=3840, Height=2160}
+
+
+reconnect-1
+PASS pause, profiles, span sharing, bounds, power
+Intel(R) Arc(TM) Pro Graphics {Width=3440, Height=1440}
+motion 1 = 145416
+Cloud detail residual 0.335488031561707
+PASS sun framed {Width=768, Height=480}
+PASS sun framed {Width=768, Height=432}
+PASS sun framed {Width=768, Height=324}
+PASS sun framed {Width=240, Height=432}
+PASS Clouds 2 animated pixels=145416 24 frames 83ms eco=False mismatch=0
+PASS Clouds 2 animated pixels=145416 24 frames 23ms eco=True mismatch=0
+motion 2 = 98121
+PASS Black Hole animated pixels=98121 24 frames 43ms eco=False mismatch=0
+PASS Black Hole animated pixels=98121 24 frames 13ms eco=True mismatch=0
+motion 3 = 184930
+PASS Cyber Terrain animated pixels=184930 24 frames 35ms eco=False mismatch=0
+PASS Cyber Terrain animated pixels=184930 24 frames 14ms eco=True mismatch=0
+motion 4 = 45942
+PASS Living Circuit Board animated pixels=45942 24 frames 15ms eco=False mismatch=0
+PASS Living Circuit Board animated pixels=45942 24 frames 8ms eco=True mismatch=0
+motion 5 = 191877
+PASS Liquid Fluid animated pixels=191877 24 frames 17ms eco=False mismatch=0
+PASS Liquid Fluid animated pixels=191877 24 frames 12ms eco=True mismatch=0
+motion 6 = 56469
+PASS Realistic Earth animated pixels=56469 24 frames 13ms eco=False mismatch=0
+PASS Realistic Earth animated pixels=56469 24 frames 6ms eco=True mismatch=0
+motion 7 = 114113
+PASS Sakura Train animated pixels=114113 24 frames 44ms eco=False mismatch=0
+PASS Sakura Train animated pixels=114113 24 frames 14ms eco=True mismatch=0
+cycle 0 ms=181 privateMiB=436 handles=535
+cycle 1 ms=166 privateMiB=439 handles=537
+cycle 2 ms=159 privateMiB=439 handles=535
+cycle 3 ms=176 privateMiB=439 handles=537
+cycle 4 ms=167 privateMiB=439 handles=535
+preset 0 base -16447998 different pixels 35326
+preset 1 base -16449011 different pixels 55908
+preset 2 base -15465463 different pixels 40747
+preset 3 base -14938109 different pixels 56188
+preset 4 base -15660023 different pixels 5004
+preset 5 base -16777216 different pixels 11730
+eco=False frames=90 elapsed=3000ms cpu=109.375ms private=436MiB quads=14714
+eco=True frames=36 elapsed=3009ms cpu=0ms private=351MiB quads=6062
+
+PASS classic 3 wallpaper children, icons visible
+PASS raised 3 wallpaper children, icons visible
+PASS live exclude 2
+PASS live span 3
+PASS disable
+PASS wallpaper cleanup after owner crash
+PASS no stale GL context on host replacement
+
+reconnect-2
+PASS pause, profiles, span sharing, bounds, power
+Intel(R) Arc(TM) Pro Graphics {Width=3440, Height=1440}
+motion 1 = 145416
+Cloud detail residual 0.335488031561707
+PASS sun framed {Width=768, Height=480}
+PASS sun framed {Width=768, Height=432}
+PASS sun framed {Width=768, Height=324}
+PASS sun framed {Width=240, Height=432}
+PASS Clouds 2 animated pixels=145416 24 frames 74ms eco=False mismatch=0
+PASS Clouds 2 animated pixels=145416 24 frames 12ms eco=True mismatch=0
+motion 2 = 98121
+PASS Black Hole animated pixels=98121 24 frames 26ms eco=False mismatch=0
+PASS Black Hole animated pixels=98121 24 frames 7ms eco=True mismatch=0
+motion 3 = 184930
+PASS Cyber Terrain animated pixels=184930 24 frames 36ms eco=False mismatch=0
+PASS Cyber Terrain animated pixels=184930 24 frames 10ms eco=True mismatch=0
+motion 4 = 45942
+PASS Living Circuit Board animated pixels=45942 24 frames 15ms eco=False mismatch=0
+PASS Living Circuit Board animated pixels=45942 24 frames 8ms eco=True mismatch=0
+motion 5 = 191877
+PASS Liquid Fluid animated pixels=191877 24 frames 16ms eco=False mismatch=0
+PASS Liquid Fluid animated pixels=191877 24 frames 8ms eco=True mismatch=0
+motion 6 = 56469
+PASS Realistic Earth animated pixels=56469 24 frames 15ms eco=False mismatch=0
+PASS Realistic Earth animated pixels=56469 24 frames 10ms eco=True mismatch=0
+motion 7 = 114113
+PASS Sakura Train animated pixels=114113 24 frames 39ms eco=False mismatch=0
+PASS Sakura Train animated pixels=114113 24 frames 15ms eco=True mismatch=0
+cycle 0 ms=187 privateMiB=439 handles=535
+cycle 1 ms=186 privateMiB=442 handles=537
+cycle 2 ms=179 privateMiB=442 handles=535
+cycle 3 ms=188 privateMiB=442 handles=537
+cycle 4 ms=181 privateMiB=442 handles=535
+preset 0 base -16447998 different pixels 35326
+preset 1 base -16449011 different pixels 55908
+preset 2 base -15465463 different pixels 40747
+preset 3 base -14938109 different pixels 56188
+preset 4 base -15660023 different pixels 5004
+preset 5 base -16777216 different pixels 11730
+eco=False frames=90 elapsed=3000ms cpu=109.375ms private=439MiB quads=14714
+eco=True frames=36 elapsed=3007ms cpu=0ms private=351MiB quads=6062
+
+PASS classic 3 wallpaper children, icons visible
+PASS raised 3 wallpaper children, icons visible
+PASS live exclude 2
+PASS live span 3
+PASS disable
+PASS wallpaper cleanup after owner crash
+PASS no stale GL context on host replacement

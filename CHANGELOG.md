@@ -1,5 +1,13 @@
 # Änderungen
 
+## GlassDesk Studio 1.9.0
+
+- Fünf zusätzliche Live-Hintergründe mit Vorschau und eigenen Reglern. Rainy Window lässt sich über alle acht integrierten Szenen legen.
+- Die obere Leiste liest die aktuelle CPU-Last auch bei ausgeblendeten Widgets. Grün, Gelb, Orange und Rot kennzeichnen die Last.
+- Neue Schalter, Auswahlfelder mit Szenenbildern und gruppierte Einstellungen. Vorhandene Profile bleiben lesbar.
+- Weniger Speicher für die Berechnung des Glaseffekts, bedarfsgesteuerte Messungen und Pausen bei gesperrter Sitzung. Die Testversion enthält weiterhin experimentelle Funktionen, siehe Testbericht.
+- Five additional live wallpapers, optional rain, refreshed Studio controls and more responsive CPU readings.
+
 ## GlassDesk Studio 1.8.4
 
 - Neue und bereits laufende Apps folgen dem unteren Dock. Ein lokales Fenster erhält bei mehreren Fenstern Vorrang. Vorschau und Dock-Gruppen verwenden dieselbe Monitorwahl.

@@ -14,10 +14,11 @@ try {
     Copy-Item -LiteralPath "build/GlassDeskStudio-$version.msi" -Destination "$output/GlassDeskStudio.msi"
     Copy-Item -LiteralPath $exe.FullName -Destination "$output/GlassDeskStudio.exe"
     Copy-Item -LiteralPath $exe.FullName, 'LICENSE','README.md','CHANGELOG.md' -Destination $portable
-    foreach ($path in @('assets/scenes','edition/messdaten')) {
+    foreach ($path in @('assets/scenes','assets/wallpapers','edition/messdaten')) {
         $null=New-Item -ItemType Directory -Path "$portable/$path" -Force
     }
     Copy-Item assets/scenes/LICENSE-CC0.txt,assets/scenes/CREDITS.md "$portable/assets/scenes/"
+    Copy-Item assets/wallpapers/thumb*.jpg "$portable/assets/wallpapers/"
     Copy-Item edition/*.md "$portable/edition/"
     Copy-Item edition/messdaten/* "$portable/edition/messdaten/"
     $null=New-Item -ItemType File -Path "$portable/portable.mode"

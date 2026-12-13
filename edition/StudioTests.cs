@@ -95,6 +95,26 @@ internal class StudioTests
         StudioRelease.Swap(sample,sample+".new",sample+".backup");
         Check("Backup retained after swap",File.ReadAllText(sample)=="new" && File.ReadAllText(sample+".backup")=="xyz");
         File.Delete(sample); File.Delete(sample+".backup");
+        Check("CPU load colour thresholds", MenuBar.LoadColor(.06f).G>MenuBar.LoadColor(.06f).R &&
+            MenuBar.LoadColor(.75f).R>MenuBar.LoadColor(.75f).G && MenuBar.LoadColor(.99f)!=MenuBar.LoadColor(.75f));
+        var modern=new RainStyle();
+        Check("Default effects and sensors are off",modern[RainOption.Wet]+modern[RainOption.Thunder]+modern[RainOption.Audio]+modern[RainOption.SystemLoad]==0);
+        foreach(RainOption option in Enum.GetValues(typeof(RainOption))){
+            modern[option]=int.MaxValue;
+            if(modern[option]!=RainStyle.Max(option))throw new Exception(option.ToString());
+        }
+        Check("All controls survive encode and decode",RainStyle.Decode(modern.Encode()).Encode()==modern.Encode());
+        string oldFields=string.Join(",",modern.Encode().Split(','),0,28);
+        Check("Legacy styles cannot accidentally enable capture",RainStyle.Decode(oldFields)[RainOption.Audio]==0);
+        var broken=false;
+        try{RainStyle.Decode("0,1,2,3");}catch(FormatException){broken=true;}
+        Check("Reject truncated wallpaper settings",broken);
+        for(int scene=0;scene<RainStyle.Scenes.Length;scene++){
+            using(var jpg=typeof(StudioTests).Assembly.GetManifestResourceStream("GlassDesk.thumb"+scene+".jpg"))
+            using(var img=Image.FromStream(jpg)) Check("Preview "+RainStyle.Scenes[scene],img.Width==240 && img.Height==135);
+        }
+        foreach(string sceneFile in new[]{"common.glsl","flow.glsl","board.glsl","rain.glsl","scene3.glsl","scene4.glsl","scene5.glsl","scene6.glsl","scene7.glsl","spring.png","daymap.jpg","nightmap.jpg","clouds.jpg"})
+            using(var bytes=typeof(StudioTests).Assembly.GetManifestResourceStream("GlassDesk."+sceneFile)) Check("Embedded "+sceneFile,bytes!=null && bytes.Length>100);
         var legacyRain=RainStyle.Decode("132613,3342217,554817,20,14,90,1,48,22,1,100,100,30,0,1,0,0,0,1,0");
         Check("Legacy styles stay Matrix",legacyRain[RainOption.Scene]==0 && legacyRain[RainOption.Speed]==20);
         var wallpapers=new Settings();

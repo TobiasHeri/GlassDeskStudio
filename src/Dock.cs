@@ -405,7 +405,7 @@ namespace GlassDesk
 
         bool HasLiveTiles { get { foreach (var it in shown) if (it.Kind == DockKind.Widget) return true; return false; } }
         /// <summary>The CPU / memory or battery tile needs the PC's numbers.</summary>
-        public bool WantsStats { get { return (Visible && S.DockLiteBusy) || Visible && (app.Bar != null || Items.Exists(x => x.Kind == DockKind.Widget && (x.Path == "system" || x.Path == "battery"))); } }
+        public bool WantsStats { get { return (Visible && S.DockLiteBusy) || Visible && (Items.Exists(x => x.Kind == DockKind.Widget && (x.Path == "system" || x.Path == "battery"))); } }
         public void BinChanged() { foreach (var it in Items) if (it.Kind == DockKind.Trash) it.ResetIcon(); Kick(); }
 
         /// <summary>Moves every animated value a step toward where it wants to be. True while anything still moves.</summary>
@@ -615,7 +615,7 @@ namespace GlassDesk
             }
         }
 
-        void Paint(Graphics g)
+        new void Paint(Graphics g)
         {
             // lay the items out along the dock, magnified
             float total = 0; DockItem prev = null;
@@ -1333,7 +1333,7 @@ namespace GlassDesk
             ActivateHere(group[next]);
         }
 
-        void Click(DockItem it, Point p)
+        new void Click(DockItem it, Point p)
         {
             switch (it.Kind)
             {
@@ -1935,7 +1935,7 @@ namespace GlassDesk
         }
         public Rectangle ScreenBounds { get { return Bounds; } }
         public DockItem ItemAtMain(int main) { foreach (var it in shown) if ((Vertical ? it.Box.Y : it.Box.X) <= main && main <= (Vertical ? it.Box.Bottom : it.Box.Right)) return it; return null; }
-        public List<DockItem> Shown { get { return shown; } }
+        new public List<DockItem> Shown { get { return shown; } }
     }
 
     /// <summary>A plain window that sits right under the dock's bar; Windows blurs everything behind it.</summary>

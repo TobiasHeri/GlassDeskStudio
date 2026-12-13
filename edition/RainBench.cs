@@ -31,10 +31,10 @@ class RainBench
             form.Show(); Application.DoEvents();
             using(var r=new RainRenderer(form.Handle)) {
                 var s=new RainStyle();
-                s[RainOption.Scene]=scene; s[RainOption.Fps]=fps; s[RainOption.Quality]=quality;
+                s[RainOption.Scene]=scene%10; if(scene>=10)s[RainOption.Wet]=1; s[RainOption.Fps]=fps; s[RainOption.Quality]=quality;
                 for(int i=0;i<12;i++) r.Frame(s,0,bounds,bounds.Size,1,i/30.0,Point.Empty,false);
                 glFinish();
-                Check(form.ClientSize==bounds.Size && glGetError()==0 && (scene==0 || r.Quads==0),"surface or shader");
+                Check(form.ClientSize==bounds.Size && glGetError()==0 && (scene%10==0 || r.Quads==0),"surface or shader");
                 var gen=Extension<Generate>("glGenQueries");
                 var begin=Extension<Begin>("glBeginQuery");
                 var end=Extension<End>("glEndQuery");
@@ -73,9 +73,74 @@ class RainBench
                 gaps.Sort();
                 Check(glGetError()==0 && total>0,"GPU timer");
                 Log(string.Format("{0} q{1} {2}fps: actual={3:F2} CPU_ms/s={4:F1} private_MiB={5:F1} GPU_ms/frame={6:F3} p95_interval_ms={7:F2} p05={8:F2} {9}",
-                    RainStyle.Scenes[scene],quality,fps,frames/clock.Elapsed.TotalSeconds,
+                    RainStyle.Scenes[scene%10]+(scene>=10?" + rain":""),quality,fps,frames/clock.Elapsed.TotalSeconds,
                     (process.TotalProcessorTime-cpu).TotalMilliseconds/clock.Elapsed.TotalSeconds,
                     process.PrivateMemorySize64/1048576.0,total/frames,gaps[gaps.Count*95/100],gaps[gaps.Count*5/100],r.Driver));
+            }
+        }
+    }
+    static void Gallery(int scene) {
+        using(var f=new Form {FormBorderStyle=FormBorderStyle.None,StartPosition=FormStartPosition.Manual,Bounds=new Rectangle(0,0,1920,1080)}) {
+            f.Show(); Application.DoEvents();
+            using(var r=new RainRenderer(f.Handle)) {
+                var s=new RainStyle(); s[RainOption.Scene]=scene%10;
+                if(scene>=10) s[RainOption.Wet]=1;
+                if(scene==98) {
+                    f.Size=new Size(3840,2160); Application.DoEvents();
+                    Check(f.ClientSize==f.Size && f.Width==3840,"4k surface");
+                    foreach(var size in new[]{new Size(1080,1920),new Size(1920,1080),new Size(2560,1440),new Size(3440,1440),new Size(3840,2160)}){
+                        var rect=new Rectangle(Point.Empty,size);
+                        int[] pixels=new int[256*256];
+                        for(int k=0;k<RainStyle.Scenes.Length;k++){
+                            s[RainOption.Scene]=k;
+                            s[RainOption.Day]=2;
+                            s[RainOption.RealTime]=1;
+                            s[RainOption.Quality]=3;
+                            s[RainOption.Mouse]=1;
+                            s[RainOption.Oled]=1;
+                            s[RainOption.Wet]=1;
+                            r.Frame(s,0,rect,size,1.25f,4,new Point(400,380),false,()=>glReadPixels(size.Width/2-128,size.Height/2-128,256,256,32993,5121,pixels));
+                            Check((k==0 || r.Quads==0) && glGetError()==0 && Array.Exists(pixels,v=>v!=pixels[0]),"layout "+size+" "+k);
+                            s[RainOption.Wet]=0;
+                            r.Frame(s,0,rect,size,1.25f,4.033,new Point(402,380),false);
+                            Check(glGetError()==0,"release rain "+k);
+                        }
+                        Log("PASS eight scenes and rain on/off "+size);
+                    }
+                    return;
+                }
+                if(scene==99) {
+                    for(int k=0;k<RainStyle.Scenes.Length;k++) {
+                        s[RainOption.Scene]=k;
+                        var frame=new Rectangle(0,0,856,480);
+                        var pixels=new int[856*480];
+                        for(int i=0;i<(k==5?100:1);i++) r.Frame(s,0,frame,frame.Size,1,2+i/30.0,Point.Empty,false);
+                        r.Frame(s,0,frame,frame.Size,1,5.7,Point.Empty,false,()=>glReadPixels(0,0,856,480,32993,5121,pixels));
+                        Check((k==0 || r.Quads==0) && glGetError()==0,"thumbnail "+k);
+                        using(var bmp=new Bitmap(856,480,System.Drawing.Imaging.PixelFormat.Format32bppRgb)){
+                            var bits=bmp.LockBits(frame,System.Drawing.Imaging.ImageLockMode.WriteOnly,bmp.PixelFormat);
+                            Marshal.Copy(pixels,0,bits.Scan0,pixels.Length);bmp.UnlockBits(bits);
+                            bmp.RotateFlip(RotateFlipType.RotateNoneFlipY);
+                            using(var thumb=new Bitmap(bmp,240,135))thumb.Save("thumb"+k+".jpg",System.Drawing.Imaging.ImageFormat.Jpeg);
+                        }
+                    }
+                    Log("All thumbnails ready");
+                    return;
+                }
+                foreach(int h in new[]{360,480}) {
+                    var rect=new Rectangle(0,0,856,h);
+                    var data=new int[856*h];
+                    for(int i=0;i<(scene%10==5?110:2);i++) r.Frame(s,0,rect,rect.Size,1,2+i/30.0,Point.Empty,false);
+                    r.Frame(s,0,rect,rect.Size,1,5.7,Point.Empty,false,()=>glReadPixels(0,0,856,h,32993,5121,data));
+                    Check((scene%10==0 || r.Quads==0) && glGetError()==0,"render failure "+scene);
+                    using(var bmp=new Bitmap(856,h,System.Drawing.Imaging.PixelFormat.Format32bppRgb)) {
+                        var bits=bmp.LockBits(rect,System.Drawing.Imaging.ImageLockMode.WriteOnly,bmp.PixelFormat);
+                        Marshal.Copy(data,0,bits.Scan0,data.Length); bmp.UnlockBits(bits);
+                        bmp.RotateFlip(RotateFlipType.RotateNoneFlipY);
+                        bmp.Save("gallery"+h+".png");
+                    }
+                    Log("Rendered "+scene+" "+h);
+                }
             }
         }
     }
@@ -115,6 +180,7 @@ class RainBench
                         }
                         image.Save("scene-"+scene+".png");
                     }
+                    Log("motion "+scene+" = "+motion);
                     Check(motion>300,"static scene "+scene);
                     if(scene==1) {
                         // Luminance high-frequency residual in the lower cloud bank.
@@ -147,7 +213,13 @@ class RainBench
                         ()=>glReadPixels(0,0,384,324,6408,5121,tile));
                     int mismatch=0;
                     for(int i=0;i<tile.Length;i++) if(tile[i]!=values[i/384*768+384+i%384]) mismatch++;
-                    Check(mismatch<tile.Length/100,"seam "+mismatch);
+                    Check(mismatch<tile.Length/100,"seam "+scene+": "+mismatch);
+                    sceneStyle[RainOption.Wet]=1;
+                    r.Frame(sceneStyle,0,rect,rect.Size,1,2,Point.Empty,false,()=>glReadPixels(0,0,768,324,6408,5121,later));
+                    int drops=0;
+                    for(int i=0;i<values.Length;i++) if(later[i]!=values[i]) drops++;
+                    Check(drops>500 && glGetError()==0,"rain effect "+scene);
+                    sceneStyle[RainOption.Wet]=0;
                     if(scene==2 && f.ClientSize==b.Size) {
                         var crop=new int[768*400];
                         r.Frame(sceneStyle,0,b,b.Size,1,2,Point.Empty,false,()=>glReadPixels(1376,590,768,400,6408,5121,crop));
@@ -166,6 +238,19 @@ class RainBench
                         glFinish();
                         Log("PASS "+RainStyle.Scenes[scene]+" animated pixels="+motion+" 24 frames "+timer.ElapsedMilliseconds+"ms eco="+eco+" mismatch="+mismatch);
                         Check(glGetError()==0 && r.Quads==0,"scaled render");
+                    }
+                }
+                using(var proc=Process.GetCurrentProcess()){
+                    var rect=new Rectangle(0,0,1920,1080);
+                    for(int cycle=0;cycle<5;cycle++){
+                        var timer=Stopwatch.StartNew();
+                        for(int scene=0;scene<RainStyle.Scenes.Length;scene++){
+                            var style=new RainStyle(); style[RainOption.Scene]=scene;
+                            style[RainOption.Wet]=cycle%2;
+                            r.Frame(style,0,rect,rect.Size,1,2,Point.Empty,false); glFinish();
+                            Check(glGetError()==0 && (scene==0 || r.Quads==0),"switch "+scene);
+                        }
+                        proc.Refresh(); Log("cycle "+cycle+" ms="+timer.ElapsedMilliseconds+" privateMiB="+(proc.PrivateMemorySize64>>20)+" handles="+proc.HandleCount);
                     }
                 }
                 for(int i=0;i<6;i++) {
@@ -221,7 +306,8 @@ class RainBench
     {
         if(args.Length==3) return RainController.Run(args);
         try {
-            if(args.Length==4 && args[0]=="--measure") Measure(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));
+            if(args.Length==2 && args[0]=="--gallery") Gallery(int.Parse(args[1]));
+            else if(args.Length==4 && args[0]=="--measure") Measure(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));
             else if(args.Length==0) Bench();
             else using(var c=new RainController()) {
                 var s=Settings.Read(Settings.FilePath);

@@ -8,6 +8,7 @@ try {
     $sources = @(Get-ChildItem src/*.cs | ForEach-Object FullName)
     $options = @('/nologo','/optimize+','/codepage:65001','/r:Microsoft.VisualBasic.dll','/r:System.Management.dll','/win32icon:assets/GlassDesk.ico','/win32manifest:assets/win32/GlassDesk.manifest','/resource:assets/logo.png,GlassDesk.logo.png')
     $options += @('/resource:LICENSE,GlassDesk.License.MIT','/resource:assets/scenes/LICENSE-CC0.txt,GlassDesk.License.CC0','/resource:assets/scenes/CREDITS.md,GlassDesk.License.Scenes')
+    foreach ($file in Get-ChildItem assets/wallpapers/* -File) { $options += "/resource:$($file.FullName),GlassDesk.$($file.Name)" }
     foreach ($file in Get-ChildItem assets/lang/*.txt) { $options += "/resource:$($file.FullName),GlassDesk.lang.$($file.Name)" }
     foreach ($file in Get-ChildItem assets/scenes/*.jpg) { $options += "/resource:$($file.FullName),GlassDesk.scene.$($file.Name)" }
     if ($TestMain) {

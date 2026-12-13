@@ -21,7 +21,7 @@ namespace GlassDesk
         Bitmap cover;
         bool sample, started;
         MediaNow reader;
-        System.Windows.Forms.Timer tick, spin;
+        System.Windows.Forms.Timer tick;
         float angle;                       // the record turns while a song plays
         Color coverTone = Color.Empty;     // average color of the cover, for the glow behind the record
         Bitmap toneOf;
@@ -31,7 +31,7 @@ namespace GlassDesk
 
         public MusicWidget(App app) : base(app, "music")
         {
-            try { string f = CoverFile; if (File.Exists(f)) cover = Load(f); } catch { }
+
         }
         protected override Size BaseSize { get { return new Size(400, 140); } }
         bool Playing { get { return status == "Playing"; } }
@@ -54,22 +54,40 @@ namespace GlassDesk
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            tick = new System.Windows.Forms.Timer { Interval = 1000 };
-            tick.Tick += delegate { if (Playing && Visible) Redraw(); };
-            tick.Start();
-            // ~12 fps spin while playing; stays still in power-saving mode or when GlassDesk is paused
-            spin = new System.Windows.Forms.Timer { Interval = 80 };
-            spin.Tick += delegate { if (Playing && Visible && !App.Paused && !Cfg.LowPower && !App.Preview) { angle = (angle + 2.4f) % 360; Redraw(); } };
-            spin.Start();
+            if(tick==null) {
+                tick=new System.Windows.Forms.Timer { Interval=80 };
+                tick.Tick+=delegate {
+                    if(!Visible || !Playing || App.Preview){ tick.Stop(); return; }
+                    tick.Interval=App.Paused || Cfg.LowPower ? 1000:80;
+                    if(App.Paused) return;
+                    if(!Cfg.LowPower)angle=(angle+2.4f)%360;
+                    Redraw();
+                };
+            }
+            PlaybackChanged();
+        }
+        void PlaybackChanged(){
+            if(tick!=null) tick.Enabled=Visible && Playing && !App.Preview;
         }
         protected override void OnVisibleChanged(EventArgs e)
         {
             base.OnVisibleChanged(e);
-            if (Visible) StartHelper(); else StopHelper();
+            if(Visible) {
+                if(cover==null && !App.Preview) {
+                    try { string f=CoverFile; if(File.Exists(f)) cover=Load(f); }
+                    catch(Exception ex){Program.Log(ex);}
+                }
+                StartHelper();
+            } else StopHelper();
+            PlaybackChanged();
         }
         protected override void Dispose(bool disposing)
         {
-            if (disposing) { StopHelper(); if (tick != null) tick.Dispose(); }
+            if (disposing) {
+                StopHelper();
+                if(tick!=null){tick.Dispose();tick=null;}
+                if(cover!=null){cover.Dispose();cover=null;toneOf=null;}
+            }
             base.Dispose(disposing);
         }
 
@@ -96,7 +114,7 @@ namespace GlassDesk
         // one line from the helper: N (nothing playing) or S <tab> status <tab> title <tab> artist <tab> pos <tab> dur <tab> cover changed (1/0)
         void OnLine(string line)
         {
-            if (line == "N") { if (status != "") { status = ""; Redraw(); } return; }
+            if (line == "N") { if (status != "") { status = ""; PlaybackChanged(); Redraw(); } return; }
             if (!line.StartsWith("S\t")) return;
             string[] p = line.Split('\t');
             if (p.Length < 7) return;
@@ -104,7 +122,7 @@ namespace GlassDesk
             int.TryParse(p[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out pos);
             int.TryParse(p[5], NumberStyles.Integer, CultureInfo.InvariantCulture, out dur);
             posAt = DateTime.Now;
-            status = p[1];
+            status = p[1]; PlaybackChanged();
             if (p[6] == "1") { try { var c = Load(CoverFile); if (cover != null) cover.Dispose(); cover = c; } catch { } }
             else if (p[6] == "-") { if (cover != null) cover.Dispose(); cover = null; try { File.Delete(CoverFile); } catch { } }
             if (newTitle.Length > 0 && (newTitle != title || newArtist != artist))
@@ -115,7 +133,7 @@ namespace GlassDesk
             Redraw();
         }
 
-        static Bitmap Load(string f)
+        new static Bitmap Load(string f)
         {
             using (var fs = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
             using (var img = Image.FromStream(fs)) return new Bitmap(img);
@@ -124,7 +142,7 @@ namespace GlassDesk
         // ---------------- buttons ----------------
         [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
         internal static void Key(byte vk) { if (!Native.IsWindows) return; try { keybd_event(vk, 0, 1, UIntPtr.Zero); keybd_event(vk, 0, 3, UIntPtr.Zero); } catch { } }
-        public void PlayPause() { Key(0xB3); if (status == "Playing") status = "Paused"; else if (status != "") { status = "Playing"; posAt = DateTime.Now; } Redraw(); }
+        public void PlayPause() { Key(0xB3); if (status == "Playing") status = "Paused"; else if (status != "") { status = "Playing"; posAt = DateTime.Now; } PlaybackChanged(); Redraw(); }
         public void Next() { Key(0xB0); }
         public void Previous() { Key(0xB1); }
         public void OpenMixer() { try { Process.Start("sndvol.exe"); } catch { } }

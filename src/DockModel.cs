@@ -426,22 +426,22 @@ namespace GlassDesk
             var running = new List<DockItem>();
             if (!Native.IsWindows) return running;
             IntPtr fg = DockNative.GetForegroundWindow();
-            var byExe = new Dictionary<string, DockItem>();
+            var byExe = new Dictionary<string, DockItem>(StringComparer.OrdinalIgnoreCase);
             foreach (var it in pinned)
             {
                 if (it.Kind == DockKind.App && it.ExeKey.Length > 0 && !byExe.ContainsKey(it.ExeKey)) byExe[it.ExeKey] = it;
                 if (it.Kind == DockKind.Group) foreach (var m in it.Members) if (m.ExeKey.Length > 0 && !byExe.ContainsKey(m.ExeKey)) byExe[m.ExeKey] = m;
             }
-            var oldByKey = new Dictionary<string, DockItem>();
-            foreach (var r in oldRunning) oldByKey[r.Path.ToLowerInvariant() + "|" + r.Name] = r;
-            var grouped = new Dictionary<string, DockItem>();
+            var oldByKey = new Dictionary<string, DockItem>(StringComparer.OrdinalIgnoreCase);
+            foreach (var r in oldRunning) oldByKey[r.Path + "|" + r.Name] = r;
+            var grouped = new Dictionary<string, DockItem>(StringComparer.OrdinalIgnoreCase);
             foreach (IntPtr h in WindowSnapshot())
             {
                 if (monitor.HasValue && System.Windows.Forms.Screen.FromHandle(h).Bounds != monitor.Value) continue;
                 string exe = DockNative.ExeOf(h);
                 if (hidden.Contains(exe)) continue;
-                string key = exe.ToLowerInvariant();
-                bool frame = key.EndsWith("\\applicationframehost.exe");   // Store apps: one per window title
+                string key = exe;
+                bool frame = key.EndsWith("\\applicationframehost.exe",StringComparison.OrdinalIgnoreCase);   // Store apps: one per window title
                 DockItem owner;
                 if (!frame && key.Length > 0 && byExe.TryGetValue(key, out owner)) { }
                 else
@@ -451,7 +451,7 @@ namespace GlassDesk
                     if (key.Length == 0 || !grouped.TryGetValue(rk, out owner))
                     {
                         DockItem old;
-                        if (!oldByKey.TryGetValue(exe.ToLowerInvariant() + "|" + name, out old)) old = null;
+                        if (!oldByKey.TryGetValue(exe + "|" + name, out old)) old = null;
                         owner = old ?? new DockItem { Kind = DockKind.Running, Path = exe, Name = name, Appear = 0f };
                         owner.Windows.Clear(); owner.Active = false;
 
@@ -481,7 +481,7 @@ namespace GlassDesk
             }
             catch { }
             if (exe.EndsWith("\\explorer.exe", StringComparison.OrdinalIgnoreCase)) n = "File Explorer";
-            lock (names) names[exe] = n;
+            lock (names) { if(names.Count>=512) names.Clear(); names[exe] = n; }
             return n;
         }
     }

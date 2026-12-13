@@ -2,6 +2,60 @@
 
 Die Windows-Tests liefen auf Build 26300.10251 in einer angemeldeten Sitzung. Der Testtreiber erzeugte einen **privaten Win32-Desktop** und liess den Eingabedesktop des Benutzers aktiv. Die Monitore gehörten zur tatsächlichen Displaytopologie der Sitzung. Die Explorer-Fenster für den Wiederherstellungstest waren eine gesonderte Testnachbildung.
 
+## Studio 1.9.0 · 13. Dezember 2026
+
+### Vergleich mit 1.8.4
+
+Messung im privaten Windows-Testdesktop mit aktiviertem Dock und angeforderter oberer Leiste. Keine erfolgte Explorer-AppBar-Reservierung. Die Messung umfasst beim Start die Zeit vom Erzeugen des Prozesses bis zur Sichtbarkeit des ersten Docks. Der Anmeldevorgang vor dem Prozessstart ist ausgeschlossen. Der ältere Programmstand und die ältere RainBench wurden vor den Anpassungen gesichert. Die Tabellen zeigen Einzelreihen. Beschleunigungen auf anderen Geräten lassen sich daraus nicht ableiten.
+
+| Messgrösse | 1.8.4 | 1.9.0 |
+|---|---:|---:|
+| Start, Median aus sieben Durchläufen | 250 ms | 235 ms |
+| Erster Start dieser Reihe | 641 ms | 594 ms |
+| Prozess-CPU-Zeit über 25 s Leerlauf | 296,9 ms | 250,0 ms |
+| Physisch zugeordneter Speicher am Ende (Working Set) | 76,33 MiB | 72,60 MiB |
+| Privater Speicher am Ende (Private Bytes) | 44,35 MiB | 41,01 MiB |
+| Handles / GDI / USER am Ende | 624 / 132 / 99 | 631 / 133 / 100 |
+| Liquid Glass, 3440 × 48, Median pro Aktualisierung | 3,890 ms | 3,642 ms |
+| Speicher der Abbildung für diese Glasfläche | 1 197 120 Byte | 701 760 Byte |
+
+Die CPU-Angaben entsprechen 1,19 und 1,00 Prozent **eines** logischen Kerns im Mittel. Der vollständige CPU-Anteil am Rechner ist kleiner. Die Leerlaufmessung begann nach vier Sekunden Wartezeit. Ein Zwischenstand lag vor der Optimierung der Glasflächen bei 390,6 ms CPU und 44,8 MiB privaten Bytes. Die kurzen Läufe schwanken, die Anzahl der Handles sank nicht. Der zweite Test vergleicht fünf Blöcke zu je 200 wechselnden synthetischen Hintergründen. Er erfasst Skalierung, Unschärfe und Brechung ohne Bildschirmaufnahme. Das PNG am Ende hatte in beiden Versionen denselben SHA-256-Hash. Die Indexkarten wurden um 41,4 Prozent kleiner, die Zeit in diesem Test um 6,4 Prozent kürzer.
+
+### GPU und Wallpaper
+
+Je Szene sechs Sekunden nach zwölf Aufwärmbildern, 3440 × 1440, Intel Arc Pro Graphics. 30 FPS, ausgewogen, keine Audioreaktion. GPU-Timer vom Renderbeginn bis vor SwapBuffers. CPU-Zeit des Testprozesses in Millisekunden pro Sekunde. Die Intervalle beziehen sich auf die Bildstarts. Die Präsentation am physischen Monitor kann abweichen. Ein Messlauf umfasst jeweils genau eine Szene und einen eigenen Testprozess.
+
+| Szene | FPS | GPU ms/Bild | CPU ms/s | Privat MiB | 95. Perzentil Bildabstand ms |
+|---|---:|---:|---:|---:|---:|
+| Matrix Rain | 30,00 | 0,304 | 23,4 | 73,0 | 33,59 |
+| Clouds 2 | 30,00 | 5,220 | 18,2 | 71,6 | 33,70 |
+| Black Hole | 30,00 | 1,992 | 13,0 | 105,6 | 33,61 |
+| Cyber Terrain | 30,00 | 2,991 | 20,8 | 72,7 | 33,75 |
+| Living Circuit Board | 30,00 | 0,787 | 23,4 | 84,0 | 33,70 |
+| Liquid Fluid | 30,00 | 1,027 | 15,6 | 93,1 | 33,72 |
+| Realistic Earth | 30,00 | 0,975 | 23,4 | 124,8 | 33,71 |
+| Sakura Train | 30,00 | 3,411 | 28,6 | 86,5 | 33,55 |
+| Sakura Train mit Regen | 30,00 | 5,898 | 20,8 | 86,7 | 33,66 |
+
+1.8.4 lieferte bei 30 FPS für Matrix 1,054 ms GPU und 72,5 MiB, für Clouds 2 2,825 ms und 70,1 MiB und für Black Hole 2,039 ms und 107,6 MiB. Bei Clouds zeigten zwei zusätzliche abwechselnde Vergleiche 5,781 → 2,637 und 2,931 → 3,737 ms. Der Median aller drei Messungen stieg von 2,931 auf 3,737 ms. Keine belastbare Verbesserung bei Clouds. Auch Matrix und Black Hole haben schwankende CPU-Zeiten. Black Hole erreichte bei 60 FPS 2,412 ms GPU pro Bild, damit rund 145 ms GPU-Zeit je Sekunde statt rund 60 ms bei 30 FPS. Die gespeicherten FPS wurden nicht geändert.
+
+Cyber Terrain Eco erreichte 14,97 von 15 FPS, Living Circuit Board Ultra 60,00 von 60 und Eco 120,00 von 120. Beim synthetischen Wechsel von acht Szenen nacheinander bei 1920 × 1080 brauchten die fünf Durchgänge 181, 166, 159, 176 und 167 ms inklusive GPU-Synchronisation. Das ist ein bereits aufgewärmter Prozess. Im wiederholten Wechseltest erreichten die privaten Bytes im ersten Entwicklungsstand 502 MiB. Nach dem zeilenweisen Hochladen der Erde und weiteren Optimierungen stabilisierten sich zwei Folgeläufe bei 439 bzw. 442 MiB. Die Handles schwankten zwischen 535 und 537. **Dieser Spitzenwert beim Szenenwechsel bleibt hoch.** Ein dauerhaftes Leck ist mit wenigen Durchgängen weder nachgewiesen noch ausgeschlossen.
+
+Messdaten stehen in [Studio-190.txt](messdaten/Studio-190.txt). Für den Nachtest die Testprogramme über edition/build.ps1 mit TestMain und TestFile erstellen. windows-smoke.py unterstützt --rain, --gallery 98, --measure, --measure --scene 1, --login-check, --ui-only, --observe 25 und --startup-samples 7. Die Messungen entstanden vor der abschliessenden Bereinigung von Compilerwarnungen und der Prüfung des Explorer-Fensters pro Frame. Die GPU-Messung ruft den Renderer direkt auf.
+
+### Ergebnisse und Fehlerprotokoll
+
+- 111 automatisierte Programmprüfungen. Die UI-Prüfungen bestanden in drei Läufen je 135 Mal. Drei weitere Prüfungen pro Lauf blieben wegen fehlender Explorer-AppBar im privaten Desktop blockiert. Die parallele normale Instanz belegte das globale Start-Tastenkürzel. Das Öffnen von Glass Start über das Dock wurde geprüft.
+- Beide simulierten Shell-Varianten mit drei Bildschirmen, Ausschliessen eines Monitors, Panorama, Ausschalten sowie Absturz des Besitzers bestanden. Verstecken und Wiederherstellen der Testtaskleisten nach Programmende und hartem Abbruch wurden geprüft. Beim letzten simulierten Login erschienen Dock und Wallpaper nach 203 und 421 ms.
+- Die ersten GPU-Tests fanden zwei ungültige Shader-Bezeichner (noise2 und active). Beide wurden ersetzt. Weitere Korrekturen betrafen die Geländekanten, wiederholte Chips, zu helle und danach zu dunkle Flüssigkeit, den Erdglanz, zu regelmässige Sterne, eine helle Wolkenlinie, den Abstand zwischen Zug und Gleis sowie zu grelle Tropfen.
+- Eine falsche Reihenfolge bei der WinForms-Initialisierung verhinderte den Wallpaperstart. Nach Korrektur erkannte eine weitere Logprüfung einen Zugriff auf eine zerstörte Zeichenfläche beim Explorer-Wechsel. Der Renderer prüft die Zugehörigkeit der Fenster und baut entfernte Flächen neu auf. Zwei Wiederholungen mit zusätzlicher Protokollprüfung bestanden.
+- Die CPU-Messung hing zuvor von der Sichtbarkeit anderer Komponenten ab. Aktive Leisten teilen sich jetzt eine Messung etwa einmal pro Sekunde. Werte unter 40 Prozent sind grün, ab 40 gelb, ab 70 orange und ab 90 rot. Der Systemmonitor erfasst die Laufwerke nur bei Bedarf. Ein weiterlaufender Timer und ein unfreigegebenes Cover des Musik-Widgets, eine doppelte Freigabe des Tray-Menüs und überflüssige temporäre Arrays wurden korrigiert.
+- Bei der ersten visuellen Prüfung übermalte eine Auswahl im Bildschirmabbild die Sprachbeschriftung. Nach der Korrektur war sie wieder sichtbar. Fehler im Testaufbau wurden ebenfalls behoben. Der Glastest benötigte zwei deckende Eingangsbilder. Ein lokaler Variablenname im Test kollidierte mit einer bestehenden Bezeichnung. Die vierte gewünschte Textur für Glanz war unter der geprüften URL nicht verfügbar. Studio nutzt die Farbwerte der Erdkarte. 19 Compilerwarnungen aus verdeckten Basisklassenmitgliedern, totem Code, einem nicht verwendeten Feld, der Vertex-Tiefe und einer Strukturreferenz wurden bereinigt.
+- Visuelle Einzelbilder wurden in 856 × 360 und 856 × 480 erzeugt. Die Pixel- und Fehlerprüfung aller acht Szenen mit Regen an und aus bestand zusätzlich bei 1080 × 1920, 1920 × 1080, 2560 × 1440, 3440 × 1440 und 3840 × 2160. Das sind Renderflächen. Der Test prüft keine fünf realen Panels.
+- Am realen System offen sind ein langer Speichertest, Gerätewechsel und Audio mit Musik, echte Windows-Sperre, Monitorabschaltung, Standby, An- und Abstecken, tatsächliche FPS im Spielebetrieb, Vergleich der CPU-Anzeige mit dem Task-Manager unter Last und echte AppBar-Reservierung. GPU-Prozentwerte, separater Videospeicher, Energie in Watt, Leerlauf bei Spielpause sowie der Speicher eines dauerhaft geöffneten Einstellungsfensters wurden nicht isoliert gemessen. Siehe auch [Einschränkungen](EINSCHRAENKUNGEN.md).
+
+Die portable ZIP bestand die Anmelde- und Wiederherstellungstests separat (203 ms bis zum Dock, 391 ms bis zum Wallpaper). Die Dateitabelle der MSI wurde ohne Installation gelesen. Eine Installation und Deinstallation im aktiven Benutzerkonto wurde wegen der dort laufenden Version ausgelassen.
+
 ## Studio 1.8.4
 
 Der private Testdesktop prüft die Platzierung einer neu gestarteten, einer laufenden und einer minimierten Test-App über das Dock. Ein Dateitreffer öffnet eine temporäre .lnk-Verknüpfung zur Test-App. Separate Tests prüfen Titel mit und ohne Dateiendung und die Abgrenzung ähnlich benannter Dokumente.

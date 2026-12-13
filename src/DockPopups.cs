@@ -468,7 +468,7 @@ namespace GlassDesk
             Size = new Size((int)(2 * pad + cols * cell), (int)(head + rowsShown * cellH + pad + (entries.Count == 0 ? 30 * k : 0)));
         }
 
-        void Load()
+        new void Load()
         {
             entries.Clear();
             if (Item.Kind == DockKind.Group)

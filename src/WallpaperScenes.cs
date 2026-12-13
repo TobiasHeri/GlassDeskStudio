@@ -42,7 +42,7 @@ namespace GlassDesk
             throw new InvalidOperationException(what+" "+msg);
         }
         sealed class Effect {
-            public int Id,View,Position,Sky,Shade,Light;
+            public int Id,View,Position,Sky,Shade,Light,A,B,C,Pointer;
             public Effect(string code) {
                 int shader=Proc<CreateShader>("CreateShader")(0x8B30);
                 IntPtr source=Marshal.StringToHGlobalAnsi(code);
@@ -55,6 +55,7 @@ namespace GlassDesk
                     Proc<One>("LinkProgram")(Id);
                     Verify(Id,true);
                     var loc=Proc<Location>("GetUniformLocation");
+                    A=loc(Id,"a"); B=loc(Id,"b"); C=loc(Id,"c"); Pointer=loc(Id,"pointer");
                     View=loc(Id,"view"); Position=loc(Id,"position");
                     Sky=loc(Id,"sky"); Shade=loc(Id,"shade"); Light=loc(Id,"light");
                 } catch {
@@ -84,13 +85,17 @@ namespace GlassDesk
             glGetIntegerv(0x0D33,out textureLimit);
             vector=Proc<Vector>("Uniform4f");
             use=Proc<One>("UseProgram");
+        }
+        bool noiseReady;
+        void NoiseTexture() {
+            if(noiseReady)return;
             var noise=new byte[256*256*4];
             new Random(307).NextBytes(noise);
             // Pack the next depth slice alongside this one for a single filtered lookup.
             for(int y=0;y<256;y++) for(int x=0;x<256;x++)
                 noise[(y*256+x)*4+1]=noise[(((y+17)&255)*256+((x+37)&255))*4];
             var data=GCHandle.Alloc(noise,GCHandleType.Pinned);
-            try { Texture(1,256,256,data.AddrOfPinnedObject()); }
+            try { Texture(1,256,256,data.AddrOfPinnedObject()); noiseReady=true; }
             finally { data.Free(); }
         }
         static void Quad() {
@@ -104,32 +109,120 @@ namespace GlassDesk
         void Colour(int slot,int c,float extra) {
             vector(slot,(c>>16)/255f,((c>>8)&255)/255f,(c&255)/255f,extra);
         }
-        bool DrawScene(RainStyle style,Rectangle area,Size world,double time,bool low) {
+        Effect rain;
+        bool rainFailed;
+        bool WindowRain(RainStyle style,Rectangle area,Size world,double time,int w,int h) {
+            if(style[R.Wet]==0 || style[R.Drops]==0 || rainFailed){
+                if(rain!=null){Proc<One>("DeleteProgram")(rain.Id);rain=null;}
+                return false;
+            }
+            try {
+                if(use==null) InitEffects();
+                if(rain==null) rain=new Effect(Header+Source("common")+Source("rain"));
+                if(w>textureLimit || h>textureLimit) throw new NotSupportedException("Rain surface too large");
+                glDisable(3042);
+                glBindTexture(3553,2);
+                if(bufferWidth!=w || bufferHeight!=h) { Texture(2,w,h,IntPtr.Zero); bufferWidth=w; bufferHeight=h; }
+                glCopyTexSubImage2D(3553,0,0,0,0,0,w,h);
+                glViewport(0,0,area.Width,area.Height);
+                use(rain.Id);
+                vector(rain.View,1,1,world.Width,world.Height);
+                vector(rain.Position,area.Left,world.Height-area.Bottom,(float)time,0);
+                vector(rain.A,.01f*style[R.Drops],.01f*style[R.DropSize],.01f*style[R.Fall],.01f*style[R.Bend]);
+                vector(rain.B,.01f*style[R.Blur],style[R.Thunder],world.Height/(float)area.Width,world.Height/(float)area.Height);
+                Quad(); return true;
+            } catch(Exception ex) {
+                rainFailed=true; Program.Log(new InvalidOperationException("Rainy Window disabled",ex)); return false;
+            } finally {
+                if(use!=null) use(0); glBindTexture(3553,0); glEnable(3042);
+            }
+        }
+        Size boardSize,boardWorld;
+        Rectangle boardArea;
+        int boardKey;
+        void Circuit(RainStyle style,Rectangle area,Size world,int w,int h) {
+            int key=style[R.Seed]*101+style[R.Grid];
+            glBindTexture(3553,4);
+            if(boardSize==new Size(w,h) && boardArea==area && boardWorld==world && key==boardKey) return;
+            var fx=new Effect(Header+Source("common")+Source("board"));
+            try {
+                Texture(4,w,h,IntPtr.Zero);
+                glTexParameteri(3553,10240,9728);
+                glDisable(0x0BD0);
+                use(fx.Id);
+                vector(fx.View,area.Width/(float)w,area.Height/(float)h,world.Width,world.Height);
+                vector(fx.Position,area.Left,world.Height-area.Bottom,0,0);
+                vector(fx.A,style[R.Grid]*.01f,style[R.Seed],0,0);
+                Quad();
+                glCopyTexSubImage2D(3553,0,0,0,0,0,w,h);
+                boardKey=key; boardSize=new Size(w,h); boardWorld=world; boardArea=area;
+            } finally { use(0); glEnable(0x0BD0); Proc<One>("DeleteProgram")(fx.Id); }
+        }
+        int previous=-1;
+        public int AutoLevel=1;
+        public float Bass,Volume,Load,Memory;
+        static string Source(string name) {
+            using(var file=typeof(RainRenderer).Assembly.GetManifestResourceStream("GlassDesk."+name+".glsl"))
+            using(var reader=new System.IO.StreamReader(file)) return reader.ReadToEnd();
+        }
+        static string Shader(int scene) {
+            if(scene==1) return Clouds;
+            if(scene==2) return BlackHole;
+            return Source("common")+Source("scene"+scene);
+        }
+        bool DrawScene(RainStyle style,Rectangle area,Size world,double time,bool low,Point mouse) {
             int scene=style[R.Scene];
             if(failed[scene]) return false;
             try {
                 if(use==null) InitEffects();
-                var effect=effects[scene]??(effects[scene]=new Effect(Header+(scene==2?BlackHole:Clouds)));
+                if(scene==1 || scene==3)NoiseTexture();
+                var effect=effects[scene]??(effects[scene]=new Effect(Header+Shader(scene)));
                 int quality=low || style[R.Eco]!=0?0:style[R.Quality];
+                if(quality==3) quality=AutoLevel;
                 int limit=quality==0?220000:quality==1?640000:1600000;
                 // Keep the photon ring at pixel resolution on 3440 x 1440 displays.
                 // The optics texture uses two adjacent maps, each one viewport wide.
+                if(scene==3) limit=quality==0?252000:quality==1?950000:2200000;
+                if(scene>3) limit=quality==0?516000:quality==1?2080000:8400000;
+                if(scene==7 && quality==1)limit=1720000;
                 if(scene==2) limit=quality==0?640000:quality==1?5200000:8400000;
                 double ratio=Math.Min(1,Math.Sqrt(limit/((double)area.Width*area.Height)));
                 ratio=Math.Min(ratio,textureLimit/(double)Math.Max((scene==2?2:1)*area.Width,area.Height));
                 int w=Math.Max(1,(int)(area.Width*ratio)), h=Math.Max(1,(int)(area.Height*ratio));
-                glDisable(3042); glBindTexture(3553,1); glViewport(0,0,w,h);
+                glDisable(3042); if(scene==1 || scene==3)glBindTexture(3553,1); glViewport(0,0,w,h);
                 if(scene==2) BindOptics(area,world,w,h);
+                if(scene>=6) Artwork(scene,quality);
+                if(scene==5) Fluid(style,world,area,quality,time,mouse,w,h);
+                if(scene==4) Circuit(style,area,world,w,h);
                 use(effect.Id);
                 vector(effect.View,area.Width/(float)w,area.Height/(float)h,world.Width,world.Height);
-                vector(effect.Position,area.Left,world.Height-area.Bottom,(float)(time*style[R.Speed]/20.0),quality);
+                vector(effect.Position,area.Left+shiftX,world.Height-area.Bottom+shiftY,(float)(time*style[R.Speed]/20.0),quality);
                 var colours=style.Palette;
-                Colour(effect.Sky,colours[0],style[R.Brightness]*.01f);
+                Colour(effect.Sky,colours[0],exposure*.01f);
                 Colour(effect.Shade,colours[1],0);
                 Colour(effect.Light,colours[2],0);
+                if(scene>=3) {
+                    float x=style[R.Mouse]>0?(mouse.X+area.X)/(float)world.Width-.5f:0;
+                    float y=style[R.Mouse]>0?.5f-(mouse.Y+area.Y)/(float)world.Height:0;
+                    vector(effect.Pointer,x,y,style[R.Audio]>0?Bass:0,style[R.Audio]>0?Volume:0);
+                    switch(scene) {
+                        case 7:
+                            vector(effect.A,style[R.Wind]*.01f,style[R.Train]*.01f,style[R.Petals]*.01f,style[R.Day]);
+                            vector(effect.B,(float)DateTime.Now.TimeOfDay.TotalHours,0,0,0);
+                            break;
+                        case 6:
+                            Solar(style,effect);
+                            vector(effect.B,style[R.Radius]*.01f,style[R.East]*.01f,style[R.North]*.01f,style[R.Distance]*.01f);
+                            break;
+                        case 5: vector(effect.A,style[R.Dye]*.01f,style[R.ColorMode],0,0); break;
+                        case 4: vector(effect.A,style[R.Pulse]*.01f,0,0,0); break;
+                        case 3: vector(effect.A,style[R.Mountain]*.01f,style[R.Camera]*.01f,style[R.Grid]*.01f,style[R.Fog]*.01f); break;
+                    }
+                    if(scene!=6) vector(effect.C,style[R.Glow]*.01f,style[R.Seed],Load,Memory);
+                }
                 Quad();
                 use(0);
-                if(w!=area.Width || h!=area.Height) {
+                if(!WindowRain(style,area,world,time,w,h) && (w!=area.Width || h!=area.Height)) {
                     glBindTexture(3553,2);
                     if(w!=bufferWidth || h!=bufferHeight) {
                         Texture(2,w,h,IntPtr.Zero); bufferWidth=w; bufferHeight=h;
@@ -137,7 +230,7 @@ namespace GlassDesk
                     glCopyTexSubImage2D(3553,0,0,0,0,0,w,h);
                     glViewport(0,0,area.Width,area.Height);
                     glColor4f(1,1,1,1); Quad();
-                } else if(bufferWidth>0) {
+                } else if(bufferWidth>0 && (style[R.Wet]==0 || style[R.Drops]==0 || rainFailed)) {
                     Texture(2,1,1,IntPtr.Zero);
                     bufferWidth=bufferHeight=0;
                 }
@@ -197,7 +290,7 @@ void main(){
         vec3 p=ray*dist;
         vec3 q=p*vec3(1.34,1.52,1.36)+drift;
         float h=p.y+1.68;
-        if(h>1.89) break;
+        if(h>=1.88 || dist>=13.) break;
         float n=billow(q);
         if(position.w>1.5) n+=.042*(field(q*16.1+12.)-.5);
         float density=clamp((n-.48)*2.85+.21-h*.52,0.,1.);

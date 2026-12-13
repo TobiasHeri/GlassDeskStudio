@@ -44,7 +44,9 @@ options.add_argument("--observe",nargs="?",type=int,const=120,default=0,metavar=
 options.add_argument("--ui-only",action="store_true",help="run the window and settings checks independently")
 options.add_argument("--installed",type=Path,help="exercise the MSI test installation on this private desktop")
 options.add_argument("--portable-zip",type=Path,help="use the executable and marker from a portable release archive")
+options.add_argument("--gallery",type=int)
 options.add_argument("--measure",action="store_true")
+options.add_argument("--scene",type=int,choices=list(range(8))+list(range(10,18)),help="measure just one scene at 30 FPS, +10 for rain")
 options.add_argument("--rain-binary",type=Path,help="Alternate local RainBench build for comparison")
 options.add_argument("--rain",action="store_true")
 options.add_argument("--welcome",action="store_true")
@@ -211,11 +213,23 @@ try:
             print("PASS shell recreation, second launch and clean restore",flush=True)
         finally: fixture.close()
         raise SystemExit(0)
+    if args.gallery:
+        rain=run/"RainBench.exe"
+        shutil.copy2(build/rain.name,rain)
+        print("Evidence",run,flush=True)
+        job=start(f"--gallery {args.gallery}",rain)
+        assert wait(job.process,45000)==0, (run/"rain.txt").read_text()
+        print((run/"rain.txt").read_text(),flush=True)
+        finished(job)
+        raise SystemExit(0)
     if args.measure:
         rain=run/"RainBench.exe"
         shutil.copy2(args.rain_binary or build/rain.name,rain)
         print("Evidence",run,flush=True)
-        for scene,fps,quality in [(0,30,1),(1,30,1),(2,30,1),(2,45,1),(2,60,1),(1,30,2),(2,30,2)]:
+        jobs=[(0,30,1),(1,30,1),(2,30,1),(2,45,1),(2,60,1),(1,30,2),(2,30,2),(3,30,1),(4,30,1),(5,30,1),(6,30,1),(7,30,1),(17,30,1),(3,15,0),(4,60,2),(4,120,0)]
+        if args.scene is not None: jobs=[(args.scene,30,1)]
+        elif args.rain_binary: jobs=jobs[:7]
+        for scene,fps,quality in jobs:
             job=start(f"--measure {scene} {fps} {quality}",rain)
             assert wait(job.process,20000)==0
             print((run/"rain.txt").read_text().splitlines()[-1],flush=True)
@@ -270,6 +284,9 @@ try:
                     while time.monotonic()<end and surfaces(shell): time.sleep(.1)
                     assert not surfaces(shell) and visible(shell.icons)
                     print("PASS wallpaper cleanup after owner crash",flush=True)
+                    log=(data/"studio.log").read_text(encoding="utf-8-sig")
+                    assert "Lost wallpaper context" not in log and "Wallpaper swap failed" not in log,log[-850:]
+                    print("PASS no stale GL context on host replacement",flush=True)
             finally: shell.close()
         raise SystemExit(0)
     if args.installed:

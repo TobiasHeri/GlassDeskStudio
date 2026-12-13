@@ -349,6 +349,17 @@ internal static class UiChecks
                         Check("Select wallpaper "+RainStyle.Scenes[scene],state.Displays.Values.Count(v=>v[RainOption.Scene]==scene)==1 &&
                             Descendants(form).OfType<TrackBar>().All(c=>c.AccessibleName!="Character size"));
                     }
+                    var rainy=Descendants(form).OfType<ComboBox>().Single(c=>c.AccessibleName=="Rainy Window");
+                    rainy.SelectedIndex=1;
+                    typeof(ComboBox).GetMethod("OnSelectionChangeCommitted",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).Invoke(rainy,new object[]{EventArgs.Empty});
+                    Application.DoEvents();
+                    Check("Rain exposes drop controls",Descendants(form).Any(c=>c.AccessibleName=="Drop size"));
+                    Check("Sakura hides colour and audio controls",!Descendants(form).Any(c=>c.AccessibleName=="Primary colour" || c.AccessibleName=="React to music"));
+                    var beforeStyle=Settings.Load().Rain.Displays.Values.Single(v=>v[RainOption.Scene]==7);
+                    Descendants(form).OfType<Button>().Single(c=>c.AccessibleName=="New variation").PerformClick();
+                    Application.DoEvents();
+                    var afterStyle=Settings.Load().Rain.Displays.Values.Single(v=>v[RainOption.Scene]==7);
+                    Check("Variation preserves FPS, OLED, quality and rain",new[]{RainOption.Wet,RainOption.Oled,RainOption.Fps,RainOption.Quality,RainOption.Pause}.All(k=>beforeStyle[k]==afterStyle[k]));
                     search.Text="Refraction"; Application.DoEvents();
                     var value=Descendants(form).OfType<NumericUpDown>().Single();
                     int old=(int)value.Value; value.Value=42; Application.DoEvents();

@@ -14,7 +14,8 @@ namespace GlassDesk
     /// </summary>
     internal class ClipWidget : Widget
     {
-        const int Keep = 20, Show = 5;
+        const int Keep = 20;
+        new const int Show = 5;
         readonly List<KeyValuePair<string, DateTime>> items = new List<KeyValuePair<string, DateTime>>();
         string last;
         bool paused;

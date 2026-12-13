@@ -619,27 +619,10 @@ namespace GlassDesk
                 }
                 return;
             }
-            if (false)   // the white rim around the glass was removed (it read as a border)
-            using (var p = Gfx.Round(br, Math.Max(0, r - 0.6f)))
-            using (var lg = new LinearGradientBrush(new PointF(br.X - 1, br.Y - 1), new PointF(br.Right + 1, br.Bottom + 1), Color.White, Color.White))
-            {
-                lg.WrapMode = WrapMode.TileFlipXY;
-                var cb = new ColorBlend(4);
-                int k = T.Dark ? 1 : 0;
-                cb.Colors = new[] { Color.FromArgb(200 - 20 * k, 255, 255, 255), Color.FromArgb(46, 255, 255, 255), Color.FromArgb(34, 255, 255, 255), Color.FromArgb(130 - 20 * k, 255, 255, 255) };
-                cb.Positions = new[] { 0f, 0.35f, 0.7f, 1f };
-                lg.InterpolationColors = cb;
-                using (var pen = new Pen(lg, T.Sf(1.25f))) g.DrawPath(pen, p);
-            }
             // hovering: a soft light along the rim in the accent color
             if (hover > 0.01f)
                 using (var p = Gfx.Round(br, Math.Max(0, r - 0.6f)))
                 using (var pen = new Pen(Color.FromArgb((int)(70 * hover), T.Accent), T.Sf(1.4f))) g.DrawPath(pen, p);
-            // 6. (the white hairline along the top edge was removed with the other white borders)
-            if (false && r < pr.Width / 2 - 2)
-                using (var lg = new LinearGradientBrush(new PointF(pr.X + r, 0), new PointF(pr.Right - r, 0), Color.FromArgb(90, 255, 255, 255), Color.FromArgb(0, 255, 255, 255)))
-                using (var pen = new Pen(lg, 1f))
-                    g.DrawLine(pen, pr.X + r * 0.8f, pr.Y + 1.8f, pr.Right - r, pr.Y + 1.8f);
         }
 
         static Bitmap grainDark, grainLight;

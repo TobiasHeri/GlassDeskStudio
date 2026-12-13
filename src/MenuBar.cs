@@ -163,11 +163,36 @@ namespace GlassDesk
 
         // ---------------------------------------------------------------- drawing
         /// <summary>After a change in Settings: a new height moves the bar, anything else just redraws it.</summary>
-        public void Refresh() { if (Height != H) Place(); else Draw(); }
+        new public void Refresh() { if (Height != H) Place(); else Draw(); }
 
+        // A hover redraw and two other monitors should not reopen the audio device.
+        static int volumeAt,networkAt;
+        static float lastVolume;
+        static bool lastNetwork;
+        static float BarVolume(){
+            int now=Environment.TickCount;
+            if(volumeAt==0 || unchecked((uint)(now-volumeAt))>=600) {
+                bool muted;
+                lastVolume=Sound.Get(out muted);volumeAt=now;
+                if(muted) lastVolume=0;
+            }
+            return lastVolume;
+        }
+        static bool Connected(){
+            int now=Environment.TickCount;
+            if(networkAt==0 || unchecked((uint)(now-networkAt))>=1800) {
+                lastNetwork=System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable();networkAt=now;
+            }
+            return lastNetwork;
+        }
+        internal static Color LoadColor(float load) {
+            return load<.40f ? Color.FromArgb(83,226,158) : load<.70f ? Color.FromArgb(244,206,95)
+                : load<.90f ? Color.FromArgb(255,151,71) : Color.FromArgb(255,99,113);
+        }
         void Draw()
         {
             if (!IsHandleCreated || Width <= 0 || (!Visible && !app.Preview)) return;
+            if (!app.Preview) { app.Stats.SampleLoad(); app.Stats.ReadBattery(); }
             if (!app.Preview && Height != H) { Place(); return; }
             if (S.DockRealBlur && !lite && Look != "black" && unchecked((uint)(Environment.TickCount - liquidAt)) > (S.LowPower ? 3000 : 500) && (app.Preview || Environment.TickCount - canvas.PushedAt > 70 || liquid.Image == null)) UpdateLiquid();
             var bmp = canvas.Ensure(Width, Height);
@@ -220,7 +245,7 @@ namespace GlassDesk
             return surface == "auto" ? (S.DockLook == "light" ? "light" : S.DockLook == "clear" ? "clear" : S.DockLook == "auto" && !app.Theme.Dark ? "light" : "dark") : surface; } }
         bool Dark { get { if (lite) return true; string l = Look; return l == "light" ? false : l == "clear" ? liquid.Image == null || liquid.Brightness < 0.62f : true; } }
 
-        void Paint(Graphics g)
+        new void Paint(Graphics g)
         {
             spots.Clear(); rights.Clear(); tips.Clear();
             bool dark = Dark;
@@ -271,7 +296,7 @@ namespace GlassDesk
                         break;
                     }
                     case "volume": {
-                        bool muted; float vol = app.Preview ? 0.6f : Sound.Get(out muted);
+                        float vol = app.Preview ? 0.6f : BarVolume();
                         if (vol >= 0) rx = Icon(g, rx - 8*k, ink, (gg,r) => Glyph.Speaker(gg,r,ink,vol), delegate { Open("ms-settings:sound"); });
                         break;
                     }
@@ -292,18 +317,18 @@ namespace GlassDesk
                         break;
                     }
                     case "taskmgr": {
-                        rx = Icon(g, rx - 8 * k, ink, (gg, r) => Glyph.Activity(gg, r, ink, app.Stats.Cpu), delegate { TaskMenu(); }, 20, Lang.L("Task Manager"), delegate { Open("taskmgr.exe"); });
+                        rx = Icon(g, rx - 8 * k, ink, (gg, r) => Glyph.Activity(gg, r, LoadColor(app.Stats.Cpu), app.Stats.Cpu), delegate { TaskMenu(); }, 20, Lang.L("Task Manager"), delegate { Open("taskmgr.exe"); });
                         break;
                     }
                     case "wifi": {
-                        rx = Icon(g, rx - 8 * k, ink, (gg, r) => Glyph.Wifi(gg, r, ink, app.Preview || System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable()), delegate { Open("ms-availablenetworks:"); });
+                        rx = Icon(g, rx - 8 * k, ink, (gg, r) => Glyph.Wifi(gg, r, ink, app.Preview || Connected()), delegate { Open("ms-availablenetworks:"); });
                         break;
                     }
                     case "tray": {
                         rx = Tray(g, rx - 14 * k, ink);
                         break;
                     }
-                    case "cpu": rx=Right(g,"CPU "+(int)(app.Stats.Cpu*100)+"%",f,ink,rx-8*k,TaskMenu); break;
+                    case "cpu": rx=Right(g,"CPU "+(int)Math.Round(app.Stats.Cpu*100)+"%",f,LoadColor(app.Stats.Cpu),rx-8*k,TaskMenu); break;
                     case "ram": if(app.Stats.RamTotal>0) rx=Right(g,"RAM "+(int)(100.0*app.Stats.RamUsed/app.Stats.RamTotal)+"%",f,ink,rx-8*k,TaskMenu); break;
                     case "gpu": {
                         float gpu=app.Preview?42:app.GpuForBar();
@@ -528,7 +553,7 @@ namespace GlassDesk
             {
                 switch (part.Trim())
                 {
-                    case "cpu": Ring(g, new PointF(x + 8 * k, cy), st.Cpu, Color.FromArgb(255, 255, 140, 80), (int)Math.Round(st.Cpu * 100) + "%", f); break;
+                    case "cpu": Ring(g, new PointF(x + 8 * k, cy), st.Cpu, LoadColor(st.Cpu), (int)Math.Round(st.Cpu * 100) + "%", f); break;
                     case "ram": Ring(g, new PointF(x + 8 * k, cy), ram, Color.FromArgb(255, 100, 170, 255), (int)Math.Round(ram * 100) + "%", f); break;
                     case "net": using (var b = new SolidBrush(Color.White)) g.DrawString("↓" + DockTiles.Speed(DockTiles.Down), Gfx.F("Segoe UI", 11.5f * k, FontStyle.Regular), b, new PointF(x, cy - 8 * k)); break;
                     case "music":
@@ -542,7 +567,7 @@ namespace GlassDesk
             Spot(isl, delegate { Open("taskmgr.exe"); });
         }
 
-        float Icon(Graphics g, float right, Color ink, Action<Graphics, RectangleF> draw, Action click, int w = 18, string tipText = null, Action right2 = null)
+        new float Icon(Graphics g, float right, Color ink, Action<Graphics, RectangleF> draw, Action click, int w = 18, string tipText = null, Action right2 = null)
         {
             float iw = w * k * hs, ih = 16 * k * hs;
             var r = new RectangleF(right - iw, Height / 2f - ih / 2, iw, ih);
@@ -564,7 +589,7 @@ namespace GlassDesk
             using (var b = new SolidBrush(Color.White)) g.DrawString(text, f, b, new PointF(c.X + r + 6 * k, c.Y - g.MeasureString(text, f).Height / 2));
         }
 
-        float Right(Graphics g, string s, Font f, Color c, float right, Action click)
+        new float Right(Graphics g, string s, Font f, Color c, float right, Action click)
         {
             var sz = g.MeasureString(s, f);
             float x = right - sz.Width;

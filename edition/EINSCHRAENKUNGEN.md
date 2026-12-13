@@ -1,5 +1,15 @@
 # Bekannte Einschränkungen
 
+## Studio 1.9.0
+
+- Rainy Window arbeitet mit den acht integrierten OpenGL-Szenen. Externe Videos, beliebige eigene Bilder, Windows-Diashows und fremde Renderer haben keinen gemeinsamen Zugriff auf diese Textur. Dafür gibt es bisher keinen Overlay-Fallback.
+- Spiel- und Maximierungserkennung betrachten das Vordergrundfenster. Der Bildschirmstatus gilt für die Sitzung. Einzeln per Hardware-Schalter abgeschaltete, weiterhin angemeldete Monitore lassen sich darüber nicht zuverlässig unterscheiden.
+- Bei unterschiedlichen Pausen, Auflösungen oder Bildraten können Simulationen in Panorama oder Synchron auseinanderlaufen. Die Brechung an den Bildschirmrändern verwendet jeweils die eigene Textur. Liquid Fluid simuliert pro Anzeige und löst keine Teilchen über die physische Bildschirmgrenze hinweg. Die Matrix-Qualitätsstufe Eco beschränkt die Ebenen, Ultra bringt dort keinen weiteren Detailgrad. Der OLED-Versatz wirkt bei vorab berechneten Texturen nur begrenzt.
+- Die Platine verwendet CPU und RAM. Es gibt keine Temperatur-, GPU- oder Netzwerksteuerung. Die Monitorvorschau simuliert keine Live-Hardware- oder Audiodaten. Audio setzt einen unterstützten Gleitkomma-Wiedergabe-Endpunkt voraus. Bei einem Wechsel des Standardgeräts kann Aus- und Einschalten nötig sein.
+- Sakura Train kombiniert eine gemalte Landschaft mit Shader-Animationen. Der Nachtmodus nähert beleuchtete Fenster über Farbwerte an. Hochformat zeigt einen Ausschnitt. Die Erdbeleuchtung verwendet ein vereinfachtes Sonnenmodell und eine Näherung für Meeresflächen.
+- CPU-Farben zeigen Last, keine Temperatur oder Hardwaregesundheit. Windows-Task-Manager und Studio können verschiedene Zeitfenster und Berechnungsverfahren verwenden. Im privaten Testdesktop fehlen echte Explorer-AppBar-Reservierungen.
+
+
 ## Anmeldung und Monitore
 
 Die Anmeldeaufgabe hat keine feste Verzögerung. Windows bestimmt den tatsächlichen Startzeitpunkt. Das Wallpaper wartet auf einen geeigneten Explorer-Desktop. Bei gesperrter Aufgabenplanung bleibt der normale Run-Autostart als Rückfalloption. „Alle“ kopiert einmalig auf angeschlossene Monitore. Nach dem Notaus müssen Dock, obere Leiste und Wallpaper bei Bedarf wieder eingeschaltet werden. Der gemeldete Eingabeausfall auf einem anderen PC war auf dem Testdesktop nicht reproduzierbar.

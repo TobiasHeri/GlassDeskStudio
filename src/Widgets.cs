@@ -22,8 +22,13 @@ namespace GlassDesk
         public int Battery = -1; public bool Charging;
         long lastIdle, lastTotal;
 
-        public void Sample()
+        int sampled;
+        bool primed;
+        public void SampleLoad()
         {
+            int now=Environment.TickCount;
+            if(primed && unchecked((uint)(now-sampled))<800) return;
+            sampled=now; primed=true;
             long idle, kernel, user;
             if (Native.IsWindows && Native.GetSystemTimes(out idle, out kernel, out user))
             {
@@ -37,6 +42,16 @@ namespace GlassDesk
 
             ulong t, a;
             if (Native.Memory(out t, out a)) { RamTotal = t; RamUsed = t - a; }
+        }
+
+        public void Sample(bool disks=true)
+        {
+            SampleLoad();
+            if(disks) SampleDrives();
+            ReadBattery();
+        }
+        void SampleDrives()
+        {
             try
             {
                 string root = Path.GetPathRoot(Environment.SystemDirectory);
@@ -68,6 +83,12 @@ namespace GlassDesk
                 if (list.Count > 6) list.RemoveRange(6, list.Count - 6);
                 Drives = list;
             }
+        }
+        int lastBattery;
+        public void ReadBattery(){
+            int now=Environment.TickCount;
+            if(lastBattery!=0 && unchecked((uint)(now-lastBattery))<5000)return;
+            lastBattery=now;
             try
             {
                 var ps = SystemInformation.PowerStatus;
@@ -98,7 +119,7 @@ namespace GlassDesk
         /// The others get Small and Large by zooming.</summary>
         public virtual bool HasLayouts { get { return false; } }
         /// <summary>The size a widget has until you pick one.</summary>
-        protected virtual string DefaultSize { get { return "medium"; } }
+        new protected virtual string DefaultSize { get { return "medium"; } }
         public string SizeKind { get { string s; return HasLayouts && Cfg.WidgetSizes.TryGetValue(Id, out s) ? s : DefaultSize; } }
         protected bool IsSmall { get { return HasLayouts && SizeKind == "small"; } }
         protected bool IsMedium { get { return HasLayouts && SizeKind == "medium"; } }

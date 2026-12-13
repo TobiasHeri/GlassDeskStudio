@@ -57,7 +57,7 @@ namespace GlassDesk
         float Circle { get { return PillH * 0.94f; } }
         RectangleF PillRect { get { float cw = 4 * (Circle + 12 * k); return new RectangleF(0, 0, Width - cw - 4 * k, PillH); } }
         RectangleF BtnRect(int i) { var p = PillRect; float c = Circle; return new RectangleF(p.Right + 14 * k + i * (c + 12 * k), (PillH - c) / 2, c, c); }
-        int Shown { get { return Math.Min(MaxRows, hits.Count); } }
+        new int Shown { get { return Math.Min(MaxRows, hits.Count); } }
         RectangleF PanelRect { get { return new RectangleF(0, PillH + 14 * k, Width, Shown == 0 ? 0 : Shown * RowH + 22 * k + (hits.Count > MaxRows ? 0 : 0)); } }
         RectangleF RowRect(int i) { var p = PanelRect; return new RectangleF(p.X + 10 * k, p.Y + 11 * k + i * RowH, p.Width - 20 * k, RowH); }
 
@@ -298,7 +298,7 @@ namespace GlassDesk
             LiquidSurface.Rim(g, r, rad, dark, k);
         }
 
-        void Paint(Graphics g)
+        new void Paint(Graphics g)
         {
             var pr = PillRect;
             Glass(g, pill, pr, pr.Height / 2, false);

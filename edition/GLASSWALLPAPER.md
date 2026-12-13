@@ -1,5 +1,28 @@
 # GlassWallpaper
 
+## Studio 1.9.0
+
+Wähle **Wallpaper → Bildschirm → Hintergrundtyp**. Bei **Individuell** bleiben Farben, Effekte und Leistungsoptionen pro Bildschirm getrennt. **Alle** überträgt genau einen Wert. **Synchron** teilt den Stil, **Panorama** verwendet den virtuellen Desktop. Ein Wechsel zwischen diesen Modi wählt den jeweils gespeicherten Stil. Die Vorschau läuft mit maximal 15 FPS und endet beim Verlassen der Seite. Die Auswahlliste lädt kleine Standbilder aus dem Renderer.
+
+| Szene | Einstellungen und Verhalten |
+|---|---|
+| Cyber Terrain | Kamerahöhe, Berge, Nebel und Gitter. Der Shader berechnet die Schnittpunkte mit einer bewegten Höhenlandschaft und filtert die Linien nach ihrer Pixeldichte. |
+| Living Circuit Board | Dichte, Signale, Leuchten und neue Struktur. Die Grafikkarte speichert Leiterbahnen, Gruppen und Signalwege pro Ansicht. Optional steuern geglättete CPU- und RAM-Werte die Schaltung. |
+| Liquid Fluid | Wirbel, Zähigkeit, Tinte, vier Farbmodi, automatischer Fluss und Mausimpulse. Zwei wiederverwendete RGBA16F-Texturen enthalten Geschwindigkeit, Farbstoff und abwechselnd Wirbel oder Druck. Je nach Qualität 136, 256 oder 448 Zeilen und 4, 8 oder 14 Druckiterationen. |
+| Realistic Earth | Position, Grösse, Distanz, Wolken, Atmosphäre, Sterne und Parallaxe. Filmisch setzt die Sonne frei. Echtzeit nähert die Sonnenrichtung einmal pro UTC-Minute aus Jahreszeit und Uhrzeit an. Texturen mit 1024 oder 2048 Pixeln Breite bleiben lokal. |
+| Sakura Train | Tag, Sonnenuntergang, Nacht oder lokale Uhrzeit. Wind, Blüten, Zugfrequenz und Mausparallaxe sind einstellbar. Der Zug fährt zwischen den Pausen selbständig durch die Landschaft. |
+| Rainy Window | Unter **Effekte** aktivieren. Stärke, Grösse, Tempo, Unschärfe, Brechung und optional ein langsamer Gewittereffekt. Der Shader liest ausschliesslich das Renderziel des Wallpapers. Ohne Regen entfällt dieser Durchlauf. |
+
+Die Option **Auf Musik reagieren** analysiert lokal die Windows-Wiedergabe in den ersten drei neuen Szenen. Sie ist standardmässig aus. Die Analyse läuft im Wallpaperprozess, verwendet den Wiedergabe-Endpunkt und verwirft die Daten. Der Vorschauprozess öffnet kein zusätzliches Audiogerät. Der Desktop reagiert auf den Bass und die geglättete Lautstärke, aus tiefen, mittleren und hohen Anteilen zusammengefasst. Bei einem Gerätefehler wird der nächste Versuch um 30 Sekunden verzögert.
+
+**Neue Variante** ändert visuelle Parameter. Die bestehenden Profile, die automatische Speicherung und das Rückgängigmachen gelten weiter. **Stil zurücksetzen** stellt die Vorgaben des gewählten Typs samt Effekten wieder her.
+
+**Auto** beginnt ausgewogen. Die Zeitsteuerung wertet jeweils mindestens vier Sekunden aus und verringert bei klar verfehlter Bildrate die Qualität. Erhöhen erfordert fünf gute Zeitfenster. Leistungsmodus und Energiesparen haben Vorrang. Die Zeit wird bei Pausen angehalten. Die Spielpause ist je Anzeige oder für alle wählbar. Das zusätzliche Pausieren bei maximierten Fenstern setzt eine verdeckte Arbeitsfläche auf dem aktiven Bildschirm voraus. Die Windows-Sitzung und der Anzeigezustand werden über Nachrichten überwacht. **OLED-Schonmodus** begrenzt die Helligkeit und verschiebt die Szene, soweit der Shader es unterstützt. Die separate Dimmung greift nach drei Minuten ohne Eingabe. Beides kann das Risiko statischer Bilder reduzieren. Ein Schutz vor Einbrennen ist nicht garantiert.
+
+Die neuen Shader und Bilder sind Ressourcen der EXE. RainHost verwaltet die Bildschirmflächen, die Bildtaktung und gemeinsame Signale. RainRenderer gibt beim Wechsel die vorherigen Programme, Simulationspuffer und grossen Texturen frei. Im Fehlerfall bleibt Matrix als Rückfalloption. Bei fehlendem Regenshader bleibt die Szene ohne Regen sichtbar. Die Vorschau hat einen eigenen Prozess. Studio liest auch die drei älteren Formate der RainStyle-Werte. Vor einem Downgrade sollten die Einstellungen aus einer passenden Sicherung wiederhergestellt werden.
+
+## Bestehende Hintergründe
+
 Über **Anordnung → Individuell** und **Hintergrundtyp** lässt sich für jeden Monitor ein eigener Effekt wählen. Clouds 2 nutzt einen nativen OpenGL-Shader nach Vanta.js mit eigener Rauschtextur. Bei Clouds 2 gelten die bisherigen Grenzen. Die drei Qualitätsstufen begrenzen die interne Bildfläche auf etwa 0,22, 0,64 oder 1,6 Millionen Pixel pro Anzeige. Der Energiesparmodus reduziert die interne Auflösung und begrenzt die Bildrate auf 12 FPS. Die Lizenz ist in LICENSE enthalten.
 
 Für Black Hole sind die Obergrenzen 0,64, 5,2 und 8,4 Millionen Pixel. Black Hole verwendet zwei vorberechnete Schnittpunkte pro Lichtstrahl. Für Panorama werden die Koordinaten im gemeinsamen virtuellen Desktop berechnet. Bei einer Änderung der internen Auflösung, Monitorposition oder Desktopgrösse baut die GPU die Karte neu auf. Die Plasmaanimation verwendet diese Daten bei jedem Frame erneut.
@@ -7,7 +30,7 @@ Für Black Hole sind die Obergrenzen 0,64, 5,2 und 8,4 Millionen Pixel. Black Ho
 ## So richtest du den Regen ein
 
 1. Beende eine bereits laufende Studio-Version über das Infobereich-Symbol. Beende Lively für den Test. Du kannst es installiert lassen.
-2. Starte Studio, öffne die Einstellungen über das Infobereich-Symbol und wähle **Wallpaper** ganz unten in der Navigation. Die Suche findet auch «Zeichensatz» oder «FPS-Limit».
+2. Starte Studio, öffne die Einstellungen über das Infobereich-Symbol und wähle **Wallpaper** unten in der Navigation. Die Suche findet auch «Zeichensatz» oder «FPS-Limit».
 3. Sieh dir die Vorschau an. Wähle den Bildschirm und ein Farbprofil. Schalte **GlassWallpaper aktivieren** ein. **Auf diesem Monitor** nimmt einzelne Anzeigen aus. Neue Anzeigen sind zunächst eingeschlossen.
 4. **Individuell** speichert Stile pro Windows-Gerätekennung. **Synchron** wiederholt das gleiche Muster ab der linken oberen Ecke jeder Anzeige. Bei unterschiedlichen Grössen siehst du einen anderen Ausschnitt. **Panorama** berechnet eine durchgehende Fläche gemäss der Monitoranordnung in Windows. Die letzten beiden Modi teilen einen Stil und rechnen in physischen Pixeln. Beim ersten Wechsel starten sie mit Matrix Classic. Im individuellen Modus wird die Windows-Skalierung berücksichtigt.
 5. Wähle Matrix Classic, Crimson, Neon Purple, Ice Blue, Minimal Dark oder OLED Black. **Wallpaper-Profil speichern** sichert Farben, Bewegung und Leistungsoptionen als Kopie im aktuellen Studio-Profil. Maximal 64 eigene Namen mit je 40 Zeichen. **Stil zurücksetzen** setzt den gewählten Hintergrundtyp auf seine Standardwerte. Der Pfeil neben einem Wert setzt nur diesen zurück. Änderungen werden automatisch gespeichert.
@@ -17,9 +40,9 @@ Für Black Hole sind die Obergrenzen 0,64, 5,2 und 8,4 Millionen Pixel. Black Ho
 
 - Hintergrund, Primär- und Sekundärfarbe sind frei wählbar. Optional folgt die Primärfarbe dem GlassDock-Farbton. Die Regenbogen-Variante erzeugt ihre eigenen Farben. Deckkraft und Helligkeit wirken auf die Zeichen. Der Hintergrund ist deckend. Leuchten beeinflusst den Lichthof.
 - Wähle Katakana und Ziffern, Dezimalzahlen, Binärzeichen, lateinische Zeichen oder Symbole. Geschwindigkeit steuert die Zahl der Zeilen pro Sekunde. Zeichenwechsel steuert die Häufigkeit der Symboländerungen innerhalb einer Spur. Grösse, Dichte, Spaltenabstand, Spurlänge und eine zweite Ebene bestimmen die Bildfülle. Die Maus kann Zeichen verdrängen, ohne Mausklicks abzufangen.
-- Änderungen am Schieberegler werden beim Loslassen übernommen. Die Vorschau zeigt einen kleinen eigenen Ausschnitt mit maximal 24 FPS. Sie erzeugt keinen massstabsgetreuen Monitorverbund.
+- Änderungen am Schieberegler werden beim Loslassen übernommen. Die Vorschau zeigt einen kleinen eigenen Ausschnitt mit maximal 15 FPS. Sie erzeugt keinen massstabsgetreuen Monitorverbund.
 - Das Limit liegt bei 5 bis 144 FPS. Es ist eine Obergrenze. Energiesparen oder Studios LowPower begrenzen auf maximal 12 FPS und eine Ebene. Beginne auf dem Laptop mit 20 bis 30 FPS und einer Ebene.
-- **Spielpause** berücksichtigt die aktive Vollbildanwendung und Spiele aus bekannten Installationspfaden. Standardmässig pausiert die Ausgabe auf dem betroffenen Monitor. «Alle Monitore» auf einem aktiven Bildschirm pausiert alle Ausgaben. «Nie» deaktiviert die lokale Regel. Beim Fortsetzen steigt das Bild wieder auf der gemeinsamen Zeitachse ein. Spiele ausserhalb bekannter Ordner und verdeckte Vollbildfenster werden nicht sicher erkannt.
+- **Spielpause** berücksichtigt die aktive Vollbildanwendung und Spiele aus bekannten Installationspfaden. Standardmässig pausiert die Ausgabe auf dem betroffenen Monitor. «Alle Monitore» auf einem aktiven Bildschirm pausiert alle Ausgaben. «Nie» deaktiviert die lokale Regel. Jede Anzeige hält ihre Animationszeit während einer Pause an. Spiele ausserhalb bekannter Ordner und verdeckte Vollbildfenster werden nicht sicher erkannt.
 - Bei fehlendem Hintergrund zuerst Lively beenden und den Monitor-Schalter prüfen. Bei Grafikproblemen im Studio-Datenordner `studio.log` ansehen. Nach drei aufeinanderfolgenden Renderfehlern endet der Hilfsprozess. Den Schalter aus- und wieder einschalten, um ihn neu zu starten. Bleibt die Shell-Struktur unbekannt, wartet das Modul auf eine passende Struktur. Ein freies Vordergrundfenster dient nie als Ersatz.
 
 ## Aufbau und Herkunft

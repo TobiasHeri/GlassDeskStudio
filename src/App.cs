@@ -1157,7 +1157,7 @@ namespace GlassDesk
             if (!Paused && !hiddenByUser && NeedsBin) CheckRecycleBin();
             bool dockStats = System.Linq.Enumerable.Any(docks.Values, d => d.WantsStats);
             if (Paused || (hiddenByUser || !system.Visible) && !dockStats) return;
-            Stats.Sample();
+            Stats.Sample(system.Visible && !hiddenByUser);
             if (system.Visible && !hiddenByUser) system.Redraw();
         }
 
@@ -1546,11 +1546,9 @@ namespace GlassDesk
 
             m.Items.Add(new ToolStripSeparator());
             m.Items.Add(Lang.L("Exit GlassDesk"), null, delegate { Exit(); });
-            var old = tray.ContextMenuStrip;
             var previous = tray.ContextMenuStrip;
             tray.ContextMenuStrip = m;
             if (previous != null) { var font = previous.Font; previous.Dispose(); font.Dispose(); }
-            if (old != null) old.Dispose();
         }
 
         public void ShowWidgetMenu(Widget w)

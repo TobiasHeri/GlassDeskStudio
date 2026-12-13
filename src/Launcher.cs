@@ -242,7 +242,7 @@ namespace GlassDesk
         readonly List<DesktopItem> shown = new List<DesktopItem>();
         readonly HashSet<DesktopItem> appSet = new HashSet<DesktopItem>();
         int filter;                       // 0 everything, 1 desktop, 2 apps, 3 widgets
-        int pressIndex = -1; Point pressAt; bool dragging, hotChip;
+        int pressIndex = -1; Point pressAt; bool dragging;
         int[] chipCount = new int[4];
         string query = "";
         int sel, hot = -1, scroll;
@@ -676,7 +676,7 @@ namespace GlassDesk
             e.Handled = true; e.SuppressKeyPress = e.KeyCode != Keys.V || e.Control;
         }
 
-        void Move(int d)
+        new void Move(int d)
         {
             if (Count == 0) return;
             sel = Math.Max(0, Math.Min(Count - 1, sel + d));

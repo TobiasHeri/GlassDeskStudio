@@ -31,12 +31,15 @@ namespace GlassDesk
         [DllImport(GL)] static extern void glDrawArrays(int mode,int first,int count);
 
         struct Vertex { public float U,V; public uint Color; public float X,Y,Z; }
-        readonly Vertex[] mesh=new Vertex[4096*4];
+        Vertex[] mesh;
         GCHandle pin;
         int count,alphabet=-1,glow=-1,glyphs;
         IntPtr hwnd,dc,rc;
         public string Driver;
         public int Quads;
+        public bool Dim;
+        int exposure;
+        float shiftX,shiftY;
         public RainRenderer(IntPtr window)
         {
             hwnd=window;
@@ -48,8 +51,6 @@ namespace GlassDesk
                 rc=wglCreateContext(dc);
                 if(rc==IntPtr.Zero || !wglMakeCurrent(dc,rc)) throw new InvalidOperationException("Wallpaper GL context");
                 Driver=Marshal.PtrToStringAnsi(glGetString(0x1F01));
-                pin=GCHandle.Alloc(mesh,GCHandleType.Pinned);
-                glInterleavedArrays(0x2A29,0,pin.AddrOfPinnedObject()); // T2F_C4UB_V3F
                 glEnable(3553); glEnable(3042); glBlendFunc(770,771);
                 glTexParameteri(3553,10241,9729); glTexParameteri(3553,10240,9729);
             } catch { Dispose(); throw; }
@@ -101,10 +102,10 @@ namespace GlassDesk
         void Flush() { if(count>0) { glDrawArrays(7,0,count); Quads+=count/4; count=0; } }
         void Glyph(int id,float x,float y,float w,float h,uint c) {
             float u=id%8*.125f,v=id/8*.125f;
-            mesh[count++]=new Vertex{U=u,V=v,X=x,Y=y,Color=c};
-            mesh[count++]=new Vertex{U=u+.125f,V=v,X=x+w,Y=y,Color=c};
-            mesh[count++]=new Vertex{U=u+.125f,V=v+.125f,X=x+w,Y=y-h,Color=c};
-            mesh[count++]=new Vertex{U=u,V=v+.125f,X=x,Y=y-h,Color=c};
+            mesh[count++]=new Vertex{Z=0,U=u,V=v,X=x,Y=y,Color=c};
+            mesh[count++]=new Vertex{Z=0,U=u+.125f,V=v,X=x+w,Y=y,Color=c};
+            mesh[count++]=new Vertex{Z=0,U=u+.125f,V=v+.125f,X=x+w,Y=y-h,Color=c};
+            mesh[count++]=new Vertex{Z=0,U=u,V=v+.125f,X=x,Y=y-h,Color=c};
             if(count==mesh.Length) Flush();
         }
         static int Channel(int a,int b,float t,float bright) {
@@ -114,9 +115,9 @@ namespace GlassDesk
         int cachedLength, cachedGradient, cachedA, cachedB, cachedBrightness, cachedOpacity;
         void UpdatePalette(RainStyle s,int length,int gradient,int a,int b) {
             if(length==cachedLength && gradient==cachedGradient && a==cachedA && b==cachedB &&
-                cachedBrightness==s[R.Brightness] && cachedOpacity==s[R.Opacity]) return;
+                cachedBrightness==exposure && cachedOpacity==s[R.Opacity]) return;
             cachedLength=length; cachedGradient=gradient; cachedA=a; cachedB=b;
-            cachedOpacity=s[R.Opacity]; cachedBrightness=s[R.Brightness];
+            cachedOpacity=s[R.Opacity]; cachedBrightness=exposure;
             float opacity=cachedOpacity*2.55f, bright=cachedBrightness*.01f;
             for(int j=0;j<length;j++) {
                 float f=j/(float)(length-1), t=gradient==0?0:f;
@@ -128,21 +129,45 @@ namespace GlassDesk
         {
             if(area.Width<=0 || area.Height<=0) return;
             if(!wglMakeCurrent(dc,rc)) throw new InvalidOperationException("Lost wallpaper context");
-            if(s[R.Scene]!=0 && DrawScene(s,area,world,seconds,low)) {
+            bool protect=s[R.Oled]!=0;
+            exposure=Dim?Math.Min(52,s[R.Brightness]/2):protect?Math.Min(85,s[R.Brightness]):s[R.Brightness];
+            shiftX=protect?(float)Math.Sin(seconds*.028)*2:0;
+            shiftY=protect?(float)Math.Sin(seconds*.037)*2:0;
+            if(previous!=s[R.Scene]) {
+                if(previous>0 && s[R.Scene]==0 && bufferWidth>0){
+                    Texture(2,1,1,IntPtr.Zero);glBindTexture(3553,0);bufferWidth=bufferHeight=0;
+                }
+                if(previous==0 && pin.IsAllocated) { pin.Free(); mesh=null; }
+                if(previous>=6) { Texture(7,1,1,IntPtr.Zero); artworkWidth=0; glBindTexture(3553,0); }
+                if(previous==5) ReleaseFlow();
+                if(previous==4) { Texture(4,1,1,IntPtr.Zero); boardSize=Size.Empty; glBindTexture(3553,0); }
+                if(previous==2) { Texture(3,1,1,IntPtr.Zero); cachedBuffer=Size.Empty; glBindTexture(3553,0); }
+                if(previous>0 && effects[previous]!=null) {
+                    Proc<One>("DeleteProgram")(effects[previous].Id); effects[previous]=null;
+                }
+                previous=s[R.Scene];
+            }
+            if(s[R.Scene]!=0 && DrawScene(s,area,world,seconds,low,mouse)) {
                 Quads=0;
                 if(beforeSwap!=null) beforeSwap();
                 if(!SwapBuffers(dc)) throw new InvalidOperationException("Wallpaper swap failed");
                 return;
             }
+            if(mesh==null) {
+                mesh=new Vertex[4096*4];
+                pin=GCHandle.Alloc(mesh,GCHandleType.Pinned);
+                glInterleavedArrays(0x2A29,0,pin.AddrOfPinnedObject());
+            }
             Atlas(s[R.Alphabet],s[R.Glow]);
             glViewport(0,0,area.Width,area.Height);
             int bg=s.Colors[0],a=s[R.Tint]==1?tint:s.Colors[1],b=s.Colors[2];
-            glClearColor((bg>>16)/255f,((bg>>8)&255)/255f,(bg&255)/255f,1);
+            float background=(protect || Dim)?exposure/25500f:1/255f;
+            glClearColor((bg>>16)*background,((bg>>8)&255)*background,(bg&255)*background,1);
             glClear(16384); Quads=0;
             int length=s[R.Trail],gradient=s[R.Gradient];
             UpdatePalette(s,length,gradient,a,b);
             float sx=2f/area.Width,sy=2f/area.Height;
-            int layers=low || s[R.Eco]>0?1:1+s[R.Depth];
+            int layers=low || s[R.Quality]==0 || s[R.Eco]>0?1:1+s[R.Depth];
             for(int layer=layers-1;layer>=0;layer--) {
                 float cell=Math.Max(7,s[R.Size]*scale*(layer==0?1:.72f)), step=cell+s[R.Gap]*scale;
                 int rows=(int)Math.Ceiling(world.Height/cell);
@@ -159,7 +184,7 @@ namespace GlassDesk
                     uint rainbow=0;
                     if(gradient==2) {
                         double q=seconds*.8+col*.023;
-                        float factor=s[R.Brightness]*.01f;
+                        float factor=exposure*.01f;
                         rainbow=(uint)(Math.Min(255,(int)(factor*(128+127*Math.Cos(q))))|
                             (Math.Min(255,(int)(factor*(128+127*Math.Cos(q+2.1))))<<8)|
                             (Math.Min(255,(int)(factor*(128+127*Math.Cos(q+4.2))))<<16));
@@ -177,11 +202,14 @@ namespace GlassDesk
                         if(layer!=0) c=(c&0xffffff)|(((c>>24)/3)<<24);
                         if(c<0x01000000) continue;
                         int glyph=(int)(Mix(seed+(uint)row*701+shift+(uint)(phase/period)*293)%glyphs);
-                        Glyph(glyph,-1+(dx-cell*.24f)*sx,1-(y-cell*.24f)*sy,cell*1.48f*sx,cell*1.48f*sy,c);
+                        Glyph(glyph,-1+(dx-cell*.24f+shiftX)*sx,1-(y-cell*.24f+shiftY)*sy,cell*1.48f*sx,cell*1.48f*sy,c);
                     }
                 }
             }
             Flush();
+            if(!WindowRain(s,area,world,seconds,area.Width,area.Height) && bufferWidth>0){
+                Texture(2,1,1,IntPtr.Zero);glBindTexture(3553,0);bufferWidth=bufferHeight=0;
+            }
             if(beforeSwap!=null) beforeSwap();
             if(!SwapBuffers(dc)) throw new InvalidOperationException("Wallpaper swap failed");
         }

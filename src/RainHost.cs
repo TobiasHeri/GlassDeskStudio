@@ -20,7 +20,7 @@ namespace GlassDesk
             if(preview==IntPtr.Zero && !settings.Rain.Enabled) { Dispose(); return; }
             if(child!=null && !child.HasExited) { reload.Set(); return; }
             Dispose();
-            int pid=Process.GetCurrentProcess().Id;
+            int pid; using(var self=Process.GetCurrentProcess()) pid=self.Id;
             string name=Signal(pid)+"."+Guid.NewGuid().ToString("N");
             reload=new EventWaitHandle(false,EventResetMode.AutoReset,name);
             stop=new EventWaitHandle(false,EventResetMode.ManualReset,name+".stop");
@@ -48,8 +48,10 @@ namespace GlassDesk
                 using(var stop=EventWaitHandle.OpenExisting(args[2]+".stop"))
                 using(var host=new RainHost()) {
                     Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+                    using(var notifications=new WallpaperPower(value=>host.asleep=value)) {
                     if(args.Length==5) host.Preview(parent,reload,stop,new IntPtr(long.Parse(args[3])),args[4]);
                     else host.Loop(parent,reload,stop);
+                    }
                 }
                 return 0;
             } catch(Exception ex) { Program.Log(ex); return 1; }
@@ -114,8 +116,26 @@ namespace GlassDesk
             public Rectangle Area,ScreenBounds;
             public Size World;
             public float Scale;
-            public double Next;
-            public bool Paused;
+            public double Next,Time,Last,Period,RenderSeconds;
+            public int Frames,Good;
+            public void Step(double now) {
+                if(Last>0) Time+=Math.Min(.25,now-Last);
+                Last=now;
+            }
+            public void Tune(double now,double elapsed,int rate){
+                if(Style[RainOption.Quality]!=3){ Period=0; return; }
+                if(Period==0){ Period=now; Frames=0; RenderSeconds=0; }
+                Frames++; RenderSeconds+=elapsed;
+                if(now-Period<4) return;
+                double fill=Frames/(rate*(now-Period));
+                if(fill<.91 || RenderSeconds/Frames>.85/rate){
+                    Renderer.AutoLevel=Math.Max(0,Renderer.AutoLevel-1); Good=0;
+                }else if(fill>.986 && RenderSeconds/Frames<.42/rate) {
+                    if(++Good>=5){Renderer.AutoLevel=Math.Min(2,Renderer.AutoLevel+1);Good=0;}
+                }else Good=0;
+                Period=0;
+            }
+            public bool Paused,Detached;
             public void Attach(IntPtr host,IntPtr after,bool preview=false)
             {
                 Point p=ScreenBounds.Location;
@@ -130,6 +150,7 @@ namespace GlassDesk
                     throw new InvalidOperationException("Wallpaper positioning failed");
             }
             protected override void WndProc(ref Message m) {
+                if(m.Msg==2 || m.Msg==0x82) Detached=true;
                 if(m.Msg==0x84) { m.Result=new IntPtr(-1); return; }
                 if(m.Msg==0x14) { m.Result=new IntPtr(1); return; }
                 base.WndProc(ref m);
@@ -165,14 +186,50 @@ namespace GlassDesk
         {
             return busy && (mode==2 || (mode==1 && active.IntersectsWith(monitor)));
         }
+        [DllImport("user32")] static extern bool GetLastInputInfo(ref InputInfo last);
+        [StructLayout(LayoutKind.Sequential)] struct InputInfo {public uint Size,Tick;}
+        readonly Sound.PlaybackLevels sound=new Sound.PlaybackLevels();
+        readonly SysStats meters=new SysStats();
+        double nextMeters;
+        bool idle;
+        internal bool asleep;
+        void Inputs(double now){
+            bool audio=false,meter=false,dim=false;
+            foreach(var v in views){
+                if(v.Paused) continue;
+                int scene=v.Style[RainOption.Scene];
+                audio|=scene>=3 && scene<=5 && v.Style[RainOption.Audio]!=0;
+                meter|=scene==4 && v.Style[RainOption.SystemLoad]!=0;
+                dim|=v.Style[RainOption.Dim]!=0;
+            }
+            sound.Update(audio,now);
+            if(now<nextMeters)return;
+            nextMeters=now+1;
+            var last=new InputInfo{Size=8};
+            idle=dim && GetLastInputInfo(ref last) && unchecked((uint)Environment.TickCount-last.Tick)>180000;
+            if(meter) meters.SampleLoad();
+            foreach(var v in views){
+                bool reactive=v.Style[RainOption.SystemLoad]>0 && meter;
+                v.Renderer.Load=reactive?.55f*v.Renderer.Load+.45f*meters.Cpu:0;
+                v.Renderer.Memory=reactive && meters.RamTotal>0?(float)meters.RamUsed/meters.RamTotal:0;
+                v.Renderer.Dim=idle && v.Style[RainOption.Dim]>0;
+            }
+        }
         void CheckForeground()
         {
             var fg=DockNative.GetForegroundWindow();
             bool busy=DockNative.FullscreenInFront() || DockNative.GameInFront();
             Rectangle focus=Screen.FromHandle(fg).Bounds;
             bool global=busy && views.Exists(v=>v.Style[RainOption.Pause]==2);
-            foreach(var v in views) v.Paused=global || ShouldPause(v.Style[RainOption.Pause],busy,focus,v.ScreenBounds);
+            bool zoomed=DockNative.IsZoomed(fg) && !DockNative.IsIconic(fg);
+            foreach(var v in views) {
+                v.Paused=asleep || global || ShouldPause(v.Style[RainOption.Pause],busy,focus,v.ScreenBounds)
+                    || (v.Style[RainOption.MaxPause]!=0 && zoomed && focus==v.ScreenBounds &&
+                        DockNative.Bounds(fg).Contains(Screen.FromHandle(fg).WorkingArea));
+                if(v.Paused){v.Last=v.Next=v.Period=0;v.Good=0;}
+            }
         }
+        [DllImport("user32")] static extern IntPtr GetAncestor(IntPtr h,int flags);
         [DllImport("user32")] static extern bool GetClientRect(IntPtr window,out Rectangle size);
         void ReadSettings()
         {
@@ -210,8 +267,9 @@ namespace GlassDesk
                     }
                     Rectangle size;
                     if(!GetClientRect(panel,out size)) break;
-                    if(size.Width<2 || size.Height<2 || !IsWindowVisible(panel)) { stop.WaitOne(120); continue; }
-                    var box=v.Style[RainOption.Scene]==1?FitPreview(size.Size,display):size;
+                    if(v.Detached) break;
+                    if(asleep || DockNative.IsIconic(GetAncestor(panel,2)) || size.Width<2 || size.Height<2 || !IsWindowVisible(panel)) { v.Last=0; stop.WaitOne(320); continue; }
+                    var box=v.Style[RainOption.Scene]!=0?FitPreview(size.Size,display):size;
                     size=new Rectangle(Point.Empty,box.Size);
                     if(v.Renderer==null) {
                         v.Area=size;
@@ -224,8 +282,9 @@ namespace GlassDesk
                     }
                     Point mouse=Cursor.Position;
                     ScreenToClient(v.Handle,ref mouse);
-                    v.Renderer.Frame(v.Style,tint,size,size.Size,1,clock.Elapsed.TotalSeconds,mouse,settings.LowPower);
-                    stop.WaitOne(1000/Math.Min(24,v.Style.Rate(settings.LowPower)));
+                    v.Step(clock.Elapsed.TotalSeconds);
+                    v.Renderer.Frame(v.Style,tint,size,size.Size,1,v.Time,mouse,settings.LowPower);
+                    stop.WaitOne(1000/Math.Min(15,v.Style.Rate(settings.LowPower)));
                 }
             }
         }
@@ -250,6 +309,9 @@ namespace GlassDesk
                     check=focus=0;
                 }
                 try {
+                    // Explorer can destroy its child HWNDs between the slower shell checks.
+                    // Rebuild on the render thread before binding any obsolete device context.
+                    if(views.Count>0 && views.Exists(v=>v.Detached || v.Handle==Zero)) { Dispose(); check=focus=0; }
                     if(now>=check) {
                         if(owner.HasExited) break;
                         check=now+1;
@@ -268,14 +330,22 @@ namespace GlassDesk
                         }
                     }
                     if(now>=focus) { CheckForeground(); focus=now+.35; }
-                    double deadline=now+.1;
+                    Inputs(now);
+                    double deadline=Math.Min(focus,now+.32);
                     foreach(var v in views) {
                         if(v.Paused) continue;
                         if(now>=v.Next) {
+                            if(v.Detached || v.Handle==Zero || GetParent(v.Handle)!=parent) {
+                                v.Detached=true; deadline=now; break;
+                            }
                             Point mouse=v.Style[RainOption.Mouse]==1?Cursor.Position:Point.Empty;
                             var bounds=v.ScreenBounds;
                             mouse.Offset(-bounds.X,-bounds.Y);
-                            v.Renderer.Frame(v.Style,tint,v.Area,SceneWorld(settings.Rain.Mode,v.Style[RainOption.Scene],v.World,v.ScreenBounds.Size),v.Scale,now,mouse,settings.LowPower);
+                            v.Step(now);
+                            v.Renderer.Bass=sound.Bass; v.Renderer.Volume=sound.Volume;
+                            double started=clock.Elapsed.TotalSeconds;
+                            v.Renderer.Frame(v.Style,tint,v.Area,SceneWorld(settings.Rain.Mode,v.Style[RainOption.Scene],v.World,bounds.Size),v.Scale,v.Time,mouse,settings.LowPower);
+                            v.Tune(now,clock.Elapsed.TotalSeconds-started,v.Style.Rate(settings.LowPower));
                             if(!firstFrame) {
                                 firstFrame=true;
                                 StudioStorage.Log("GlassWallpaper first frame after "+clock.ElapsedMilliseconds+" ms");
@@ -289,6 +359,12 @@ namespace GlassDesk
                     if(views.Count>0) failures=0;
                     pacer.Wait(deadline-clock.Elapsed.TotalSeconds);
                 } catch(Exception ex) {
+                    // A shell replacement can race the bind/swap. A genuine GL error with a
+                    // live parent retains the bounded retry budget and the complete exception.
+                    if(views.Exists(v=>v.Renderer!=null && (v.Detached || v.Handle==Zero || GetParent(v.Handle)!=parent))){
+                        StudioStorage.Log("Wallpaper host removed during frame, reconnecting");
+                        Dispose(); check=focus=0; stop.WaitOne(120); continue;
+                    }
                     Program.Log(ex); Dispose();
                     if(++failures>=3) throw;
                     check=0; stop.WaitOne(500);
@@ -296,6 +372,7 @@ namespace GlassDesk
             }
         }
         public void Dispose() {
+            sound.Dispose();
             foreach(var v in views) v.Dispose();
             views.Clear(); parent=after=worker=Zero;
         }

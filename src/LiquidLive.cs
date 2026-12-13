@@ -20,7 +20,7 @@ namespace GlassDesk
         public float Saturation = 1.4f, Exposure = 1f;
         float lastSaturation, lastExposure, bend2 = 1f;
         int w, h; float radius;              // the map was made for this size
-        float[] mapX, mapY, mapR, mapB;      // where each pixel looks (middle, red and blue for the rim rainbow)
+        int[] mapG, mapR, mapB;      // where each pixel looks (middle, red and blue for the rim rainbow)
         byte[] mapA;                         // inside the shape (anti-aliased edge)
         float[] mapL;                        // extra light near the rim
 
@@ -85,9 +85,9 @@ namespace GlassDesk
                         int i = y * W + x;
                         byte a = mapA[i];
                         if (a == 0) { outp[i] = 0; continue; }
-                        int cR = Sample(px, BW, BH, mapR[i * 2] + M, mapR[i * 2 + 1] + M) >> 16 & 255;
-                        int cg = Sample(px, BW, BH, mapX[i] + M, mapY[i] + M);
-                        int cB = Sample(px, BW, BH, mapB[i * 2] + M, mapB[i * 2 + 1] + M) & 255;
+                        int cR = px[mapR[i]] >> 16 & 255;
+                        int cg = px[mapG[i]];
+                        int cB = px[mapB[i]] & 255;
                         float r = cR, gg = cg >> 8 & 255, b = cB;
                         // richer colors (saturation 1.4)
                         float l = 0.299f * r + 0.587f * gg + 0.114f * b;
@@ -101,7 +101,7 @@ namespace GlassDesk
                 Brightness = lum / (float)Math.Max(1, W * H) / 255f;
                 if (Image == null || Image.Width != W || Image.Height != H) { if (Image != null) Image.Dispose(); Image = new Bitmap(W, H, PixelFormat.Format32bppPArgb); }
                 var bd = Image.LockBits(new Rectangle(0, 0, W, H), ImageLockMode.WriteOnly, PixelFormat.Format32bppPArgb);
-                try { for (int y = 0; y < H; y++) Marshal.Copy(outp, y * W, bd.Scan0 + y * bd.Stride, W); }
+                try { if(bd.Stride==W*4) Marshal.Copy(outp,0,bd.Scan0,W*H); else for (int y = 0; y < H; y++) Marshal.Copy(outp, y * W, bd.Scan0 + y * bd.Stride, W); }
                 finally { Image.UnlockBits(bd); }
             }
             return true;
@@ -117,16 +117,16 @@ namespace GlassDesk
         {
 
             var bd = b.LockBits(new Rectangle(0, 0, b.Width, b.Height), ImageLockMode.ReadOnly, PixelFormat.Format32bppRgb);
-            try { for (int y = 0; y < b.Height; y++) Marshal.Copy(bd.Scan0 + y * bd.Stride, px, y * b.Width, b.Width); }
+            try { if(bd.Stride==b.Width*4) Marshal.Copy(bd.Scan0,px,0,px.Length); else for (int y = 0; y < b.Height; y++) Marshal.Copy(bd.Scan0 + y * bd.Stride, px, y * b.Width, b.Width); }
             finally { b.UnlockBits(bd); }
         }
 
-        static int Sample(int[] px, int w, int h, float x, float y)
+        static int SampleIndex(int w, int h, float x, float y)
         {
             int ix = (int)x, iy = (int)y;
             if (ix < 0) ix = 0; else if (ix >= w) ix = w - 1;
             if (iy < 0) iy = 0; else if (iy >= h) iy = h - 1;
-            return px[iy * w + ix];
+            return iy * w + ix;
         }
 
         /// <summary>A fast blur (running sums), horizontal then vertical.</summary>
@@ -165,7 +165,7 @@ namespace GlassDesk
         {
             w = W; h = H; radius = R;
             int n = W * H;
-            mapX = new float[n]; mapY = new float[n]; mapR = new float[n * 2]; mapB = new float[n * 2]; mapA = new byte[n]; mapL = new float[n];
+            mapG = new int[n]; mapR = new int[n]; mapB = new int[n]; mapA = new byte[n]; mapL = new float[n];
             R = Math.Min(R, Math.Min(W, H) / 2f);
             float band = Math.Max(3f, Math.Min(Math.Min(W, H) * 0.42f, R * 1.1f + 2));
             for (int y = 0; y < H; y++)
@@ -190,9 +190,11 @@ namespace GlassDesk
                     mapA[i] = (byte)(a * 255);
                     float tt = Math.Max(0f, 1f - d / band);          // 0 in the middle, 1 at the edge
                     float off = band * 0.95f * tt * tt * tt * Bend;   // how far outward it looks
-                    mapX[i] = px + nx * off; mapY[i] = py + ny * off;
-                    mapR[i * 2] = px + nx * off * 1.12f; mapR[i * 2 + 1] = py + ny * off * 1.12f;
-                    mapB[i * 2] = px + nx * off * 0.86f; mapB[i * 2 + 1] = py + ny * off * 0.86f;
+                    // Geometry and margin stay fixed between frames. Store clamped pixel indices once.
+                    int bw=W+2*M,bh=H+2*M;
+                    mapG[i]=SampleIndex(bw,bh,px+nx*off+M,py+ny*off+M);
+                    mapR[i]=SampleIndex(bw,bh,px+nx*off*1.12f+M,py+ny*off*1.12f+M);
+                    mapB[i]=SampleIndex(bw,bh,px+nx*off*.86f+M,py+ny*off*.86f+M);
                     // brighter toward the top-left rim, where light falls on it
                     float facing = Math.Max(0f, -0.6f * nx - 0.8f * ny);
                     mapL[i] = tt * tt * (0.10f + 0.22f * facing);
@@ -274,6 +276,7 @@ namespace GlassDesk
             if (Image != null) { Image.Dispose(); Image = null; }
             if (sampling != null) { sampling.Dispose(); sampling = null; }
             input = scratch = output = null;
+            mapG=mapR=mapB=null; mapA=null; mapL=null; w=h=0;
         }
     }
 
@@ -310,6 +313,7 @@ namespace GlassDesk
 
         public int PushedAt; public Point PushedTo; public byte PushedAlpha = 255;
         bool? inCapture;           // does a screen copy include this window? (it depends on the Windows version)
+        bool[] known;
         int[] px, mine; float[] sr, sg, sb, sw, tmp;
 
         /// <summary>A copy of the screen around this window may contain the window itself (newer Windows copies
@@ -354,7 +358,7 @@ namespace GlassDesk
                 int q = 4, gw = (W + q - 1) / q, gh = (H + q - 1) / q, gn = gw * gh;
                 if (sr == null || sr.Length < gn) { sr = new float[gn]; sg = new float[gn]; sb = new float[gn]; sw = new float[gn]; tmp = new float[gn]; }
                 Array.Clear(sr, 0, gn); Array.Clear(sg, 0, gn); Array.Clear(sb, 0, gn); Array.Clear(sw, 0, gn);
-                var known = new bool[W * H];
+                if(known==null || known.Length<W*H) known=new bool[W*H]; else Array.Clear(known,0,W*H);
                 for (int y = 0; y < H; y++)
                 {
                     int sy = capRect.Y + y;

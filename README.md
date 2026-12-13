@@ -4,7 +4,7 @@
 
 [**Windows-Installer herunterladen (.msi)**](https://github.com/TobiasHeri/GlassDeskStudio/releases/latest/download/GlassDeskStudio.msi) · [**Portable ZIP**](https://github.com/TobiasHeri/GlassDeskStudio/releases/latest/download/GlassDeskStudio-portable.zip) · [Alle Versionen und Prüfsummen](https://github.com/TobiasHeri/GlassDeskStudio/releases)
 
-Ein Glas-Dock für mehrere Bildschirme, eine anpassbare obere Leiste und die animierten Hintergründe Matrix Rain, Clouds 2 und Black Hole. Für den Einstieg lade den Installer herunter, öffne ihn und starte **GlassDesk Studio** über das Startmenü. Ein zweiter Start öffnet die Einstellungen. Der Download ist unsigniert. Bei Problemen mit der Taskleiste stellt **Strg + Alt + X** den Desktop wieder her.
+Ein Glas-Dock für mehrere Bildschirme, eine anpassbare obere Leiste und acht animierte Hintergründe von Matrix Rain bis Sakura Train. Für den Einstieg lade den Installer herunter, öffne ihn und starte **GlassDesk Studio** über das Startmenü. Ein zweiter Start öffnet die Einstellungen. Der Download ist unsigniert. Bei Problemen mit der Taskleiste stellt **Strg + Alt + X** den Desktop wieder her.
 
 **English** · Download the Windows installer above or extract the portable ZIP and run `GlassDeskStudio.exe`. Launch again to open settings. Select English under General. This is an unsigned Windows 11 test build. Press **Ctrl + Alt + X** to restore the desktop. To quit, choose **Diagnostics → Exit Studio**.
 
@@ -21,7 +21,21 @@ Vorhandene Einstellungen und Sicherungskopien überspringen den Assistenten. Wer
 
 **English** · Choose your style, taskbar shortcuts and displays on first launch. Existing profiles skip setup. To upgrade from 1.2.1 or earlier, download the new release once. From 1.3.0, use **General → Update manager → Check for updates**. Automatic checks are optional. Installation requires confirmation.
 
-**Studio 1.8.4** · Öffne die EXE erneut, um die Einstellungen auf dem Bildschirm am Mauszeiger aufzurufen. Der Startknopf nutzt nach Möglichkeit den Monitor des angeklickten Docks.
+### Neu in 1.9.0
+
+Öffne **Wallpaper → Bildschirm → Hintergrundtyp**. Für verschiedene Szenen je Bildschirm wählst du unter **Anordnung** die Option **Individuell**. **Rainy Window** unter **Effekte** legt Tropfen über jede der acht Szenen. Die Bilder hier stammen aus dem Renderer.
+
+| Cyber Terrain | Living Circuit Board | Liquid Fluid |
+|---|---|---|
+| ![Gelände](assets/wallpapers/thumb3.jpg) | ![Platine](assets/wallpapers/thumb4.jpg) | ![Tinte](assets/wallpapers/thumb5.jpg) |
+
+| Realistic Earth | Sakura Train |
+|---|---|
+| ![Erde](assets/wallpapers/thumb6.jpg) | ![Kirschblüten](assets/wallpapers/thumb7.jpg) |
+
+[Bedienung und Technik](edition/GLASSWALLPAPER.md) · [Messwerte und Fehlerliste](edition/TESTBERICHT.md) · [Quellen](edition/THIRD_PARTY_NOTICES.md)
+
+**Studio 1.9.0** · Öffne die EXE erneut, um die Einstellungen auf dem Bildschirm am Mauszeiger aufzurufen. Der Startknopf nutzt nach Möglichkeit den Monitor des angeklickten Docks.
 
 Black Hole nutzt bei 3440 × 1440 bereits mit «Ausgewogen» die native Auflösung. «Sparsam» senkt den GPU- und Speicherbedarf. Das FPS-Limit bestimmt die Bildrate unabhängig von der Auflösung.
 
@@ -41,7 +55,7 @@ Die Glasoptik portiert Teile des [HyperGlass-Shaders von rustyfiles](https://git
 
 ## Animierte Hintergründe
 
-Unter **Wallpaper → Anordnung → Individuell** kannst du pro Monitor einen **Hintergrundtyp** wählen. Schalte GlassWallpaper ein, wähle eine Anzeige und entscheide dich für Matrix Rain, Clouds 2 oder Black Hole. Wiederhole das für die nächste Anzeige. „Alle“ kopiert die Wahl auf alle verbundenen Monitore. Synchron und Panorama verwenden einen gemeinsamen Stil.
+Unter **Wallpaper → Anordnung → Individuell** kannst du pro Monitor einen **Hintergrundtyp** wählen. Schalte GlassWallpaper ein, wähle eine Anzeige und wähle eine der acht Szenen. Wiederhole das für die nächste Anzeige. „Alle“ kopiert die Wahl auf alle verbundenen Monitore. Synchron und Panorama verwenden einen gemeinsamen Stil.
 
 Clouds 2 basiert auf [Vanta.js](https://github.com/tengbao/vanta) und rendert Wolken direkt über OpenGL. Himmel, Wolkenschatten, Sonnenlicht, Geschwindigkeit, Helligkeit und Renderqualität sind einstellbar. Die Vorschau, das FPS-Limit, die Vollbildpause und der Energiesparmodus funktionieren auch für diesen Effekt. Bei fehlender Shader-Unterstützung bleibt Matrix als Ersatz aktiv.
 
@@ -123,7 +137,7 @@ Dieser Befehl entpackt Studio nach `%USERPROFILE%\GlassDeskStudio` und startet d
 
 ## Windows-Edition
 
-GlassDesk Studio 1.8.4 ist eine eigenständige Windows-Edition von GlassDesk 3.0. Sie ergänzt das Liquid-Glass-Dock um monitorbezogene Fenster, eigene Profile und einen unabhängigen Wiederherstellungsprozess für Änderungen an Explorer. Das Release ist eine **Testversion für Windows 11**. Die geprüften Konfigurationen und offenen Hardwaretests stehen im [Testbericht](edition/TESTBERICHT.md).
+GlassDesk Studio 1.9.0 ist eine eigenständige Windows-Edition von GlassDesk 3.0. Sie ergänzt das Liquid-Glass-Dock um monitorbezogene Fenster, eigene Profile und einen unabhängigen Wiederherstellungsprozess für Änderungen an Explorer. Das Release ist eine **Testversion für Windows 11**. Die geprüften Konfigurationen und offenen Hardwaretests stehen im [Testbericht](edition/TESTBERICHT.md).
 
 ## Obere Leiste in 1.2.1
 

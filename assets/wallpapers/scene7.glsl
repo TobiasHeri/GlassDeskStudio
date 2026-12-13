@@ -1,0 +1,80 @@
+
+// Everything uses the same 2.4:1 art space, including the level of the rails.
+float petals(vec2 p,float layer) {
+    float d=0.;
+    for(int i=0;i<3;i++){
+        float k=layer*3.+float(i);
+        vec2 g=p*(7.5-k*.62)+vec2(-t*(.07+a.x*.29)+k*6.3,t*(.26+.08*k));
+        g.x+=.34*sin(g.y+1.5*k+t*.36);
+        vec2 cell=floor(g);
+        float n=hash(cell+4.*k);
+        vec2 q=fract(g)-.5+vec2(n-.5,hash(cell)-.5)*.6;
+        float angle=t*(1.5+n)+23.*n;
+        q=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*q;
+        q.y*=1.45+1.3*abs(sin(t+36.*n));
+        float size=.031+.049*n;
+        d+=step(n,a.z*.65)*(1.-smoothstep(size*.56,size,length(q)));
+    }
+    return min(d,1.);
+}
+vec3 train(vec2 p,vec3 bg,float night){
+    float gap=50.-a.y*32.;
+    float cycle=floor(t/gap);
+    float progress=mod(t,gap)-hash(vec2(cycle,0.))*max(0.,gap-16.);
+    float x=progress*.29-p.x-.07;
+    if(mod(cycle,2.)>.5)x+=2.*p.x-2.4;
+    float y=p.y-.328;
+    if(x<0.||x>.96||y<0.||y>.082)return bg;
+    float u=mod(x,.24);
+    vec3 body=vec3(.98,.92,.81);
+    if(y<.012){
+        if(abs(abs(u-.12)-.074)<.023)return vec3(.075,.087,.115);
+        if(y>.005&&abs(u-.12)<.045)return vec3(.11,.14,.19);
+        return bg;
+    }
+    if(y>.068){
+        if(y<.076&&abs(u-.12)<.06) return vec3(.44,.48,.56);
+        return bg;
+    }
+    if(u<.004||u>.237)return y<.051?vec3(.105,.14,.19):bg;
+    if(y>.063) body=vec3(.41,.47,.52);
+    if(y<.026)body=vec3(.15,.4,.59);
+    if(y<.016)body*=.56;
+    float door=abs(abs(u-.12)-.067);
+    if(door<.017 && y<.059)body*=.78;
+    if(door<.0017 || abs(door-.017)<.0013)body*=.64;
+    if(y>.033&&y<.055&&fract(u*37.5)>.116){
+        body=mix(vec3(.085,.18,.26)+.16*smoothstep(.035,.055,y),vec3(1.,.72,.34),night);
+        if(fract(u*66.+floor(x/.24))<.32 && y<.046)body*=.56;
+    }
+    if(x<.01&&y<.031)return vec3(1.,.87,.61);
+    return body;
+}
+void main(){
+    float ar=view.z/view.w;
+    vec2 p=point()*min(1.,2.4/ar)*.978+vec2(1.2,.5)+pointer.xy*.016;
+    float daylight=cos((b.x-13.)*.261799);
+    float dusk=a.w>2.5?1.-smoothstep(.04,.41,abs(daylight)):step(.5,a.w)*(1.-step(1.5,a.w));
+    float night=a.w>2.5?1.-smoothstep(-.45,.03,daylight):step(1.5,a.w);
+    vec2 st=vec2(p.x/2.4,1.-p.y);
+    float river=1.-smoothstep(.16,.26,p.y);
+    float breeze=a.x*sin(t*1.4+p.x*5.+p.y*11.);
+    st.x+=.0024*breeze*(smoothstep(.76,.99,p.y)+1.-smoothstep(0.,.11,p.y));
+    st.y+=river*.002*sin(st.x*129.+t*1.4+st.y*140.);
+    vec3 col=texture2D(noiseMap,st).rgb;
+    vec2 cloud=vec2(p.x-t*.008,p.y);
+    float tuft=sin(cloud.x*13.+sin(cloud.x*29.))*.009;
+    col+=.045*(.5+.5*sin(cloud.x*11.))*exp(-abs(cloud.y-.85-tuft-.02*sin(cloud.x*4.))*140.)*smoothstep(.12,.34,col.b-col.r);
+    col+=river*.095*pow(max(0.,sin(105.*p.x+sin(220.*p.y+t)*3.)),8.);
+    col=train(p,col,night);
+    vec3 gold=pow(col,vec3(1.,1.29,1.43))*vec3(1.18,.79,.73)+vec3(.22,.052,.03)*smoothstep(.37,.72,p.y);
+    col=mix(col,gold,dusk);
+    vec3 after=col*vec3(.112,.178,.37);
+    if(p.y>.348&&p.y<.53&&col.r>.59&&col.g>.39&&col.b<.78) after+=vec3(.88,.48,.12)*smoothstep(.55,.95,col.r);
+    vec2 stars=p*100.;
+    after+=step(.978,hash(floor(stars)))*exp(-80.*dot(fract(stars)-.5,fract(stars)-.5))*smoothstep(.7,.8,p.y);
+    col=mix(col,after,night);
+    float flower=petals(p,0.);
+    if(position.w>0.) flower+=petals(p+pointer.xy*.04,1.);
+    finish(mix(col,vec3(1.,.72,.81)*(1.-night*.43),min(flower,1.)));
+}

@@ -187,7 +187,7 @@ namespace GlassDesk
             if(selected==null) return;
             string title=L("Display","Bildschirm");
             if(Matches(title,"Monitor")) {
-                var c=new ComboBox {DropDownStyle=ComboBoxStyle.DropDownList,DropDownWidth=450};
+                var c=new Choice {DropDownStyle=ComboBoxStyle.DropDownList,DropDownWidth=450};
                 foreach(var t in targets) c.Items.Add(t.Name+" · "+t.Bounds.Width+" × "+t.Bounds.Height);
                 c.SelectedIndex=targets.IndexOf(selected);
                 c.SelectionChangeCommitted+=delegate { selected=targets[c.SelectedIndex]; Populate(); };
