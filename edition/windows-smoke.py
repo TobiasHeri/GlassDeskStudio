@@ -314,17 +314,21 @@ try:
         third=start("--startup"); expect(third,"GlassDesk Dock")
         if not terminate(third.process,99): raise ct.WinError(ct.get_last_error())
         assert wait(third.process,3000)==0 and (data/"session.open").exists()
-        recovered=start("--startup")
+        resumed=start("--startup"); expect(resumed,"GlassDesk Dock")
+        assert (data/"Crashes"/"last-interrupted-session.txt").exists()
+        assert not any("Recovery" in t or "Wiederherstellung" in t for t in windows(resumed))
+        finished(start("--exit")); finished(resumed)
+        recovered=start("--safe")
         end=time.monotonic()+10
         while time.monotonic()<end and not any("Recovery" in t or "Wiederherstellung" in t for t in windows(recovered)): time.sleep(.1)
         assert any("Recovery" in t or "Wiederherstellung" in t for t in windows(recovered)),windows(recovered)
         finished(start("--exit")); finished(recovered)
-        print("PASS hard termination enters recovery; recovery responds to uninstall IPC",flush=True)
+        print("PASS hard termination resumes silently; explicit safe mode responds to uninstall IPC",flush=True)
         # Only the fixture on this private desktop receives WM_COMMAND.
         from explorer_fixture import ShellFixture
         fixture=ShellFixture(desk)
         try:
-            (data/"session.open").unlink()
+            assert not (data/"session.open").exists()
             settings=data/"settings.ini"
             config=settings.read_text(encoding="utf-8-sig")
             settings.write_text(config.replace("HideDesktopIcons=0","HideDesktopIcons=1"),encoding="utf-8")

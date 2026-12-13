@@ -71,7 +71,7 @@ namespace GlassDesk
         readonly List<Surface> views=new List<Surface>();
         Settings settings;
         int tint;
-        bool announced;
+        bool announced,firstFrame;
         readonly Stopwatch clock=Stopwatch.StartNew();
 
         // Classic Explorer has two top-level siblings. Raised desktops have layered siblings inside Progman.
@@ -228,7 +228,10 @@ namespace GlassDesk
                         check=now+1;
                         if(!Locate(now>=retry && parent==Zero)) {
                             Dispose();
-                            if(now>=retry) { if(retry==0) StudioStorage.Log("GlassWallpaper waiting for desktop host"); retry=now+5; }
+                            if(now<6) check=now+.2;
+                            if(now>=retry) { if(retry==0) StudioStorage.Log("GlassWallpaper waiting for desktop host");
+                                // Explorer can appear after our logon trigger. Probe briefly, then back off.
+                                retry=now+(now<6?1:5); }
                         } else {
                             retry=0;
                             if(views.Exists(v=>v.Handle==Zero || GetParent(v.Handle)!=parent || !IsWindowVisible(v.Handle))) {
@@ -245,6 +248,10 @@ namespace GlassDesk
                             Point mouse=v.Style[RainOption.Mouse]==1?Cursor.Position:Point.Empty;
                             mouse.Offset(-v.ScreenBounds.X,-v.ScreenBounds.Y);
                             v.Renderer.Frame(v.Style,tint,v.Area,v.World,v.Scale,now,mouse,settings.LowPower);
+                            if(!firstFrame) {
+                                firstFrame=true;
+                                StudioStorage.Log("GlassWallpaper first frame after "+clock.ElapsedMilliseconds+" ms");
+                            }
                             double interval=1.0/v.Style.Rate(settings.LowPower);
                             v.Next=Math.Max(now,v.Next+interval);
                             if(v.Next<=now) v.Next=now+interval;

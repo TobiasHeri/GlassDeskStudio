@@ -12,23 +12,15 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Stapc-svg")]
 [assembly: System.Reflection.AssemblyProduct("GlassDesk Studio")]
 [assembly: System.Reflection.AssemblyDescription("Glass desktop organizer with widgets")]
-[assembly: System.Reflection.AssemblyVersion("1.4.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.4.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.4.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.4.1.0")]
 
 namespace GlassDesk
 {
     internal static class Program
     {
         internal static bool RestartStudio, ResetOnExit;
-        [System.Runtime.InteropServices.DllImport("kernel32.dll")]
-        static extern ulong GetTickCount64();
-        internal static bool PreviousBoot(string prior,DateTime now,ulong uptime)
-        {
-            DateTime start;
-            return DateTime.TryParse(prior,System.Globalization.CultureInfo.InvariantCulture,
-                System.Globalization.DateTimeStyles.RoundtripKind,out start) &&
-                (now-start.ToUniversalTime()).TotalMilliseconds>uptime+3000.0;
-        }
+        internal static bool ManualRecovery(string[] args) { return Array.IndexOf(args,"--safe")>=0; }
         [STAThread]
         static int Main(string[] args)
         {
@@ -39,6 +31,12 @@ namespace GlassDesk
 
             if ((args.Length == 3 || args.Length == 5) && args[0] == "--wallpaper") return RainController.Run(args);
             if (args.Length == 4 && args[0] == "--watch") return ShellRecovery.Watch(args);
+            if (args.Length==1 && args[0]=="--configure-login") {
+                try {
+                    if (!Settings.Load().StartWithWindows) return 3;
+                    return StudioLogin.Set(true) ? 0 : 2;
+                } catch(Exception ex) { Log(ex); return 1; }
+            }
             string instance = ShellRecovery.Instance;
             if (Array.IndexOf(args, "--exit") >= 0) return AskRunningToExit(instance);
             if (Array.IndexOf(args, "--uninstall") >= 0) {
@@ -63,15 +61,13 @@ namespace GlassDesk
                     AppDomain.CurrentDomain.UnhandledException += delegate(object sender, UnhandledExceptionEventArgs e) {
                         StudioStorage.Crash(e.ExceptionObject as Exception);
                     };
-                    bool recover=File.Exists(marker);
-                    if (recover) {
-                        string prior = File.ReadAllText(marker);
-                        if(Array.IndexOf(args,"--startup")>=0 && PreviousBoot(prior,DateTime.UtcNow,GetTickCount64())) recover=false;
+                    if (File.Exists(marker)) App.Safe("interrupted session report",delegate {
+                        string prior = new FileInfo(marker).Length<=128 ? File.ReadAllText(marker) : "unknown";
                         string report = Path.Combine(StudioStorage.Root, "Crashes", "last-interrupted-session.txt");
                         StudioStorage.Replace(report, "GlassDesk Studio " + App.Version + "\r\nPrevious session started: " + prior +
                             "\r\nNo clean shutdown was recorded. No managed stack trace is available.\r\n", false);
-                    }
-                    if (recover || Array.IndexOf(args, "--safe") >= 0) {
+                    });
+                    if (ManualRecovery(args)) {
                         using (var recovery = new RecoveryForm()) {
                             var handle = recovery.Handle;
                             var stopRecovery = Register(exitSignal, recovery, recovery.Close);

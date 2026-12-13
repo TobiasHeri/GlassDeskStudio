@@ -123,6 +123,7 @@ namespace GlassDesk
         public void Start(bool login = false)
         {
             Settings = Settings.Load();
+            lastLoginPreference=Settings.StartWithWindows;
             Lang.Init(Environment.GetEnvironmentVariable("GLASSDESK_PREVIEW_LANG") ?? Settings.Language);
             try { using (var g = Graphics.FromHwnd(IntPtr.Zero)) DpiScale = g.DpiX / 96f; } catch { DpiScale = 1f; }
             Safe("wallpaper accent", PickWallpaperAccent);
@@ -152,6 +153,7 @@ namespace GlassDesk
             Safe("dock", ApplyDock);
             startingAtLogin=false;
             ApplyRain();
+            if(login) StudioStorage.Log("Login: dock rendered="+(Dock!=null && Dock.RenderReady)+", wallpaper requested="+Settings.Rain.Enabled);
             ScheduleStartupChecks();
             SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
             SystemEvents.PowerModeChanged += OnPowerChanged;
@@ -172,6 +174,9 @@ namespace GlassDesk
             };
             startupWork.Start();
             if(!Preview) Updates=new StudioUpdates(this);
+            // Never hold up the first dock or wallpaper for Task Scheduler RPC.
+            if(!Preview && !StudioStorage.Portable && Settings.StartWithWindows)
+                StudioLogin.EnsureAsync();
 
         }
 
@@ -393,7 +398,8 @@ namespace GlassDesk
         /// <summary>After importing a layout: read settings again and redraw everything.</summary>
         public void ReloadSettings()
         {
-            Settings = Settings.Load(); Lang.Init(Settings.Language);
+            Settings = Settings.Load();
+            Lang.Init(Settings.Language);
             ApplySettings(); ApplyDock();
             PlaceAll();
             if (settingsForm != null && !settingsForm.IsDisposed) settingsForm.RestyleSoon();
@@ -972,6 +978,8 @@ namespace GlassDesk
             photos.IntervalChanged();
             if (Wallpaper != null) Wallpaper.Apply();
             ApplyRain();
+            if(!Preview && !StudioStorage.Portable && lastLoginPreference!=Settings.StartWithWindows)
+                Safe("Windows startup",delegate { StudioLogin.Set(Settings.StartWithWindows); lastLoginPreference=Settings.StartWithWindows; });
             ApplySystemSettings();
             ApplyDock();
             if (wasDark != Theme.Dark || oldAccent.ToArgb() != Theme.Accent.ToArgb())
@@ -981,9 +989,10 @@ namespace GlassDesk
             }
         }
 
+        bool lastLoginPreference;
         void ApplySystemSettings()
         {
-            if(!StudioStorage.Portable && !Preview) Safe("Windows startup",delegate { StudioLogin.Set(Settings.StartWithWindows); });
+
             // hotkey
             if (hotkey == null && Native.IsWindows) hotkey = new HotkeyWindow(this);
             if (hotkey != null) { hotkey.Set(1, Settings.Hotkey, Keys.G); hotkey.Set(2, Settings.SearchHotkey, Keys.F); hotkey.Set(3, Settings.PeekHotkey, Keys.Space); hotkey.Set(5, true, Keys.X); hotkey.Set(8, Settings.ProfileHotkey, Keys.P);
@@ -1676,6 +1685,7 @@ namespace GlassDesk
             }
             protected override void WndProc(ref Message m)
             {
+                if (m.Msg == 0x11 && !app.exiting) Safe("save before logoff",app.Settings.Save);
                 if (m.Msg == 0x312 && m.WParam.ToInt32() == 1) app.ToggleVisible();
                 if (m.Msg == 0x312 && m.WParam.ToInt32() == 2) app.ShowSearch();
                 if (m.Msg == 0x312 && m.WParam.ToInt32() == 3) app.Peek();

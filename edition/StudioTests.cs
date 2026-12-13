@@ -57,9 +57,12 @@ internal class StudioTests
         StudioRelease.Swap(sample,sample+".new",sample+".backup");
         Check("Backup retained after swap",File.ReadAllText(sample)=="new" && File.ReadAllText(sample+".backup")=="xyz");
         File.Delete(sample); File.Delete(sample+".backup");
-        var nowUtc=DateTime.UtcNow;
-        Check("New Windows boot can bypass stale session marker",Program.PreviousBoot(nowUtc.AddHours(-2).ToString("o"),nowUtc,60000));
-        Check("Same-boot crash still opens recovery",!Program.PreviousBoot(nowUtc.AddSeconds(-30).ToString("o"),nowUtc,60000));
+        Check("Automatic login and open continue silently",!Program.ManualRecovery(new[]{"--startup"}) && !Program.ManualRecovery(new string[0]));
+        Check("Explicit safe start remains available",Program.ManualRecovery(new[]{"--safe"}));
+        Check("Recognize legacy Studio Run entry without matching unrelated commands",
+            StudioLogin.IsStudioRun(StudioLogin.Command(@"C:\Test\GlassDeskStudio.exe")) &&
+            !StudioLogin.IsStudioRun(StudioLogin.Command(@"C:\Test\Other.exe")) &&
+            !StudioLogin.IsStudioRun(StudioLogin.Command(@"C:\Test\GlassDeskStudio.exe")+" extra"));
         Check("Only remove exact registered executable",StudioLogin.Owns(StudioLogin.Command(@"C:\My Studio\app.exe"),@"C:\My Studio\app.exe") &&
             !StudioLogin.Owns(StudioLogin.Command(@"C:\My Studio\app.exe"),@"D:\Other\app.exe"));
         var fresh=new Settings();

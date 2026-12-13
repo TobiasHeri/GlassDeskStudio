@@ -1,7 +1,7 @@
 param([string]$Package, [switch]$Running)
 $ErrorActionPreference='Stop'
 $repo=Split-Path $PSScriptRoot
-if (!$Package) { $Package=Join-Path $repo 'build/GlassDeskStudio-1.4.0.msi' }
+if (!$Package) { $Package=Join-Path $repo 'build/GlassDeskStudio-1.4.1.msi' }
 $Package=(Resolve-Path $Package).Path
 $run=Join-Path $repo ('build/InstallerQA-'+[guid]::NewGuid().ToString('N'))
 $install=Join-Path $run 'Application'

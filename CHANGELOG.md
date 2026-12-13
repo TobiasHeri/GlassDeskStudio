@@ -1,5 +1,13 @@
 # Änderungen
 
+## GlassDesk Studio 1.4.1
+
+- Bei aktivem Autostart nutzt Studio die Windows-Aufgabenplanung ohne feste Wartezeit. Der bisherige Autostart bleibt als Rückfalloption verfügbar.
+- Nach unterbrochenen Sitzungen lädt Studio gespeicherte Einstellungen ohne Dialog. Der manuelle Sicherheitsmodus bleibt über `--safe` erreichbar.
+- GlassWallpaper prüft beim frühen Anmeldestart häufiger, ob Explorer bereit ist. Das lokale Protokoll erfasst den Dock-Status und das erste Wallpaper-Bild.
+
+**English** · Earlier sign-in trigger, silent resume with saved settings and faster detection of the Explorer desktop. Unsigned Windows test build.
+
 ## GlassDesk Studio 1.4.0
 
 - Studio zeichnet beim Anmelden zuerst das Dock und startet das gespeicherte Wallpaper direkt danach. Ohne einsatzbereites Dock bleibt die Windows-Taskleiste verfügbar.

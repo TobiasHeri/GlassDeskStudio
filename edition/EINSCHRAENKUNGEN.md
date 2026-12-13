@@ -2,7 +2,7 @@
 
 ## Anmeldung und Monitore
 
-Der Run-Eintrag garantiert keinen Start vor Explorer. Windows kann Autostart-Einträge verzögern oder blockieren. „Alle“ kopiert einmalig auf angeschlossene Monitore. Nach dem Notaus müssen Dock, obere Leiste und Wallpaper bei Bedarf wieder eingeschaltet werden. Der gemeldete Eingabeausfall auf einem anderen PC war auf dem Testdesktop nicht reproduzierbar.
+Die Anmeldeaufgabe hat keine feste Verzögerung. Windows bestimmt den tatsächlichen Startzeitpunkt. Das Wallpaper wartet auf einen geeigneten Explorer-Desktop. Bei gesperrter Aufgabenplanung bleibt der normale Run-Autostart als Rückfalloption. „Alle“ kopiert einmalig auf angeschlossene Monitore. Nach dem Notaus müssen Dock, obere Leiste und Wallpaper bei Bedarf wieder eingeschaltet werden. Der gemeldete Eingabeausfall auf einem anderen PC war auf dem Testdesktop nicht reproduzierbar.
 
 ## Starthilfe und Updates
 

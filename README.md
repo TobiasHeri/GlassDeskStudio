@@ -12,7 +12,7 @@ Ein Glas-Dock für mehrere Bildschirme, eine anpassbare obere Leiste und animier
 
 Beim ersten Start wählst du Sprache, Glasdesign, Wallpaper, Update-Suche und den Windows-Autostart. Im zweiten Schritt wählst du aus den erkannten **Windows-Taskleisten-Verknüpfungen**. Studio übernimmt keine zusätzlichen Programme vom Desktop. Manche Store-Apps und die genaue Windows-Reihenfolge sind über die Verknüpfungen nicht verfügbar. Ziehe fehlende Apps später auf das Dock. Laufende Apps werden separat angezeigt und lassen sich abschalten. Danach wählst du die Dock-Monitore und die Sichtbarkeit der Windows-Taskleiste. Die obere Leiste ist bei einer neuen Einrichtung aktiv. Desktop-Bereiche und Widgets erscheinen erst nach deiner Auswahl.
 
-- **Übersicht → Bei Anmeldung starten** lädt Einstellungen, Docks und GlassWallpaper bei der Windows-Anmeldung. Bei einer neuen regulären Einrichtung ist die Option vorausgewählt. Bei der portablen Ausgabe aktiviere sie selbst und lasse den Ordner am gleichen Ort. Vor dem Entfernen der portablen Ausgabe den Autostart ausschalten. Windows kann den Start verzögern oder unter **Apps → Autostart** deaktivieren.
+- **Übersicht → Bei Anmeldung starten** lädt Einstellungen, Docks und GlassWallpaper bei der Windows-Anmeldung. Bei einer neuen regulären Einrichtung ist die Option vorausgewählt. Bei der portablen Ausgabe aktiviere sie selbst und lasse den Ordner am gleichen Ort. Vor dem Entfernen der portablen Ausgabe den Autostart ausschalten. Studio richtet eine Aufgabe für die eigene Windows-Anmeldung ohne feste Verzögerung ein. Sie läuft auch auf Akku mit normalen Benutzerrechten. Wenn die Aufgabenplanung nicht verfügbar ist, nutzt Studio den bisherigen Autostart. Windows und Explorer können den sichtbaren Start weiterhin verzögern. Zum Ausschalten nutze den Schalter in Studio.
 - **Monitore** und **Wallpaper** bieten bei individuellen Einstellungen den Knopf **Alle**. Wähle einen Monitor, ändere etwa die Symbolgrösse und drücke daneben **Alle**. Nur dieser Wert wird einmalig auf die verbundenen Anzeigen kopiert. **Rückgängig** nimmt die Übertragung zurück.
 - **Erweitert → Neu einrichten → Einrichten…** startet nach Bestätigung die Starthilfe erneut. Studio archiviert Einstellungen und Profile im Datenordner unter `Recovery` und lässt die Desktop-Dateien unberührt.
 - **Strg + Alt + X** schaltet Dock, obere Leiste und GlassWallpaper dauerhaft aus und stellt Windows wieder her. Öffne Studio erneut, um die gewünschten Funktionen wieder einzuschalten. Bei fehlendem Dock zuerst **Übersicht → Dock aktiv**, den ausgewählten Monitor und die angehefteten Apps prüfen.
@@ -61,7 +61,7 @@ Dieser Befehl entpackt Studio nach `%USERPROFILE%\GlassDeskStudio` und startet d
 
 ## Windows-Edition
 
-GlassDesk Studio 1.4.0 ist eine eigenständige Windows-Edition von GlassDesk 3.0. Sie ergänzt das Liquid-Glass-Dock um monitorbezogene Fenster, eigene Profile und einen unabhängigen Wiederherstellungsprozess für Änderungen an Explorer. Das Release ist eine **Testversion für Windows 11**. Die geprüften Konfigurationen und offenen Hardwaretests stehen im [Testbericht](edition/TESTBERICHT.md).
+GlassDesk Studio 1.4.1 ist eine eigenständige Windows-Edition von GlassDesk 3.0. Sie ergänzt das Liquid-Glass-Dock um monitorbezogene Fenster, eigene Profile und einen unabhängigen Wiederherstellungsprozess für Änderungen an Explorer. Das Release ist eine **Testversion für Windows 11**. Die geprüften Konfigurationen und offenen Hardwaretests stehen im [Testbericht](edition/TESTBERICHT.md).
 
 ## Obere Leiste in 1.2.1
 
@@ -118,7 +118,7 @@ Beim Windows-Autostart wird zuerst das Dock gezeichnet. Danach startet GlassWall
 | Explorer-Wiederherstellung | `%LOCALAPPDATA%\GlassDesk Studio\Shell\` enthält ausstehende Vorzustände pro Sitzung und Windows-Desktop. Installierte und portable Kopien teilen dieses Journal. |
 | Desktop retten | **Strg + Alt + X** oder **Diagnose → Desktop wiederherstellen** beendet die Dock- und Leistenintegration und stellt von Studio geänderte Shell-Zustände zurück. |
 | Beenden | Über den Infobereich, **Diagnose → Studio beenden** oder `GlassDeskStudio.exe --exit`. |
-| Sicherer Start | Bei geschlossenem Studio mit `GlassDeskStudio.exe --safe` starten. Nach einem unerwarteten Prozessende erscheint die Wiederherstellung beim nächsten Start automatisch. |
+| Sicherer Start | Bei geschlossenem Studio mit `GlassDeskStudio.exe --safe` starten. Nach einem unerwarteten Prozessende lädt Studio beim nächsten Start die zuletzt gespeicherten Einstellungen ohne Nachfrage. Nur der manuelle Sicherheitsmodus zeigt den Dialog. |
 | Ausstehende Wiederherstellung | Bei geschlossenem Studio führt `GlassDeskStudio.exe --recover` die gespeicherten Rückstellungen aus und beendet sich. |
 
 Bei **Neue Einstellungen** verschiebt der sichere Start die bisherigen Einstellungsdateien in einen Unterordner von `Recovery\`. Nach einem harten Prozessabbruch kann der Bericht nur den Sitzungsabbruch dokumentieren. Bei einer unbehandelten verwalteten Exception enthält er zusätzlich den verfügbaren Stacktrace. Berichte werden lokal gespeichert.

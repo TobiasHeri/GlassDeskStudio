@@ -2,6 +2,14 @@
 
 Die Windows-Tests liefen auf Build 26300.10251 in einer angemeldeten Sitzung. Der Testtreiber erzeugte einen **privaten Win32-Desktop** und liess den Eingabedesktop des Benutzers aktiv. Die Monitore gehörten zur tatsächlichen Displaytopologie der Sitzung. Die Explorer-Fenster für den Wiederherstellungstest waren eine gesonderte Testnachbildung.
 
+## Studio 1.4.1
+
+61 automatisierte Prüfungen bestanden. Der private Windows-Testdesktop zeigte nach erzwungenem Prozessende ohne Rückfrage wieder das Dock. Der Diagnosebericht blieb verfügbar. Der manuelle Start mit `--safe`, das Aufräumen der Sitzungsdatei, das Wiederherstellen der Taskleisten und der Shell-Wechsel bestanden. GlassWallpaper lief auf drei Anzeigen unter beiden nachgestellten Explorer-Varianten. Der Test umfasste Ausschluss und Wiederaufnahme von Anzeigen sowie die Bereinigung nach Prozessabbruch. Die AppBar-Reservierung durch echten Explorer lässt sich auf diesem Desktop weiterhin nicht testen.
+
+Drei Teststarts ab Prozessaufruf ergaben für das Dock 406, 172 und 157 ms und für das Wallpaper-Fenster 593, 344 und 344 ms. Das ist keine Messung vom Anmeldebildschirm bis zum ersten Bild. Bei der vorherigen Version vergingen auf dem Zielgerät rund 35 Sekunden zwischen Explorer- und Studio-Prozessstart. Der Wallpaper-Prozess folgte etwa eine Sekunde nach Studio. Der konkrete Anteil einzelner Windows-Dienste an der Wartezeit ist unbekannt.
+
+Die Anmeldeaufgabe wurde doppelt abgeglichen und unter Windows zurückgelesen. Sie ist aktiv, benutzerspezifisch, interaktiv, ohne eingestellte Verzögerung, mit eingeschränkten Rechten und auf Akku verfügbar. Es blieb kein paralleler Run-Eintrag zurück. Die tatsächliche Dauer beim nächsten Windows-Login ist noch zu messen. Dazu Prozessstart, Dock-Status und erstes Wallpaper-Bild im studio.log mit dem Explorer-Start vergleichen.
+
 ## Studio 1.4.0
 
 60 automatisierte Prüfungen bestanden. Windows-Smokes liefen auf einem privaten Desktop mit einer physischen Anzeige. Die UI-Prüfung nutzte zusätzlich zwei synthetische Monitorprofile. Sie prüfte unter anderem Icon-Grösse, Rückgängig und Wallpaper-FPS. Ersteinrichtung, Wiederöffnen, Notfall-Wiederherstellung, Auto-Hide ohne Maustreffer, zweite Instanz und Fenster-Vorschau bestanden. Bei leerem oder abgeschaltetem Dock blieb die Test-Taskleiste sichtbar. Nach neu angelegten Explorer-Testfenstern und nach hartem Prozessende funktionierte die Wiederherstellung. Die native AppBar-Reservierung war ohne echten Explorer blockiert.
