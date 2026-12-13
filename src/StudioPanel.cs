@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace GlassDesk
 {
-    internal sealed partial class StudioPanel : Form
+    internal sealed partial class StudioPanel : Form, IMessageFilter
     {
         readonly App app;
         Settings S { get { return app.Settings; } }
@@ -41,6 +41,34 @@ namespace GlassDesk
             var old=dockPreview.Image; dockPreview.Image=img; if(old!=null) old.Dispose();
             dockPreview.Visible=img!=null;
         }
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            Application.AddMessageFilter(this);
+        }
+        protected override void OnHandleDestroyed(EventArgs e)
+        {
+            Application.RemoveMessageFilter(this);
+            base.OnHandleDestroyed(e);
+        }
+
+        // Wheel messages can target a numeric editor's inner text box or spinner.
+        // Forward the original delta once to the page, before WinForms edits a value.
+        bool IMessageFilter.PreFilterMessage(ref Message message)
+        {
+            if (message.Msg!=0x020A || !Visible || !scroll.IsHandleCreated) return false;
+            var target=Control.FromChildHandle(message.HWnd);
+            if(target==null || !scroll.Contains(target)) return false;
+            for(var c=target;c!=null && c!=scroll;c=c.Parent) {
+                if(!(c is UpDownBase || c is TrackBar || c is ComboBox)) continue;
+                var combo=c as ComboBox;
+                if(combo==null || !combo.DroppedDown)
+                    Native.SendMessage(scroll.Handle,message.Msg,message.WParam,message.LParam);
+                return true;
+            }
+            return false;
+        }
+
         internal StudioPanel(App app)
         {
             this.app = app;

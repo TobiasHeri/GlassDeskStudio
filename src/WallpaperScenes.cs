@@ -175,12 +175,18 @@ float billow(vec3 p){
 void main(){
     vec2 xy=gl_FragCoord.xy*view.xy+position.xy;
     vec2 uv=(xy-.5*view.zw)/view.w;
-    vec3 ray=normalize(vec3(uv.x,uv.y-.13,1.18));
-    vec3 sun=normalize(vec3(.63,.21,1.));
-    float halo=pow(max(0.,dot(ray,sun)),9.);
+    // Compose in screen space. The sun stays circular even on portrait displays.
+    float aspect=view.z/view.w;
+    vec2 source=vec2(.205*aspect,.272);
+    float r=length(uv-source)/min(1.,aspect);
+    float halo=exp(-4.6*r*r);
+    float corona=exp(-54.*r*r);
+    vec3 ray=normalize(vec3(uv.x,uv.y-.105,.76));
+    vec3 sun=normalize(vec3(source.x,source.y-.105,.76));
     vec3 horizon=mix(sky.rgb,light.rgb,.68);
     vec3 background=mix(horizon,sky.rgb*vec3(.51,.68,.89),smoothstep(-.09,.49,uv.y));
-    background+=light.rgb*(halo*.26+.45*pow(halo,17.));
+    background+=light.rgb*(halo*.16+corona*.27+.26*exp(-230.*r*r));
+    background=mix(background,light.rgb,1.-smoothstep(.025,.053,r));
     vec3 drift=vec3(-.083,.007,.107)*position.z+vec3(16.4,6.15,2.8);
     float steps=position.w<.5?22.:position.w<1.5?36.:54.;
     float trans=1., dist=.65;
@@ -189,22 +195,23 @@ void main(){
         if(float(i)>=steps || trans<.008) break;
         float ds=(4.4+1.92*dist)/steps;
         vec3 p=ray*dist;
-        vec3 q=p*vec3(.98,1.26,1.02)+drift;
-        float h=p.y+1.22;
+        vec3 q=p*vec3(1.34,1.52,1.36)+drift;
+        float h=p.y+1.68;
         if(h>1.89) break;
         float n=billow(q);
         if(position.w>1.5) n+=.042*(field(q*16.1+12.)-.5);
-        float density=clamp((n-.48)*2.3+.21-h*.52,0.,1.);
+        float density=clamp((n-.48)*2.85+.21-h*.52,0.,1.);
         density*=1.-smoothstep(.94,1.88,h);
         if(density>0.) {
             float bright=smoothstep(-.95,.83,h+.72*(n-.5));
-            float edge=clamp((n-field(q+sun*.33))*.7+.38,0.,1.);
-            float sunlight=smoothstep(.04,.88,field(q*.91+vec3(.6,.45,.3)));
-            float lit=clamp(.04+.54*bright+.25*edge+.24*sunlight+.17*halo,0.,1.);
+            vec3 toward=q+sun*.28;
+            float blocker=.68*field(toward)+.32*field(toward*2.08+7.4);
+            float edge=clamp((n-blocker)*1.65+.45,0.,1.);
+            float lit=clamp(.035+.56*bright+.36*edge+.12*halo,0.,1.);
             vec3 shadeLit=mix(shade.rgb,light.rgb,lit*lit*.56+lit*.44);
-            shadeLit+=light.rgb*vec3(.14,.085,.035)*halo*bright;
-            shadeLit+=light.rgb*pow(1.-density,3.)*(.06+.23*halo);
-            shadeLit=mix(shadeLit,horizon,smoothstep(2.,13.,dist)*.78);
+            shadeLit+=light.rgb*vec3(.08,.055,.025)*halo*bright;
+            shadeLit+=light.rgb*pow(1.-density,3.)*(.03+.09*halo);
+            shadeLit=mix(shadeLit,horizon,smoothstep(3.,13.,dist)*.65);
             float a=1.-exp(-density*ds*3.7*(1.-smoothstep(8.,13.,dist)));
             col+=trans*a*shadeLit;
             trans*=1.-a;

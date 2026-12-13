@@ -1,5 +1,12 @@
 # Änderungen
 
+## GlassDesk Studio 1.7.3
+
+- Clouds 2 zeigt mehr Wolkenstruktur und eine vollständig eingerahmte Sonne. Die Vorschau übernimmt das Seitenverhältnis des gewählten Bildschirms oder des Panoramas.
+- Synchronisierte 3D-Hintergründe verwenden pro Bildschirm den vollständigen Bildausschnitt.
+- Bei vollständig ausgeblendeter Taskleiste reagiert Studio unabhängig vom Einstellungsfenster auf erneute Einblendungen und Positionsänderungen durch Explorer.
+- Das Mausrad scrollt die Einstellungsseite über Zahlenfeldern, geschlossenen Auswahllisten und Reglern, ohne deren Werte zu ändern.
+
 ## GlassDesk Studio 1.7.2
 
 - Die Einstellungen erscheinen auch nach einem versteckten Prozessstart. Beim Öffnen prüft Studio die tatsächliche Sichtbarkeit des Windows-Fensters.

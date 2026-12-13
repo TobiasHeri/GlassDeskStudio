@@ -21,7 +21,7 @@ namespace GlassDesk
                 System.Threading.ThreadPool.QueueUserWorkItem(delegate { App.Safe("close rain preview",old.Dispose); });
             }
             sampleId=id;
-            rainRow.Height=id==null?0:128;
+            rainRow.Height=id==null?0:S.Rain.For(id)[R.Scene]==1?196:128;
             rainPanel.Visible=id!=null;
             if(id!=null) {
                 if(sample==null) sample=new RainController();

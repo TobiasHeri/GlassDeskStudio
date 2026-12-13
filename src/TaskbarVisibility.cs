@@ -11,8 +11,62 @@ namespace GlassDesk
         static readonly IntPtr Hidden = new IntPtr(1), Visible = new IntPtr(2);
         const uint ObjectShow = 0x8002;
         delegate void WindowEvent(IntPtr hook, uint type, IntPtr window, int obj, int child, uint thread, uint time);
-        static readonly WindowEvent onShow = OnShow;
-        static IntPtr subscription;
+        // A capture overlay can make Explorer show several taskbars in a burst.
+        // Keep the event queue independent of rendering and modal UI work.
+        static readonly object gate = new object();
+        static Listener listener;
+        sealed class Listener
+        {
+            internal readonly uint Owner;
+            System.Windows.Forms.Control pump;
+            internal Listener(uint owner) { Owner=owner; }
+            internal void Start()
+            {
+                new System.Threading.Thread(Run) { IsBackground=true, Name="Studio taskbar events" }.Start();
+            }
+            internal void Stop()
+            {
+                if (pump!=null) pump.BeginInvoke(new Action(System.Windows.Forms.Application.ExitThread));
+            }
+            void Run()
+            {
+                IntPtr show=IntPtr.Zero, location=IntPtr.Zero;
+                WindowEvent callback=OnEvent;
+                try {
+                    using(var control=new System.Windows.Forms.Control()) {
+                        control.CreateControl();
+                        lock(gate) {
+                            if(listener!=this) return;
+                            pump=control;
+                            show=SetWinEventHook(ObjectShow,ObjectShow,IntPtr.Zero,callback,Owner,0,2);
+                            // LOCATIONCHANGE also covers taskbars sliding back from an edge.
+                            location=SetWinEventHook(0x800B,0x800B,IntPtr.Zero,callback,Owner,0,2);
+                            if(show==IntPtr.Zero && location==IntPtr.Zero)
+                                throw new Win32Exception(Marshal.GetLastWin32Error());
+                        }
+                        System.Windows.Forms.Application.Run();
+                    }
+                } catch(Exception ex) { Program.Log(ex); }
+                finally {
+                    lock(gate) { pump=null; if(listener==this) listener=null; }
+                    if(show!=IntPtr.Zero) UnhookWinEvent(show);
+                    if(location!=IntPtr.Zero) UnhookWinEvent(location);
+                    GC.KeepAlive(callback);
+                }
+            }
+            void OnEvent(IntPtr hook,uint type,IntPtr window,int obj,int child,uint thread,uint time)
+            {
+                if(window==IntPtr.Zero || obj!=0 || child!=0 || !Native.IsWindowVisible(window)) return;
+                try {
+                    if(GetProp(window,Original)==IntPtr.Zero) return;
+                    lock(gate) {
+                        // Never enqueue a hide after restoration starts.
+                        if(listener==this && DockNative.ProcessId(window)==Owner && Native.IsWindowVisible(window))
+                            SetVisibility(window,false);
+                    }
+                } catch(Exception ex) { Program.Log(ex); }
+            }
+        }
 
         [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         static extern bool SetProp(IntPtr window, string name, IntPtr value);
@@ -42,9 +96,18 @@ namespace GlassDesk
 
         internal static void Suppress()
         {
-            foreach (var window in Windows()) Hide(window);
-            if (subscription == IntPtr.Zero)
-                subscription = SetWinEventHook(ObjectShow, ObjectShow, IntPtr.Zero, onShow, 0, 0, 2);
+            var windows=Windows();
+            if(windows.Count==0) return;
+            uint owner=DockNative.ProcessId(windows[0]);
+            if(owner==0) return;
+            lock(gate) {
+                if(listener==null || listener.Owner!=owner) {
+                    StopListening();
+                    listener=new Listener(owner);
+                    listener.Start();
+                }
+            }
+            foreach (var window in windows) Hide(window);
         }
 
         static void Hide(IntPtr window)
@@ -58,13 +121,11 @@ namespace GlassDesk
             if (visible) SetVisibility(window, false);
         }
 
-        static void OnShow(IntPtr hook, uint type, IntPtr window, int obj, int child, uint thread, uint time)
+        static void StopListening()
         {
-            if (subscription == IntPtr.Zero || window == IntPtr.Zero || obj != 0 || child != 0) return;
-            var cls = DockNative.ClassOf(window);
-            if (cls != "Shell_TrayWnd" && cls != "Shell_SecondaryTrayWnd") return;
-            try { if (Windows().Contains(window)) Hide(window); }
-            catch (Exception ex) { Program.Log(ex); }
+            var previous=listener;
+            listener=null;
+            if(previous!=null) previous.Stop();
         }
 
         static void SetVisibility(IntPtr window, bool visible)
@@ -76,10 +137,7 @@ namespace GlassDesk
 
         internal static bool Restore()
         {
-            if (subscription != IntPtr.Zero) {
-                UnhookWinEvent(subscription);
-                subscription = IntPtr.Zero;
-            }
+            lock(gate) StopListening();
             var windows = Windows();
             if (windows.Count == 0) return false;
             var pending = new Dictionary<IntPtr, bool>();

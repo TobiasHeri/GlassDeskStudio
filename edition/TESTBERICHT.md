@@ -2,6 +2,12 @@
 
 Die Windows-Tests liefen auf Build 26300.10251 in einer angemeldeten Sitzung. Der Testtreiber erzeugte einen **privaten Win32-Desktop** und liess den Eingabedesktop des Benutzers aktiv. Die Monitore gehörten zur tatsächlichen Displaytopologie der Sitzung. Die Explorer-Fenster für den Wiederherstellungstest waren eine gesonderte Testnachbildung.
 
+## Studio 1.7.3
+
+- 72 automatisierte Prüfungen und 105 erfolgreiche UI-Prüfungen. Die Mausradtests senden WM_MOUSEWHEEL an Zahlenfeld, inneren Editor, Schieberegler und Auswahlfeld. Die Werte bleiben unverändert und die Wallpaper-Seite scrollt beim Regler.
+- GPU-Test auf Intel Arc Pro Graphics. Die helle Sonnenscheibe war in 768 × 480, 768 × 432, 768 × 324 und 240 × 432 in allen vier Richtungen von Himmel umgeben. Der Test des Wolkenfelds ergab 0,335 für das hochfrequente Residuum bei einem Grenzwert von 1,0 und keine abweichenden Pixel an der geprüften Teilansicht. 24 Bilder bei 3440 × 1440 dauerten in einem Testlauf 88 ms, im Sparmodus 24 ms. Keine Aussage zur Leistungsaufnahme.
+- Drei simulierte Einblendungen aller Test-Taskleisten bei blockierter Studio-Oberfläche. Nach jeweils 120 ms waren alle wieder verborgen. Wiederherstellung nach normalem und erzwungenem Ende bestanden. Das ist keine Garantie gegen einzelne sichtbare Frames. Manuell mit Win+Umschalt+S und Druck auf den angeschlossenen Monitoren prüfen.
+
 ## Studio 1.7.2
 
 Der isolierte Windows-Test startet Studio mit `--startup` und der Windows-Startvorgabe `SW_HIDE`. Eine zweite Instanz sendet `--settings`. Bei 1.7.1 blieb das Einstellungsfenster auch nach sechs Sekunden unsichtbar. Bei 1.7.2 meldet Windows das Fenster der ersten Instanz als sichtbar. Der stille Start selbst öffnet weiterhin kein Einstellungsfenster.

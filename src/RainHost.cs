@@ -150,11 +150,16 @@ namespace GlassDesk
                 if(config.Off.Contains(t.Key)) continue;
                 var v=new Surface { Id=t.Key,ScreenBounds=t.Bounds,Style=config.For(t.Key),Scale=config.Mode==0?t.Scale:1 };
                 v.Area=config.Mode==2?new Rectangle(t.Bounds.X-all.X,t.Bounds.Y-all.Y,t.Bounds.Width,t.Bounds.Height):new Rectangle(Point.Empty,t.Bounds.Size);
-                v.World=config.Mode==2?all.Size:config.Mode==1?new Size(all.Width,all.Height):t.Bounds.Size;
+                // Synchronized screens share time, only a span shares the camera.
+                v.World=all.Size;
                 views.Add(v);
                 v.Attach(parent,after);
                 if(!announced) { StudioStorage.Log("GlassWallpaper renderer: "+v.Renderer.Driver); announced=true; }
             }
+        }
+        internal static Size SceneWorld(int mode,int scene,Size desktop,Size display)
+        {
+            return mode==2 || (mode==1 && scene==0) ? desktop : display;
         }
         internal static bool ShouldPause(int mode,bool busy,Rectangle active,Rectangle monitor)
         {
@@ -178,25 +183,47 @@ namespace GlassDesk
         {
             foreach(var v in views) v.Style=settings.Rain.For(v.Id);
         }
+        internal static Rectangle FitPreview(Size box,Size display)
+        {
+            if(display.Width<=0 || display.Height<=0) return new Rectangle(Point.Empty,box);
+            double ratio=Math.Min((double)box.Width/display.Width,(double)box.Height/display.Height);
+            int w=Math.Max(1,(int)Math.Round(display.Width*ratio));
+            int h=Math.Max(1,(int)Math.Round(display.Height*ratio));
+            return new Rectangle((box.Width-w)/2,(box.Height-h)/2,w,h);
+        }
         public void Preview(Process owner,EventWaitHandle reload,EventWaitHandle stop,IntPtr panel,string id)
         {
+            Size display=Size.Empty;
             using(var v=new Surface { Id=id }) {
                 while(!stop.WaitOne(0) && !owner.HasExited && DockNative.ProcessId(panel)==owner.Id) {
                     Application.DoEvents();
-                    if(reload.WaitOne(0) || settings==null) { ReadSettings(); v.Style=settings.Rain.For(id); }
+                    if(reload.WaitOne(0) || settings==null) {
+                        ReadSettings(); v.Style=settings.Rain.For(id);
+                        var screens=MonitorTarget.Inventory();
+                        var selected=screens.Find(t=>t.Key==id);
+                        display=selected==null?Size.Empty:selected.Bounds.Size;
+                        if(settings.Rain.Mode==2 && screens.Count>0) {
+                            var desktop=screens[0].Bounds;
+                            foreach(var screen in screens) desktop=Rectangle.Union(desktop,screen.Bounds);
+                            display=desktop.Size;
+                        }
+                    }
                     Rectangle size;
                     if(!GetClientRect(panel,out size)) break;
                     if(size.Width<2 || size.Height<2 || !IsWindowVisible(panel)) { stop.WaitOne(120); continue; }
+                    var box=v.Style[RainOption.Scene]==1?FitPreview(size.Size,display):size;
+                    size=new Rectangle(Point.Empty,box.Size);
                     if(v.Renderer==null) {
                         v.Area=size;
-                        v.ScreenBounds=new Rectangle(Point.Empty,size.Size);
+                        v.ScreenBounds=box;
                         v.Attach(panel,Zero,true);
-                    } else if(v.Area!=size) {
+                    } else if(v.ScreenBounds!=box) {
                         v.Area=size;
-                        SetWindowPos(v.Handle,Zero,0,0,size.Width,size.Height,0x14);
+                        v.ScreenBounds=box;
+                        SetWindowPos(v.Handle,Zero,box.X,box.Y,size.Width,size.Height,0x14);
                     }
                     Point mouse=Cursor.Position;
-                    ScreenToClient(panel,ref mouse);
+                    ScreenToClient(v.Handle,ref mouse);
                     v.Renderer.Frame(v.Style,tint,size,size.Size,1,clock.Elapsed.TotalSeconds,mouse,settings.LowPower);
                     stop.WaitOne(1000/Math.Min(24,v.Style.Rate(settings.LowPower)));
                 }
@@ -248,7 +275,7 @@ namespace GlassDesk
                             Point mouse=v.Style[RainOption.Mouse]==1?Cursor.Position:Point.Empty;
                             var bounds=v.ScreenBounds;
                             mouse.Offset(-bounds.X,-bounds.Y);
-                            v.Renderer.Frame(v.Style,tint,v.Area,v.World,v.Scale,now,mouse,settings.LowPower);
+                            v.Renderer.Frame(v.Style,tint,v.Area,SceneWorld(settings.Rain.Mode,v.Style[RainOption.Scene],v.World,v.ScreenBounds.Size),v.Scale,now,mouse,settings.LowPower);
                             if(!firstFrame) {
                                 firstFrame=true;
                                 StudioStorage.Log("GlassWallpaper first frame after "+clock.ElapsedMilliseconds+" ms");

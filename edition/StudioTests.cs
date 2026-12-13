@@ -25,6 +25,13 @@ internal class StudioTests
         Check("Only Windows Settings gets the gear",DockItem.IsSettings(@"C:\Windows\ImmersiveControlPanel\SystemSettings.exe","")
             && DockItem.IsSettings("ms-settings:display","") && DockItem.IsSettings(frame.Path,"Settings")
             && !DockItem.IsSettings(frame.Path,"Photos") && !DockItem.IsSettings("editor.exe","Settings"));
+        var desktop=new Size(7536,1600);
+        var laptop=new Size(1536,960);
+        Check("Synchronized clouds retain full laptop camera",RainHost.SceneWorld(1,1,desktop,laptop)==laptop);
+        Check("Only spanning clouds use virtual desktop",RainHost.SceneWorld(2,1,desktop,laptop)==desktop &&
+            RainHost.SceneWorld(0,1,desktop,laptop)==laptop);
+        Check("Cloud preview fits ultrawide and portrait",RainHost.FitPreview(new Size(750,144),new Size(3440,1440))==new Rectangle(203,0,344,144)
+            && RainHost.FitPreview(new Size(750,144),new Size(1080,1920))==new Rectangle(334,0,81,144));
         var keys=QuickSettings.Shortcut();
         Check("Quick settings Win+A press and release",keys.Length==4 && keys[0].data.key==91 && keys[1].data.key==65 &&
             keys[2].data.key==65 && keys[2].data.flags==2 && keys[3].data.key==91 && keys[3].data.flags==3);

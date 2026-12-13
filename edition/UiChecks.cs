@@ -26,6 +26,13 @@ internal static class UiChecks
         } while(timer.ElapsedMilliseconds< milliseconds);
         return false;
     }
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern bool PostMessage(IntPtr h,int msg,IntPtr w,IntPtr l);
+    static void Wheel(Control target) {
+        if(!PostMessage(target.Handle,0x020A,new IntPtr(-120 << 16),IntPtr.Zero))
+            throw new Exception("Posting wheel event failed");
+        Application.DoEvents();
+    }
     static int Fixture()
     {
         var targets=MonitorTarget.Inventory();
@@ -154,6 +161,13 @@ internal static class UiChecks
                         var option=Descendants(form).OfType<CheckBox>().Single(c=>c.AccessibleName=="Hide the Windows taskbar completely");
                         option.Checked=true;
                         Check("UI hides all taskbars",Until(()=>bars.All(h=>!Native.IsWindowVisible(h)),3000));
+                        // Simulate Explorer raising taskbars while the UI queue is blocked.
+                        System.Threading.Thread.Sleep(150);
+                        for(int burst=0;burst<3;burst++) {
+                            foreach(var bar in bars) DockNative.ShowWindow(bar,8);
+                            System.Threading.Thread.Sleep(120);
+                            Check("Taskbar burst handled without UI pump",bars.All(h=>!Native.IsWindowVisible(h)));
+                        }
                         option.Checked=false;
                         Check("UI restores taskbar visibility",Until(()=>bars.Count(Native.IsWindowVisible)==2,3000));
                         return 0;
@@ -184,6 +198,10 @@ internal static class UiChecks
                         app.Settings.Save();
                         form.Rebuild(screens); Application.DoEvents();
                         var size=Descendants(form).OfType<NumericUpDown>().Single(c=>c.AccessibleName=="Icon size override");
+                        var before=size.Value;
+                        Wheel(size);
+                        Wheel(size.Controls.OfType<TextBox>().First());
+                        Check("Wheel preserves numeric field and its editor",size.Value==before);
                         size.Value=57;
                         var copy=Descendants(form).OfType<Button>().Single(c=>c.AccessibleName=="Apply to all: Icon size override");
                         copy.PerformClick(); Application.DoEvents();
@@ -206,6 +224,15 @@ internal static class UiChecks
                     Check("Preview panel "+sample.Bounds,sample.Visible && sample.Height>5);
                     Check("Wallpaper preview child",Until(()=>Native.FindWindowEx(sample.Handle,IntPtr.Zero,null,null)!=IntPtr.Zero,6000));
                     var fps=Descendants(form).OfType<TrackBar>().Single(x=>x.AccessibleName=="FPS limit");
+                    var pagePanel=Descendants(form).OfType<Panel>().Single(x=>x.AutoScroll && x.VerticalScroll.Visible);
+                    pagePanel.AutoScrollPosition=Point.Empty;
+                    var beforeFps=fps.Value;
+                    Wheel(fps);
+                    Check("Wheel scrolls wallpaper page without changing slider",fps.Value==beforeFps && pagePanel.AutoScrollPosition.Y<0);
+                    var dropdown=Descendants(form).OfType<ComboBox>().First(x=>x.Items.Count>1);
+                    var previousIndex=dropdown.SelectedIndex;
+                    Wheel(dropdown);
+                    Check("Wheel preserves dropdown selection",dropdown.SelectedIndex==previousIndex);
                     fps.Value=39; Application.DoEvents();
                     Check("Wallpaper FPS saved",Settings.Load().Rain.Displays.Values.Any(v=>v[RainOption.Fps]==39));
                     if(screens.Count>1) {

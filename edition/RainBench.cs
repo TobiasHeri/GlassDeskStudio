@@ -128,6 +128,19 @@ class RainBench
                         double noise=Math.Sqrt(sum/76600)/4;
                         Log("Cloud detail residual "+noise);
                         Check(noise<1.0,"cloud grain");
+                        foreach(var size in new[]{new Size(768,480),new Size(768,432),new Size(768,324),new Size(240,432)}) {
+                            var pixels=new int[size.Width*size.Height];
+                            var area=new Rectangle(Point.Empty,size);
+                            r.Frame(sceneStyle,0,area,size,1,2,Point.Empty,false,
+                                ()=>glReadPixels(0,0,size.Width,size.Height,6408,5121,pixels));
+                            int cx=(int)(size.Width*.705),cy=(int)(size.Height*.772);
+                            int radius=(int)(.11*Math.Min(size.Width,size.Height));
+                            int center=cy*size.Width+cx;
+                            Check((pixels[center]&255)>245 && (pixels[center-radius]&255)<235 &&
+                                (pixels[center+radius]&255)<235 && (pixels[center+radius*size.Width]&255)<235 &&
+                                (pixels[center-radius*size.Width]&255)<235,"sun outside viewport "+size);
+                            Log("PASS sun framed "+size);
+                        }
                     }
                     var tile=new int[384*324];
                     r.Frame(sceneStyle,0,new Rectangle(384,0,384,324),rect.Size,1,2,Point.Empty,false,

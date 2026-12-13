@@ -21,7 +21,7 @@ Vorhandene Einstellungen und Sicherungskopien überspringen den Assistenten. Wer
 
 **English** · Choose your style, taskbar shortcuts and displays on first launch. Existing profiles skip setup. To upgrade from 1.2.1 or earlier, download the new release once. From 1.3.0, use **General → Update manager → Check for updates**. Automatic checks are optional. Installation requires confirmation.
 
-**Studio 1.7.2** · Öffne die EXE erneut, um die Einstellungen auf dem Bildschirm am Mauszeiger aufzurufen. Der Startknopf nutzt nach Möglichkeit den Monitor des angeklickten Docks.
+**Studio 1.7.3** · Öffne die EXE erneut, um die Einstellungen auf dem Bildschirm am Mauszeiger aufzurufen. Der Startknopf nutzt nach Möglichkeit den Monitor des angeklickten Docks.
 
 Black Hole nutzt bei 3440 × 1440 bereits mit «Ausgewogen» die native Auflösung. «Sparsam» senkt den GPU- und Speicherbedarf. Das FPS-Limit bestimmt die Bildrate unabhängig von der Auflösung.
 
@@ -109,7 +109,7 @@ Dieser Befehl entpackt Studio nach `%USERPROFILE%\GlassDeskStudio` und startet d
 
 ## Windows-Edition
 
-GlassDesk Studio 1.7.2 ist eine eigenständige Windows-Edition von GlassDesk 3.0. Sie ergänzt das Liquid-Glass-Dock um monitorbezogene Fenster, eigene Profile und einen unabhängigen Wiederherstellungsprozess für Änderungen an Explorer. Das Release ist eine **Testversion für Windows 11**. Die geprüften Konfigurationen und offenen Hardwaretests stehen im [Testbericht](edition/TESTBERICHT.md).
+GlassDesk Studio 1.7.3 ist eine eigenständige Windows-Edition von GlassDesk 3.0. Sie ergänzt das Liquid-Glass-Dock um monitorbezogene Fenster, eigene Profile und einen unabhängigen Wiederherstellungsprozess für Änderungen an Explorer. Das Release ist eine **Testversion für Windows 11**. Die geprüften Konfigurationen und offenen Hardwaretests stehen im [Testbericht](edition/TESTBERICHT.md).
 
 ## Obere Leiste in 1.2.1
 
