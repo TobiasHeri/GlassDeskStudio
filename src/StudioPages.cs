@@ -90,6 +90,7 @@ namespace GlassDesk
                     Toggle(L("Pause widgets in fullscreen","Widgets bei Vollbild pausieren"),L("Pause desktop widget activity","Aktivität der Desktop-Widgets reduzieren"),S.PauseFullscreen,v=>S.PauseFullscreen=v,true);
                     break;
                 case 9:
+                    ActionRow("Glass Start",S.StartKey?"Ctrl + Alt + "+S.StartLetter:L("Off","Aus"),L("Customise","Anpassen"),StartOptions);
                     Toggle(L("Switch profile","Profil wechseln"),"Ctrl + Alt + P",S.ProfileHotkey,v=>S.ProfileHotkey=v,true);
                     Toggle(L("Toggle desktop panels","Desktop-Bereiche umschalten"),"Ctrl + Alt + G",S.Hotkey,v=>S.Hotkey=v,true);
                     Toggle(L("Search desktop","Desktop durchsuchen"),"Ctrl + Alt + F",S.SearchHotkey,v=>S.SearchHotkey=v,true);
@@ -126,6 +127,27 @@ namespace GlassDesk
                     });
                     break;
                 case 13: RainPage(); break;
+                case 14:
+                    Toggle(L("Glass Start","Glass Start"),L("Use HyperGlass on the dock Start button","HyperGlass am Startknopf im Dock verwenden"),S.StartGlass,v=>S.StartGlass=v,true);
+                    Select(L("Keyboard shortcut","Tastenkürzel"),app.StartConflict?L("Already in use. Choose another key.","Bereits belegt. Andere Taste wählen."):"Glass Start",
+                        S.StartKey?S.StartLetter:"off",new[]{"S","A","M","off"},new[]{"Ctrl + Alt + S","Ctrl + Alt + A","Ctrl + Alt + M",L("Off","Aus")},
+                        v=>{ S.StartKey=v!="off"; if(S.StartKey) S.StartLetter=v; },"S");
+                    ActionRow(L("Preview","Vorschau"),"Glass Start",L("Open","Öffnen"),()=>app.ToggleStart(null));
+                    Toggle(L("Dock favourites","Dock-Favoriten"),L("Show pinned apps first","Angeheftete Apps zuerst anzeigen"),S.StartPins,v=>S.StartPins=v,true);
+                    Toggle(L("File search","Dateisuche"),L("Windows index and local folders","Windows-Index und lokale Ordner"),S.StartFiles,v=>S.StartFiles=v,true);
+                    if(Matches(L("Glass tint","Glasfarbe"),"HyperGlass")) {
+                        var choose=new Button {Text="#"+S.StartColor}; StyleButton(choose);
+                        choose.Click+=delegate {
+                            using(var d=new ColorDialog {Color=ColorTranslator.FromHtml("#"+S.StartColor),FullOpen=true})
+                                if(d.ShowDialog(this)==DialogResult.OK) Change(()=>S.StartColor=(d.Color.ToArgb()&0xffffff).ToString("X6"),true,14);
+                        };
+                        Row(L("Glass tint","Glasfarbe"),"HyperGlass",choose,()=>S.StartColor="0B1027");
+                    }
+                    Number(L("Tint opacity","Deckkraft"),"%",S.StartOpacity,10,100,v=>S.StartOpacity=v,58);
+                    Number(L("Blur","Unschärfe"),"HyperGlass",S.StartBlur,0,30,v=>S.StartBlur=v,10);
+                    Number(L("Corners","Rundungen"),"px",S.StartRadius,2,48,v=>S.StartRadius=v,24);
+                    Number(L("Menu width","Menübreite"),"px",S.StartWidth,480,880,v=>S.StartWidth=v,640);
+                    break;
                 case 12:
                     using(var proc=System.Diagnostics.Process.GetCurrentProcess()) ActionRow(L("Process memory","Prozessspeicher"),(proc.WorkingSet64/1048576)+" MiB · PID "+proc.Id,L("Refresh","Aktualisieren"),Populate);
                     ActionRow(L("Logs and crash reports","Logs und Absturzberichte"),"studio.log · Crashes",L("Open folder","Ordner öffnen"),()=>System.Diagnostics.Process.Start("explorer.exe","\""+StudioStorage.Root+"\""));

@@ -148,6 +148,9 @@ namespace GlassDesk
         public int GlassBlur = 35, Refraction = 80, Saturation = 115, Brightness = 100;
         public bool GlassShadow = true, ProfileHotkey = true, BarAutoHide;
         public string BarOrder = "clock,control,search,taskmgr,volume,wifi,battery,tray";
+        public bool StartGlass=true, StartKey=true, StartFiles=true, StartPins=true;
+        public int StartOpacity=58, StartBlur=10, StartRadius=24, StartWidth=640;
+        public string StartColor="0B1027", StartLetter="S";
         public string GlassTint = "203448";
         public void Preset(string name)
         {
@@ -355,6 +358,16 @@ namespace GlassDesk
                 case "Brightness": Brightness = Math.Max(30, Math.Min(160, I(v))); return;
                 case "GlassTint": int tint; if (v.Length == 6 && int.TryParse(v, NumberStyles.HexNumber, CultureInfo.InvariantCulture,out tint)) GlassTint = v; return;
                 case "GlassShadow": GlassShadow = B(v); return;
+                case "StartGlass": StartGlass=B(v); return;
+                case "StartLetter": if(v=="S" || v=="A" || v=="M") StartLetter=v; return;
+                case "StartKey": StartKey=B(v); return;
+                case "StartFiles": StartFiles=B(v); return;
+                case "StartPins": StartPins=B(v); return;
+                case "StartOpacity": StartOpacity=Math.Max(10,Math.Min(100,I(v))); return;
+                case "StartBlur": StartBlur=Math.Max(0,Math.Min(30,I(v))); return;
+                case "StartRadius": StartRadius=Math.Max(2,Math.Min(48,I(v))); return;
+                case "StartWidth": StartWidth=Math.Max(480,Math.Min(880,I(v))); return;
+                case "StartColor": if(System.Text.RegularExpressions.Regex.IsMatch(v,@"\A[0-9a-fA-F]{6}\z")) StartColor=v; return;
                 case "ProfileHotkey": ProfileHotkey = B(v); return;
                 case "BarAutoHide": BarAutoHide = B(v); return;
                 case "BarOrder": BarOrder = v; return;
@@ -475,6 +488,9 @@ namespace GlassDesk
             w("DesktopIconStyle",DesktopIconStyle); w("DesktopPack",Esc(DesktopPack));
             w("HideWindowsTaskbar", b(HideWindowsTaskbar));
             w("ProfileName", ProfileName); w("Material", Material); w("GlassBlur", GlassBlur.ToString());
+            w("StartGlass",b(StartGlass)); w("StartKey",b(StartKey)); w("StartLetter",StartLetter); w("StartFiles",b(StartFiles)); w("StartPins",b(StartPins));
+            w("StartColor",StartColor); w("StartOpacity",StartOpacity.ToString()); w("StartBlur",StartBlur.ToString());
+            w("StartRadius",StartRadius.ToString()); w("StartWidth",StartWidth.ToString());
             w("GlassTint", GlassTint); w("GlassShadow", b(GlassShadow)); w("ProfileHotkey", b(ProfileHotkey));
             w("Refraction", Refraction.ToString()); w("Saturation", Saturation.ToString()); w("Brightness", Brightness.ToString());
             w("BarAutoHide", b(BarAutoHide)); w("BarOrder", BarOrder);

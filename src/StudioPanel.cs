@@ -15,8 +15,8 @@ namespace GlassDesk
         string L(string en, string de) { return German ? de : en; }
         static readonly Color bg = Color.FromArgb(14,20,29), rail = Color.FromArgb(20,29,41), card = Color.FromArgb(28,40,55),
             ink = Color.FromArgb(239,245,250), mint = Color.FromArgb(130,231,211), muted = Color.FromArgb(179,199,216);
-        static readonly string[] pages = { "General","Appearance","Dock","Top Bar","Desktop","Monitors","Widgets","Animations","Performance","Shortcuts","Profiles","Advanced","Diagnostics","Wallpaper" };
-        static readonly string[] dePages = { "Übersicht","Darstellung","Dock","Obere Leiste","Desktop","Monitore","Widgets","Animationen","Leistung","Tastenkürzel","Profile","Erweitert","Diagnose","Wallpaper" };
+        static readonly string[] pages = { "General","Appearance","Dock","Top Bar","Desktop","Monitors","Widgets","Animations","Performance","Shortcuts","Profiles","Advanced","Diagnostics","Wallpaper","Start menu" };
+        static readonly string[] dePages = { "Übersicht","Darstellung","Dock","Obere Leiste","Desktop","Monitore","Widgets","Animationen","Leistung","Tastenkürzel","Profile","Erweitert","Diagnose","Wallpaper","Startmenü" };
         string PageName(int i) { return German ? dePages[i] : pages[i]; }
         readonly ListBox navigation = new ListBox();
         readonly TextBox search = new TextBox();
@@ -135,6 +135,7 @@ namespace GlassDesk
             history.Add(S.Serialize());
             if (history.Count > 10) history.RemoveAt(0);
         }
+        internal void StartOptions() { search.Clear(); navigation.SelectedIndex=14; }
         internal void SelectLegacyPage(int i) { page = new[] { 0,1,6,4,2,8,11 }[Math.Min(6,Math.Max(0,i))]; Rebuild(); }
         internal void Rebuild() { Rebuild(MonitorTarget.Inventory()); }
         internal void Rebuild(List<MonitorTarget> inventory)
@@ -285,7 +286,8 @@ namespace GlassDesk
             int pos=-scroll.AutoScrollPosition.Y;
             try {
                 Remember(); apply(); S.Save();
-                if(category==13) { app.ApplyRain(); if(sample!=null) sample.Apply(S,rainPanel.Handle,sampleId); }
+                if(category==14) app.BindStartKey();
+                else if(category==13) { app.ApplyRain(); if(sample!=null) sample.Apply(S,rainPanel.Handle,sampleId); }
                 else if(category==5 || category==2) app.ApplyDock();
                 else if(category==1 || category==3 || category==7) { app.UpdateMonitorWindows(); if(category==1) app.ApplyRain(); }
                 else { Lang.Init(S.Language); app.ApplySettings(); }

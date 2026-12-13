@@ -33,6 +33,32 @@ namespace GlassDesk
         public WeatherWidget WeatherW { get { return weather; } }
         public DockWindow Dock;
         public ClipWidget ClipW { get { return clip; } }
+        StartPanel startPanel;
+        internal void ToggleStart(MonitorTarget target)
+        {
+            if(startPanel!=null && !startPanel.IsDisposed) { startPanel.Close(); return; }
+            if(target==null) target=MonitorTarget.Inventory().Find(t=>t.Bounds.Contains(Cursor.Position));
+            if(target==null) return;
+            Safe("Glass Start",delegate {
+                startPanel=new StartPanel(this,target);
+                startPanel.FormClosed+=delegate { startPanel=null; };
+                startPanel.Show();
+                startPanel.Activate();
+            });
+        }
+        string registeredStart;
+        internal bool StartConflict { get { return Settings.StartKey && registeredStart==null; } }
+        internal void BindStartKey()
+        {
+            if(hotkey==null) return;
+            if(registeredStart!=null && (!Settings.StartKey || registeredStart!=Settings.StartLetter)) {
+                hotkey.Set(9,false,Keys.None,3);
+                registeredStart=null;
+            }
+            if(!Settings.StartKey || registeredStart!=null) return;
+            if(hotkey.Set(9,true,(Keys)Settings.StartLetter[0],3)) registeredStart=Settings.StartLetter;
+            else StudioStorage.Log("Glass Start shortcut unavailable");
+        }
         SpotlightForm spotlight;
         /// <summary>The key that opens Spotlight on this PC ("Win + Space", or another one when Windows keeps that one).</summary>
         public string SpotlightKey = "Win + Space"; bool spotKeySet;
@@ -998,6 +1024,7 @@ namespace GlassDesk
 
             // hotkey
             if (hotkey == null && Native.IsWindows) hotkey = new HotkeyWindow(this);
+            BindStartKey();
             if (hotkey != null) { hotkey.Set(1, Settings.Hotkey, Keys.G); hotkey.Set(2, Settings.SearchHotkey, Keys.F); hotkey.Set(3, Settings.PeekHotkey, Keys.Space); hotkey.Set(5, true, Keys.X); hotkey.Set(8, Settings.ProfileHotkey, Keys.P);
                 // Spotlight: Win + Space, or Ctrl + Shift + Space when Windows keeps Win + Space for itself
                 if (Settings.SpotlightOn) { if (spotKeySet) { } else if (!hotkey.Set(7, true, Keys.Space, 0x8 /*WIN*/)) { hotkey.Set(7, false, Keys.Space, 0); SpotlightKey = hotkey.Set(7, true, Keys.Space, 0x2 | 0x4) ? "Ctrl + Shift + Space" : ""; } else SpotlightKey = "Win + Space"; spotKeySet = true; }
@@ -1010,6 +1037,7 @@ namespace GlassDesk
             else if (iconsHiddenByUs) { ShellRecovery.SetIcons(false); iconsHiddenByUs = false; }
         }
 
+        internal void ShowStartSettings() { ShowSettings(); studio.StartOptions(); }
         public void ShowSettings() { ShowSettings(-1); }
         public void ShowSettings(int page)
         {
@@ -1638,7 +1666,8 @@ namespace GlassDesk
                 StopMonitorWindows();
                 RestoreTaskbar();
                 DockTiles.Music.Stop();
-                if (hotkey != null) { hotkey.Set(1, false, Keys.G); hotkey.Set(2, false, Keys.F); hotkey.Set(3, false, Keys.Space); hotkey.Set(5, false, Keys.X); hotkey.Set(6, false, Keys.Escape, 0); hotkey.Set(7, false, Keys.Space, 0); hotkey.Destroy(); }
+                if(startPanel!=null) startPanel.Close();
+                if (hotkey != null) { hotkey.Set(9,false,Keys.None,3); hotkey.Set(1, false, Keys.G); hotkey.Set(2, false, Keys.F); hotkey.Set(3, false, Keys.Space); hotkey.Set(5, false, Keys.X); hotkey.Set(6, false, Keys.Escape, 0); hotkey.Set(7, false, Keys.Space, 0); hotkey.Destroy(); }
                 if (dblClick != null) dblClick.Dispose();
                 foreach (var w in watchers) w.Dispose();
                 foreach (var w in binWatchers) w.Dispose();
@@ -1698,7 +1727,7 @@ namespace GlassDesk
             readonly App app;
             public HotkeyWindow(App app) { this.app = app; CreateControl(); }
             public void Destroy() { Dispose(); }
-            readonly bool[] on = new bool[9];
+            readonly bool[] on = new bool[10];
             /// <summary>Turns Ctrl + Alt + key on or off for the given id.</summary>
             public void Set(int id, bool want, Keys key) { Set(id, want, key, (uint)(0x1 | 0x2)); }
             public bool Set(int id, bool want, Keys key, uint mods)
@@ -1719,6 +1748,7 @@ namespace GlassDesk
                 if (m.Msg == 0x312 && m.WParam.ToInt32() == 5) app.Rescue();
                 if (m.Msg == 0x312 && m.WParam.ToInt32() == 6) app.OnEscape();
                 if (m.Msg == 0x312 && m.WParam.ToInt32() == 7) app.ShowSpotlight();
+                if (m.Msg == 0x312 && m.WParam.ToInt32() == 9) app.ToggleStart(null);
                 if (m.Msg == 0x312 && m.WParam.ToInt32() == 8) app.NextProfile();
                 base.WndProc(ref m);
             }

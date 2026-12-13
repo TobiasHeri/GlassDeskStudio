@@ -118,7 +118,73 @@ namespace GlassDesk
                 if (DockNative.IsWindow(window)) throw new Win32Exception(Marshal.GetLastWin32Error());
                 return;
             }
+            Mask(window,false);
             if (visible) SetVisibility(window, false);
+        }
+
+        // SW_HIDE alone can lose one composited frame to the capture overlay.
+        // Keep an empty paint/hit region while hidden. Store simple regions on
+        // their HWND so the independent recovery process can undo the mask.
+        const string MaskKey = Original+".mask";
+        [StructLayout(LayoutKind.Sequential)] struct Box { public int L,T,R,B; }
+        [DllImport("user32.dll")] static extern int GetWindowRgn(IntPtr window,IntPtr region);
+        [DllImport("gdi32.dll")] static extern IntPtr CreateRectRgn(int l,int t,int r,int b);
+        [DllImport("gdi32.dll")] static extern int GetRgnBox(IntPtr region,out Box box);
+
+        internal static bool Masked(IntPtr window)
+        {
+            var r=CreateRectRgn(0,0,0,0);
+            try { return GetWindowRgn(window,r)==1; }
+            finally { Native.DeleteObject(r); }
+        }
+
+        static bool Mask(IntPtr window,bool restore)
+        {
+            int saved=GetProp(window,MaskKey).ToInt32();
+            if(restore && saved==0) return true;
+            var region=CreateRectRgn(0,0,0,0);
+            if(region==IntPtr.Zero) return false;
+            try {
+                int kind=GetWindowRgn(window,region);
+                if(restore) {
+                    // If Explorer has since replaced the region, keep its new geometry.
+                    if(kind==1) {
+                        IntPtr prior=IntPtr.Zero;
+                        if(saved==2) {
+                            int[] coords=new int[4];
+                            for(int i=0;i<4;i++) {
+                                int value=GetProp(window,MaskKey+i).ToInt32();
+                                if(value==0) return false;
+                                coords[i]=value-1000000;
+                            }
+                            prior=CreateRectRgn(coords[0],coords[1],coords[2],coords[3]);
+                            if(prior==IntPtr.Zero) return false;
+                        }
+                        if(Native.SetWindowRgn(window,prior,true)==0) {
+                            if(prior!=IntPtr.Zero) Native.DeleteObject(prior);
+                            return false;
+                        }
+                    }
+                    RemoveProp(window,MaskKey);
+                    for(int i=0;i<4;i++) RemoveProp(window,MaskKey+i);
+                    return true;
+                }
+                if(kind==1 || kind==3) return true; // Never replace a complex Explorer region.
+                if(kind==2) {
+                    Box b;
+                    if(GetRgnBox(region,out b)!=2) return false;
+                    var coords=new[]{b.L,b.T,b.R,b.B};
+                    for(int i=0;i<4;i++)
+                        if(coords[i]<=-1000000 || coords[i]>=1000000 ||
+                           !SetProp(window,MaskKey+i,new IntPtr(coords[i]+1000000))) return false;
+                }
+                if(!SetProp(window,MaskKey,new IntPtr(kind==2?2:1))) return false;
+                var empty=CreateRectRgn(0,0,0,0);
+                if(empty==IntPtr.Zero) return false;
+                if(Native.SetWindowRgn(window,empty,true)!=0) return true;
+                Native.DeleteObject(empty);
+                return false;
+            } finally { Native.DeleteObject(region); }
         }
 
         static void StopListening()
@@ -145,7 +211,11 @@ namespace GlassDesk
                 var original = GetProp(window, Original);
                 if (original != Visible && original != Hidden) continue;
                 bool visible = original == Visible;
-                try { SetVisibility(window, visible); pending.Add(window, visible); }
+                try {
+                    bool restored=Mask(window,true);
+                    SetVisibility(window,visible);
+                    if(restored) pending.Add(window,visible);
+                }
                 catch (Win32Exception ex) { Program.Log(ex); }
             }
             // ShowWindowAsync may still have a queued hide. Queue the inverse first, then let Explorer drain it.

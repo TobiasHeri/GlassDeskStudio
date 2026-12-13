@@ -1,5 +1,10 @@
 # Änderungen
 
+## GlassDesk Studio 1.8.0
+
+- Glass Start mit HyperGlass-Optik, App- und Dateisuche, Dock-Favoriten, Direktzugriff und eigener Startmenü-Seite. Standardkürzel Strg + Alt + S.
+- Windows-Taskleisten erhalten während der vollständigen Ausblendung zusätzlich eine leere Fensterregion, um ein Aufblitzen bei Bildschirmaufnahmen zu verhindern. Der Wiederherstellungsprozess entfernt die Maske nach einem Absturz. Komplexe Explorer-Regionen bleiben unangetastet.
+
 ## GlassDesk Studio 1.7.3
 
 - Clouds 2 zeigt mehr Wolkenstruktur und eine vollständig eingerahmte Sonne. Die Vorschau übernimmt das Seitenverhältnis des gewählten Bildschirms oder des Panoramas.

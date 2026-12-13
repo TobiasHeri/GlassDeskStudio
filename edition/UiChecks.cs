@@ -165,15 +165,17 @@ internal static class UiChecks
                         System.Threading.Thread.Sleep(150);
                         for(int burst=0;burst<3;burst++) {
                             foreach(var bar in bars) DockNative.ShowWindow(bar,8);
+                            Check("Taskbars keep an empty paint region during capture",bars.All(h=>TaskbarVisibility.Masked(h)));
                             System.Threading.Thread.Sleep(120);
                             Check("Taskbar burst handled without UI pump",bars.All(h=>!Native.IsWindowVisible(h)));
                         }
                         option.Checked=false;
+                        Check("Original paint regions restored",bars.All(h=>!TaskbarVisibility.Masked(h)));
                         Check("UI restores taskbar visibility",Until(()=>bars.Count(Native.IsWindowVisible)==2,3000));
                         return 0;
                     }
                     var search=Descendants(form).OfType<TextBox>().First(t=>t.AccessibleName=="Search");
-                    Check("14 settings categories",nav.Items.Count==14);
+                    Check("15 settings categories",nav.Items.Count==15);
                     app.Settings.Language="de"; form.Rebuild(); Application.DoEvents();
                     Check("German overview exposes the taskbar switch",Descendants(form).OfType<CheckBox>()
                         .Any(c=>c.AccessibleName=="Windows-Taskleiste vollständig ausblenden"));
@@ -219,6 +221,35 @@ internal static class UiChecks
                         nav.SelectedIndex=i; Application.DoEvents();
                         Check("Settings page "+nav.SelectedItem,Descendants(form).OfType<Button>().Count()>=2);
                     }
+                    app.ShowStartSettings();
+                    Check("Start page navigation",nav.SelectedIndex==14);
+                    foreach(var target in screens) {
+                        var dockStart=app.DockFor(target.Key);
+                        if(dockStart!=null) typeof(DockWindow).GetMethod("Click",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic,
+                            null,new[]{typeof(DockItem),typeof(Point)},null).Invoke(dockStart,new object[]{DockItem.StartButton(),Point.Empty});
+                        else app.ToggleStart(target);
+                        Application.DoEvents();
+                        var start=Application.OpenForms.OfType<StartPanel>().Single();
+                        Check("Glass Start on target",start.Visible && target.Bounds.Contains(start.Bounds));
+                        var query=Descendants(start).OfType<TextBox>().Single();
+                        if(target==screens[0]) {
+                            Until(()=>false,850);
+                            using(var image=new Bitmap(start.Width,start.Height)) {
+                                start.DrawToBitmap(image,start.ClientRectangle);
+                                image.Save(Path.Combine(StudioStorage.Root,"start.png"));
+                            }
+                        }
+                        query.Text="glassdesk"; query.Text="GlassDesk Studio";
+                        Application.DoEvents();
+                        if(target==screens[0]) {
+                            var enter=Message.Create(start.Handle,0x100,new IntPtr(13),IntPtr.Zero);
+                            typeof(StartPanel).GetMethod("ProcessCmdKey",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)
+                                .Invoke(start,new object[]{enter,Keys.Enter});
+                            Check("GlassDesk Studio result opens current settings",form.Visible && !form.IsDisposed);
+                        } else app.ToggleStart(target);
+                        Check("Close Start while search pending",start.IsDisposed);
+                    }
+                    nav.SelectedIndex=13;
                     form.Rebuild(screens); Application.DoEvents();
                     var sample=Descendants(form).OfType<Panel>().Single(x=>x.AccessibleName=="GlassWallpaper");
                     Check("Preview panel "+sample.Bounds,sample.Visible && sample.Height>5);

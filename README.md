@@ -21,9 +21,19 @@ Vorhandene Einstellungen und Sicherungskopien überspringen den Assistenten. Wer
 
 **English** · Choose your style, taskbar shortcuts and displays on first launch. Existing profiles skip setup. To upgrade from 1.2.1 or earlier, download the new release once. From 1.3.0, use **General → Update manager → Check for updates**. Automatic checks are optional. Installation requires confirmation.
 
-**Studio 1.7.3** · Öffne die EXE erneut, um die Einstellungen auf dem Bildschirm am Mauszeiger aufzurufen. Der Startknopf nutzt nach Möglichkeit den Monitor des angeklickten Docks.
+**Studio 1.8.0** · Öffne die EXE erneut, um die Einstellungen auf dem Bildschirm am Mauszeiger aufzurufen. Der Startknopf nutzt nach Möglichkeit den Monitor des angeklickten Docks.
 
 Black Hole nutzt bei 3440 × 1440 bereits mit «Ausgewogen» die native Auflösung. «Sparsam» senkt den GPU- und Speicherbedarf. Das FPS-Limit bestimmt die Bildrate unabhängig von der Auflösung.
+
+## Glass Start
+
+Der Startknopf im Dock öffnet Glass Start auf seinem Monitor. **Strg + Alt + S** öffnet es auf dem Bildschirm mit dem Mauszeiger. Mit Tab wechselst du die Kategorie, mit den Pfeiltasten die Auswahl. Enter öffnet den markierten Treffer, Esc schliesst das Menü. Die Windows-Taste behält ihre Funktion.
+
+Unter **Startmenü** kannst du das Dock wieder auf Windows Start umstellen und die Tastenkombination separat ändern oder abschalten. Dort findest du auch die Vorschau, Farbton, Deckkraft, Weichzeichnung, Rundung, Breite, Dock-Favoriten und Dateisuche. Änderungen gelten beim nächsten Öffnen.
+
+Die App-Liste verwendet den Windows-Apps-Ordner und Startmenü-Verknüpfungen, für bis zu zwei Minuten zwischengespeichert. „GlassDesk“ und „GlassDesk Studio“ führen zur aktiven Instanz. Ab zwei Zeichen ergänzt die lokale Suche die Treffer des Windows-Index um die oberste Ebene von Desktop, Dokumenten und Downloads. Die Liste zeigt pro Suche höchstens 200 Treffer. Nicht indizierte Unterordner und Dateiinhalte werden nicht durchsucht.
+
+Die Glasoptik portiert Teile des [HyperGlass-Shaders von rustyfiles](https://github.com/gelenmedya/rustyfiles/blob/5e2f4f6ccba7ab5e1e1539a9f7f2509925112908/crates/rf-glass/src/glass.hlsl) nach C# (MIT, siehe LICENSE). Studio verarbeitet den sichtbaren Hintergrund beim Öffnen im Arbeitsspeicher. Die Ansicht bleibt bis zum Schliessen statisch. Der Direct3D-Aufnahmedienst von rustyfiles ist nicht enthalten.
 
 ## Animierte Hintergründe
 
@@ -109,7 +119,7 @@ Dieser Befehl entpackt Studio nach `%USERPROFILE%\GlassDeskStudio` und startet d
 
 ## Windows-Edition
 
-GlassDesk Studio 1.7.3 ist eine eigenständige Windows-Edition von GlassDesk 3.0. Sie ergänzt das Liquid-Glass-Dock um monitorbezogene Fenster, eigene Profile und einen unabhängigen Wiederherstellungsprozess für Änderungen an Explorer. Das Release ist eine **Testversion für Windows 11**. Die geprüften Konfigurationen und offenen Hardwaretests stehen im [Testbericht](edition/TESTBERICHT.md).
+GlassDesk Studio 1.8.0 ist eine eigenständige Windows-Edition von GlassDesk 3.0. Sie ergänzt das Liquid-Glass-Dock um monitorbezogene Fenster, eigene Profile und einen unabhängigen Wiederherstellungsprozess für Änderungen an Explorer. Das Release ist eine **Testversion für Windows 11**. Die geprüften Konfigurationen und offenen Hardwaretests stehen im [Testbericht](edition/TESTBERICHT.md).
 
 ## Obere Leiste in 1.2.1
 

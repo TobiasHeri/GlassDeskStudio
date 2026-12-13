@@ -25,6 +25,7 @@ namespace GlassDesk
         List<DockItem> shown = new List<DockItem>();                 // what is drawn, in order
 
         // ---------------------------------------------------------------- geometry
+        internal string StartEdge { get { return edge; } }
         string edge = "bottom";
         Rectangle screen;          // the whole monitor
         Rectangle area;            // where the dock sits (the work area, or the strip kept free for it)
@@ -1306,7 +1307,8 @@ namespace GlassDesk
             switch (it.Kind)
             {
                 case DockKind.Start:
-                    if (!MonitorStart.Request(Handle,false))
+                    if (S.StartGlass) app.ToggleStart(Target);
+                    else if (!MonitorStart.Request(Handle,false))
                         Native.SendMessage(Handle, 0x0112 /*WM_SYSCOMMAND*/, new IntPtr(0xF130 /*SC_TASKLIST*/), IntPtr.Zero);
                     break;
                 case DockKind.App:

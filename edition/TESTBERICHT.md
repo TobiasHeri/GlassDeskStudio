@@ -2,6 +2,12 @@
 
 Die Windows-Tests liefen auf Build 26300.10251 in einer angemeldeten Sitzung. Der Testtreiber erzeugte einen **privaten Win32-Desktop** und liess den Eingabedesktop des Benutzers aktiv. Die Monitore gehörten zur tatsächlichen Displaytopologie der Sitzung. Die Explorer-Fenster für den Wiederherstellungstest waren eine gesonderte Testnachbildung.
 
+## Studio 1.8.0
+
+- 76 automatisierte Prüfungen. Startmenü über die Dock-Aktion auf drei Anzeigen geöffnet, „GlassDesk Studio“ ausgewählt und das Schliessen bei ausstehender Suche geprüft. Test der Einstellungen und Rückkehr zum bestehenden Fenster auf isoliertem Desktop.
+- Lokale Stichprobe mit 185 App-Einträgen und 107 Dateitreffern für „GlassDesk“ (vor Zusammenführung). Suchzeiten sind von Index und Datenträger abhängig.
+- Maskierung in nachgestellten Einblendungen, Wiederherstellung der Sichtbarkeit nach Prozessabbruch und normalem Beenden sowie erneute Explorer-Erkennung geprüft. Der private Desktop unterstützt keine echte AppBar-Reservierung. Manuell mit Druck und Win+Umschalt+S auf jedem Monitor testen, auch nach Explorer-Neustart. Komplexe Fensterregionen und von Explorer neu gesetzte Regionen können abweichen.
+
 ## Studio 1.7.3
 
 - 72 automatisierte Prüfungen und 105 erfolgreiche UI-Prüfungen. Die Mausradtests senden WM_MOUSEWHEEL an Zahlenfeld, inneren Editor, Schieberegler und Auswahlfeld. Die Werte bleiben unverändert und die Wallpaper-Seite scrollt beim Regler.
