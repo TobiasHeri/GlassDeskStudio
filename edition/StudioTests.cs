@@ -63,6 +63,7 @@ internal class StudioTests
         wallpapers.Rain.For("ultra")[RainOption.Scene]=1;
         wallpapers.Rain.For("ultra").Palette[1]=0xdeadbe;
         wallpapers.Rain.For("side")[RainOption.Speed]=16;
+        Directory.CreateDirectory(StudioStorage.Root);
         File.WriteAllText(Path.Combine(StudioStorage.Root,"screens.ini"),wallpapers.Serialize());
         var savedScreens=Settings.Read(Path.Combine(StudioStorage.Root,"screens.ini")).Rain;
         Check("Independent clouds and Matrix persist",savedScreens.For("ultra")[RainOption.Scene]==1 &&
