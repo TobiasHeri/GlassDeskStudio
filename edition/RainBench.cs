@@ -14,6 +14,71 @@ class RainBench
     [DllImport("opengl32.dll")] static extern void glReadPixels(int x,int y,int w,int h,int format,int type,int[] data);
     static void Check(bool b,string name) { if(!b) throw new Exception(name); }
     static void Log(string s) { File.AppendAllText("rain.txt",s+Environment.NewLine); }
+    [DllImport("opengl32.dll",CharSet=CharSet.Ansi,ExactSpelling=true)] static extern IntPtr wglGetProcAddress(string name);
+    delegate void Generate(int n,out uint id);
+    delegate void Begin(int target,uint id);
+    delegate void End(int target);
+    delegate void Read(uint id,int name,out ulong value);
+    static T Extension<T>(string name) where T:class {
+        return (T)(object)Marshal.GetDelegateForFunctionPointer(wglGetProcAddress(name),typeof(T));
+    }
+    static void Measure(int scene,int fps,int quality) {
+        System.Threading.Thread.CurrentThread.CurrentCulture=System.Globalization.CultureInfo.InvariantCulture;
+        var bounds=new Rectangle(0,0,3440,1440);
+        using(var form=new Form {FormBorderStyle=FormBorderStyle.None, StartPosition=FormStartPosition.Manual, Bounds=bounds})
+        using(var pacer=new WallpaperPacer())
+        using(var process=Process.GetCurrentProcess()) {
+            form.Show(); Application.DoEvents();
+            using(var r=new RainRenderer(form.Handle)) {
+                var s=new RainStyle();
+                s[RainOption.Scene]=scene; s[RainOption.Fps]=fps; s[RainOption.Quality]=quality;
+                for(int i=0;i<12;i++) r.Frame(s,0,bounds,bounds.Size,1,i/30.0,Point.Empty,false);
+                glFinish();
+                Check(form.ClientSize==bounds.Size && glGetError()==0 && (scene==0 || r.Quads==0),"surface or shader");
+                var gen=Extension<Generate>("glGenQueries");
+                var begin=Extension<Begin>("glBeginQuery");
+                var end=Extension<End>("glEndQuery");
+                var read=Extension<Read>("glGetQueryObjectui64v");
+                var queries=new uint[8];
+                for(int i=0;i<queries.Length;i++) gen(1,out queries[i]);
+                Action finish=()=>end(0x88BF);
+                double total=0, next=0,previous=0;
+                int frames=0;
+                var gaps=new System.Collections.Generic.List<double>();
+                var cpu=process.TotalProcessorTime;
+                var clock=Stopwatch.StartNew();
+                while(clock.Elapsed.TotalSeconds<6) {
+                    Application.DoEvents();
+                    double now=clock.Elapsed.TotalSeconds;
+                    if(now>=next) {
+                        if(frames>0) gaps.Add((now-previous)*1000);
+                        previous=now;
+                        uint q=queries[frames%queries.Length];
+                        if(frames>=queries.Length) {
+                            ulong ns; read(q,0x8866,out ns);
+                            total+=ns/1000000.0;
+                        }
+                        begin(0x88BF,q);
+                        r.Frame(s,0,bounds,bounds.Size,1,now,Point.Empty,false,finish);
+                        frames++;
+                        next+=1.0/fps;
+                        if(next<=now) next=now+1.0/fps;
+                    }
+                    pacer.Wait(next-clock.Elapsed.TotalSeconds);
+                }
+                clock.Stop(); process.Refresh();
+                for(int i=0;i<queries.Length;i++) {
+                    ulong ns; read(queries[i],0x8866,out ns); total+=ns/1000000.0;
+                }
+                gaps.Sort();
+                Check(glGetError()==0 && total>0,"GPU timer");
+                Log(string.Format("{0} q{1} {2}fps: actual={3:F2} CPU_ms/s={4:F1} private_MiB={5:F1} GPU_ms/frame={6:F3} p95_interval_ms={7:F2} p05={8:F2} {9}",
+                    RainStyle.Scenes[scene],quality,fps,frames/clock.Elapsed.TotalSeconds,
+                    (process.TotalProcessorTime-cpu).TotalMilliseconds/clock.Elapsed.TotalSeconds,
+                    process.PrivateMemorySize64/1048576.0,total/frames,gaps[gaps.Count*95/100],gaps[gaps.Count*5/100],r.Driver));
+            }
+        }
+    }
     static void Bench()
     {
         var a=new Rectangle(-1920,0,1920,1080);
@@ -51,12 +116,36 @@ class RainBench
                         image.Save("scene-"+scene+".png");
                     }
                     Check(motion>300,"static scene "+scene);
+                    if(scene==1) {
+                        // Luminance high-frequency residual in the lower cloud bank.
+                        double sum=0;
+                        for(int y=1;y<=100;y++) for(int x=1;x<=766;x++) {
+                            int k=y*768+x;
+                            int d=4*((values[k]>>8)&255)-((values[k-1]>>8)&255)-((values[k+1]>>8)&255)
+                                -((values[k-768]>>8)&255)-((values[k+768]>>8)&255);
+                            sum+=d*d;
+                        }
+                        double noise=Math.Sqrt(sum/76600)/4;
+                        Log("Cloud detail residual "+noise);
+                        Check(noise<1.0,"cloud grain");
+                    }
                     var tile=new int[384*324];
                     r.Frame(sceneStyle,0,new Rectangle(384,0,384,324),rect.Size,1,2,Point.Empty,false,
                         ()=>glReadPixels(0,0,384,324,6408,5121,tile));
                     int mismatch=0;
                     for(int i=0;i<tile.Length;i++) if(tile[i]!=values[i/384*768+384+i%384]) mismatch++;
                     Check(mismatch<tile.Length/100,"seam "+mismatch);
+                    if(scene==2 && f.ClientSize==b.Size) {
+                        var crop=new int[768*400];
+                        r.Frame(sceneStyle,0,b,b.Size,1,2,Point.Empty,false,()=>glReadPixels(1376,590,768,400,6408,5121,crop));
+                        using(var shot=new Bitmap(768,400)) {
+                            for(int i=0;i<crop.Length;i++) {
+                                int rgb=crop[i];
+                                shot.SetPixel(i%768,399-i/768,Color.FromArgb(rgb&255,(rgb>>8)&255,(rgb>>16)&255));
+                            }
+                            shot.Save("ring-native.png");
+                        }
+                    }
                     foreach(bool eco in new[]{false,true}) {
                         r.Frame(sceneStyle,0,b,b.Size,1,1,Point.Empty,eco); glFinish();
                         var timer=Stopwatch.StartNew();
@@ -119,7 +208,8 @@ class RainBench
     {
         if(args.Length==3) return RainController.Run(args);
         try {
-            if(args.Length==0) Bench();
+            if(args.Length==4 && args[0]=="--measure") Measure(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));
+            else if(args.Length==0) Bench();
             else using(var c=new RainController()) {
                 var s=Settings.Read(Settings.FilePath);
                 var targets=MonitorTarget.Inventory();

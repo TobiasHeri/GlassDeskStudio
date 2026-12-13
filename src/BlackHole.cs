@@ -44,6 +44,7 @@ vec3 acceleration(vec3 p,float h2){
 void main(){
     vec2 p=diskPoint();
     float b=length(p);
+    if(abs(p.y)>6.8 || (position.z>.5 && b>7.5)) { gl_FragColor=vec4(0.); return; }
     float w=smoothstep(.3,1.5,-p.y)*(1.-smoothstep(5.,7.,b));
     if(b>2.598) p*=(2.598+(b-2.598)*(1.+.30*w))/b;
     vec3 origin=80.*vec3(0.,sin(.092),cos(.092));
@@ -90,15 +91,25 @@ float noiseP(vec2 p,float period){
 }
 vec3 plasma(vec3 hit){
     float r=dot(hit.rg,vec2(256.,1.))*255./2048.;
+    // Smooth sub-pixel filaments before compositing the two light paths.
+    float footprint=fwidth(r);
     if(r<.1) return vec3(0.);
     float a=hit.b-.5;
-    float t=position.z*.125;
-    float swirl=noiseP(vec2(r*1.7,a*12.-t*7.),12.);
-    float rw=r+(swirl-.5)*.32;
-    float filament=.54*noiseP(vec2(rw*6.,a*18.-t*12.+rw*.18),18.);
-    filament+=.29*noiseP(vec2(rw*16.,a*27.-t*20.),27.);
-    filament+=.17*noiseP(vec2(rw*36.,a*38.-t*31.),38.);
-    float density=pow(.12+1.65*filament,2.25);
+    float t=mod(position.z,80.)*.125;
+    float angle=a*6.2831853;
+    float phase=t*1.2-.031*r;
+    float swirl=noiseP(vec2(r*.95,(a-t*.8)*5.),5.);
+    float rw=r+(swirl-.5)*.18;
+    float filament=noiseP(vec2(rw*3.8,(a-phase)*8.+rw*.28),8.);
+    float silk=noiseP(vec2(rw*12.,(a-t*1.5)*12.),12.);
+    float flow=.5+.5*sin(2.*angle-12.56637*phase+r*.86);
+    float streak=.5+.5*sin(6.*angle-37.69911*t+r*2.1);
+    float pattern=.54*filament+.24*mix(silk,.5,smoothstep(.025,.14,footprint))+.22*flow;
+    if(position.w>1.5) {
+        float micro=noiseP(vec2(rw*23.,(a-t*.9)*18.),18.);
+        pattern+=(micro-.5)*.19*(1.-smoothstep(.013,.065,footprint));
+    }
+    float density=pow(.12+1.70*mix(pattern,.39+.2*streak,smoothstep(.09,.65,footprint)),2.15);
     float intensity=smoothstep(2.4,3.65,r)*exp(-max(0.,r-4.)*.23);
     intensity*=1.-smoothstep(13.,23.,r);
     intensity*=1.+.36*cos(6.2831853*a);
@@ -112,14 +123,19 @@ void main(){
     vec2 q=diskPoint();
     float radius=length(q),d=abs(radius-2.598);
     float px=15.*view.y/min(view.w,view.z*1.35);
-    float ring=1.2*exp(-d/max(.017,px))+.22*exp(-d*5.);
+    float ring=1.42*exp(-d*d/max(.000105,px*px*.83))+.27*exp(-d*7.);
     vec3 col=plasma(a)+.77*plasma(b);
     col*=max(smoothstep(2.61,2.68,radius),1.-smoothstep(.42,.85,abs(q.y)));
+    float beam=exp(-abs(q.y)*7.2)*exp(-abs(q.x)*.16);
+    float ribbon=sin(68.*q.y+sin(q.x*1.8-position.z*.8)*.7);
+    col+=mix(shade.rgb,light.rgb,.62)*beam*(.28+.07*ribbon);
+    col+=light.rgb*.43*exp(-abs(q.y)*66.-abs(q.x)*.12);
     vec2 star=q*16.;
-    float sparkle=step(.993,hash21(floor(star)))*exp(-40.*dot(fract(star)-.5,fract(star)-.5));
-    vec3 back=sky.rgb+vec3(sparkle*.55);
+    float seed=hash21(floor(star));
+    float sparkle=step(.995,seed)*exp(-dot(fract(star)-.5,fract(star)-.5)/(.018+px*px*60.));
+    vec3 back=sky.rgb+vec3(sparkle*.28);
     col+=back*smoothstep(2.58,2.75,radius);
-    col+=shade.rgb*(.2*exp(-d*1.3)+.12*exp(-abs(q.y)*1.3)*smoothstep(2.,4.,radius));
+    col+=shade.rgb*(.24*exp(-d*1.3)+.24*exp(-abs(q.y)*1.6)*smoothstep(2.,4.,radius)*exp(-radius*.075));
     col+=ring*light.rgb;
     gl_FragColor=vec4(1.-exp(-col*sky.w*1.4),1.);
 }";

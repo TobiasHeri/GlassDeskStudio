@@ -65,7 +65,6 @@ namespace GlassDesk
         [DllImport("user32")] static extern bool IsWindowVisible(IntPtr h);
         [DllImport("user32")] static extern bool SetLayeredWindowAttributes(IntPtr h,uint color,byte alpha,int flags);
         [DllImport("user32")] static extern bool SetWindowPos(IntPtr h,IntPtr after,int x,int y,int w,int height,int flags);
-        [DllImport("user32")] static extern uint MsgWaitForMultipleObjectsEx(uint n,IntPtr handles,uint timeout,uint mask,uint flags);
         static readonly IntPtr Zero=IntPtr.Zero;
         IntPtr parent,after,worker;
         readonly List<Surface> views=new List<Surface>();
@@ -207,6 +206,7 @@ namespace GlassDesk
         {
             double check=0,focus=0,retry=0;
             int failures=0;
+            using(var pacer=new WallpaperPacer())
             while(!stop.WaitOne(0)) {
                 Application.DoEvents();
                 double now=clock.Elapsed.TotalSeconds;
@@ -241,12 +241,13 @@ namespace GlassDesk
                         }
                     }
                     if(now>=focus) { CheckForeground(); focus=now+.35; }
-                    double wait=.1;
+                    double deadline=now+.1;
                     foreach(var v in views) {
                         if(v.Paused) continue;
                         if(now>=v.Next) {
                             Point mouse=v.Style[RainOption.Mouse]==1?Cursor.Position:Point.Empty;
-                            mouse.Offset(-v.ScreenBounds.X,-v.ScreenBounds.Y);
+                            var bounds=v.ScreenBounds;
+                            mouse.Offset(-bounds.X,-bounds.Y);
                             v.Renderer.Frame(v.Style,tint,v.Area,v.World,v.Scale,now,mouse,settings.LowPower);
                             if(!firstFrame) {
                                 firstFrame=true;
@@ -256,10 +257,10 @@ namespace GlassDesk
                             v.Next=Math.Max(now,v.Next+interval);
                             if(v.Next<=now) v.Next=now+interval;
                         }
-                        wait=Math.Min(wait,v.Next-clock.Elapsed.TotalSeconds);
+                        deadline=Math.Min(deadline,v.Next);
                     }
                     if(views.Count>0) failures=0;
-                    MsgWaitForMultipleObjectsEx(0,Zero,(uint)Math.Max(1,Math.Ceiling(wait*1000)),0x4ff,4);
+                    pacer.Wait(deadline-clock.Elapsed.TotalSeconds);
                 } catch(Exception ex) {
                     Program.Log(ex); Dispose();
                     if(++failures>=3) throw;

@@ -1,5 +1,12 @@
 # Änderungen
 
+## GlassDesk Studio 1.7.0
+
+- Clouds 2 verwendet ein kontinuierliches Wolkenfeld ohne zufällige Pixelversätze.
+- Black Hole zeichnet in der Stufe Ausgewogen bis 5,2 Millionen Pixel direkt, einschliesslich 3440 × 1440. Sparsam reduziert die Auflösung.
+- Präzisere Bildabstände und wiederverwendete Matrix-Farbwerte. Bestehende FPS-Limits bleiben erhalten.
+- English · Smoother clouds, native ultrawide Black Hole rendering and improved frame pacing.
+
 ## GlassDesk Studio 1.6.1
 
 - Der Windows-Startknopf ist bei der Einrichtung und beim Zurücksetzen des Docks enthalten. Bestehende gemeinsame und individuelle Pin-Listen erhalten ihn einmalig, falls er fehlt. Ein vorhandenes Startsymbol behält seine Position.

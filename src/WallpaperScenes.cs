@@ -68,6 +68,8 @@ namespace GlassDesk
         }
         readonly Effect[] effects=new Effect[RainStyle.Scenes.Length];
         readonly bool[] failed=new bool[RainStyle.Scenes.Length];
+        [DllImport(GL)] static extern void glGetIntegerv(int key,out int value);
+        int textureLimit;
         One use;
         Vector vector;
         int bufferWidth,bufferHeight;
@@ -79,10 +81,14 @@ namespace GlassDesk
             glTexImage2D(3553,0,6408,width,height,0,6408,5121,data);
         }
         void InitEffects() {
+            glGetIntegerv(0x0D33,out textureLimit);
             vector=Proc<Vector>("Uniform4f");
             use=Proc<One>("UseProgram");
             var noise=new byte[256*256*4];
             new Random(307).NextBytes(noise);
+            // Pack the next depth slice alongside this one for a single filtered lookup.
+            for(int y=0;y<256;y++) for(int x=0;x<256;x++)
+                noise[(y*256+x)*4+1]=noise[(((y+17)&255)*256+((x+37)&255))*4];
             var data=GCHandle.Alloc(noise,GCHandleType.Pinned);
             try { Texture(1,256,256,data.AddrOfPinnedObject()); }
             finally { data.Free(); }
@@ -106,7 +112,11 @@ namespace GlassDesk
                 var effect=effects[scene]??(effects[scene]=new Effect(Header+(scene==2?BlackHole:Clouds)));
                 int quality=low || style[R.Eco]!=0?0:style[R.Quality];
                 int limit=quality==0?220000:quality==1?640000:1600000;
+                // Keep the photon ring at pixel resolution on 3440 x 1440 displays.
+                // The optics texture uses two adjacent maps, each one viewport wide.
+                if(scene==2) limit=quality==0?640000:quality==1?5200000:8400000;
                 double ratio=Math.Min(1,Math.Sqrt(limit/((double)area.Width*area.Height)));
+                ratio=Math.Min(ratio,textureLimit/(double)Math.Max((scene==2?2:1)*area.Width,area.Height));
                 int w=Math.Max(1,(int)(area.Width*ratio)), h=Math.Max(1,(int)(area.Height*ratio));
                 glDisable(3042); glBindTexture(3553,1); glViewport(0,0,w,h);
                 if(scene==2) BindOptics(area,world,w,h);
@@ -127,6 +137,9 @@ namespace GlassDesk
                     glCopyTexSubImage2D(3553,0,0,0,0,0,w,h);
                     glViewport(0,0,area.Width,area.Height);
                     glColor4f(1,1,1,1); Quad();
+                } else if(bufferWidth>0) {
+                    Texture(2,1,1,IntPtr.Zero);
+                    bufferWidth=bufferHeight=0;
                 }
                 return true;
             } catch(Exception ex) {
@@ -143,27 +156,62 @@ uniform vec4 view,position,sky,shade,light;
 uniform sampler2D noiseMap;
 ";
         // Adapted from Vanta CLOUDS2, Copyright 2020 Teng Bao, MIT (LICENSE).
-        // Explicit octave weights avoid GLSL evaluation-order differences between vendors.
+        // Continuous 3D density sampled at fixed depths. No per-pixel jitter.
         const string Clouds=@"
-float sampleCloud(vec3 p,float s) {
-    return texture2D(noiseMap,(s*p.yz+ceil(s*p.x))/200.).g*(2./s);
+float field(vec3 p) {
+    vec3 grid=floor(p),u=fract(p);
+    u=u*u*(3.-2.*u);
+    vec2 uv=grid.xy+vec2(37.,17.)*grid.z+u.xy;
+    vec2 v=texture2D(noiseMap,(uv+.5)/256.).rg;
+    return mix(v.x,v.y,u.z);
+}
+float billow(vec3 p){
+    float n=.54*field(p);
+    n+=.265*field(p*2.08+7.4);
+    n+=.13*field(p*4.31+13.1);
+    n+=.065*field(p*8.72+5.3);
+    return n;
 }
 void main(){
     vec2 xy=gl_FragCoord.xy*view.xy+position.xy;
-    vec3 dir=vec3(.8,xy/view.w-.65);
-    vec3 color=sky.rgb-dir.z;
-    float t=position.z;
-    vec3 drift=vec3(t*.5+sin(t*.25)*.25,t*.5,0.);
-    float stepSize=position.w<.5?4.:position.w<1.5?2.8:2.;
-    float depth=200.+(texture2D(noiseMap,xy/256.).r-.5)*stepSize;
-    for(int i=0;i<100;i++){
-        depth-=stepSize;
-        if(depth<0.) break;
-        vec3 p=.05*depth*dir+drift;
-        float f=p.z+1.-sampleCloud(p,2.)-sampleCloud(p,4.)-sampleCloud(p,8.)-sampleCloud(p,16.);
-        if(f<0.) color=mix(color,mix(light.rgb,shade.rgb,-f),min(1.,-f*.2*stepSize));
+    vec2 uv=(xy-.5*view.zw)/view.w;
+    vec3 ray=normalize(vec3(uv.x,uv.y-.13,1.18));
+    vec3 sun=normalize(vec3(.63,.21,1.));
+    float halo=pow(max(0.,dot(ray,sun)),9.);
+    vec3 horizon=mix(sky.rgb,light.rgb,.68);
+    vec3 background=mix(horizon,sky.rgb*vec3(.51,.68,.89),smoothstep(-.09,.49,uv.y));
+    background+=light.rgb*(halo*.26+.45*pow(halo,17.));
+    vec3 drift=vec3(-.083,.007,.107)*position.z+vec3(16.4,6.15,2.8);
+    float steps=position.w<.5?22.:position.w<1.5?36.:54.;
+    float trans=1., dist=.65;
+    vec3 col=vec3(0.);
+    for(int i=0;i<54;i++) {
+        if(float(i)>=steps || trans<.008) break;
+        float ds=(4.4+1.92*dist)/steps;
+        vec3 p=ray*dist;
+        vec3 q=p*vec3(.98,1.26,1.02)+drift;
+        float h=p.y+1.22;
+        if(h>1.89) break;
+        float n=billow(q);
+        if(position.w>1.5) n+=.042*(field(q*16.1+12.)-.5);
+        float density=clamp((n-.48)*2.3+.21-h*.52,0.,1.);
+        density*=1.-smoothstep(.94,1.88,h);
+        if(density>0.) {
+            float bright=smoothstep(-.95,.83,h+.72*(n-.5));
+            float edge=clamp((n-field(q+sun*.33))*.7+.38,0.,1.);
+            float sunlight=smoothstep(.04,.88,field(q*.91+vec3(.6,.45,.3)));
+            float lit=clamp(.04+.54*bright+.25*edge+.24*sunlight+.17*halo,0.,1.);
+            vec3 shadeLit=mix(shade.rgb,light.rgb,lit*lit*.56+lit*.44);
+            shadeLit+=light.rgb*vec3(.14,.085,.035)*halo*bright;
+            shadeLit+=light.rgb*pow(1.-density,3.)*(.06+.23*halo);
+            shadeLit=mix(shadeLit,horizon,smoothstep(2.,13.,dist)*.78);
+            float a=1.-exp(-density*ds*3.7*(1.-smoothstep(8.,13.,dist)));
+            col+=trans*a*shadeLit;
+            trans*=1.-a;
+        }
+        dist+=ds;
     }
-    gl_FragColor=vec4(max(color,vec3(0.))*sky.w,1.);
+    gl_FragColor=vec4((col+trans*background)*sky.w,1.);
 }";
     }
 }

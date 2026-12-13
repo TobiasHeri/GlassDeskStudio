@@ -111,6 +111,19 @@ namespace GlassDesk
             return Math.Min(255,(int)(((a&255)*(1-t)+(b&255)*t)*bright));
         }
         readonly uint[] palette=new uint[100];
+        int cachedLength, cachedGradient, cachedA, cachedB, cachedBrightness, cachedOpacity;
+        void UpdatePalette(RainStyle s,int length,int gradient,int a,int b) {
+            if(length==cachedLength && gradient==cachedGradient && a==cachedA && b==cachedB &&
+                cachedBrightness==s[R.Brightness] && cachedOpacity==s[R.Opacity]) return;
+            cachedLength=length; cachedGradient=gradient; cachedA=a; cachedB=b;
+            cachedOpacity=s[R.Opacity]; cachedBrightness=s[R.Brightness];
+            float opacity=cachedOpacity*2.55f, bright=cachedBrightness*.01f;
+            for(int j=0;j<length;j++) {
+                float f=j/(float)(length-1), t=gradient==0?0:f;
+                int color=Channel(a>>16,b>>16,t,bright)|(Channel(a>>8,b>>8,t,bright)<<8)|(Channel(a,b,t,bright)<<16);
+                palette[j]=(uint)(color|((int)(opacity*Math.Pow(1-f,1.65))<<24));
+            }
+        }
         public void Frame(RainStyle s,int tint,Rectangle area,Size world,float scale,double seconds,Point mouse,bool low,Action beforeSwap=null)
         {
             if(area.Width<=0 || area.Height<=0) return;
@@ -127,13 +140,7 @@ namespace GlassDesk
             glClearColor((bg>>16)/255f,((bg>>8)&255)/255f,(bg&255)/255f,1);
             glClear(16384); Quads=0;
             int length=s[R.Trail],gradient=s[R.Gradient];
-            float opacity=s[R.Opacity]*2.55f;
-            for(int j=0;j<length;j++) {
-                float f=j/(float)(length-1), t=gradient==0?0:f;
-                float bright=s[R.Brightness]*.01f;
-                int color=Channel(a>>16,b>>16,t,bright)|(Channel(a>>8,b>>8,t,bright)<<8)|(Channel(a,b,t,bright)<<16);
-                palette[j]=(uint)(color|((int)(opacity*Math.Pow(1-f,1.65))<<24));
-            }
+            UpdatePalette(s,length,gradient,a,b);
             float sx=2f/area.Width,sy=2f/area.Height;
             int layers=low || s[R.Eco]>0?1:1+s[R.Depth];
             for(int layer=layers-1;layer>=0;layer--) {

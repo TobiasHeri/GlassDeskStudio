@@ -2,6 +2,22 @@
 
 Die Windows-Tests liefen auf Build 26300.10251 in einer angemeldeten Sitzung. Der Testtreiber erzeugte einen **privaten Win32-Desktop** und liess den Eingabedesktop des Benutzers aktiv. Die Monitore gehörten zur tatsächlichen Displaytopologie der Sitzung. Die Explorer-Fenster für den Wiederherstellungstest waren eine gesonderte Testnachbildung.
 
+## Studio 1.7.0
+
+67 automatisierte Tests bestanden. RainBench verglich zwei Animationszeitpunkte, Panorama-Ausschnitte und die sechs Matrix-Presets. Wolken-Restkörnung im unteren Testbereich (RMS des Grünkanals gegenüber vier Nachbarn) 0,296 statt 2,817 in 1.6.1. Der Black-Hole-Bildausschnitt wurde auf einer 3440 × 1440-Fläche geprüft.
+
+Mit edition/windows-smoke.py --measure nach dem Bau von RainBench, je sechs Sekunden in einem eigenen Prozess mit einer Testfläche bei 3440 × 1440, 12 Aufwärmbilder. q1 ausgewogen, q2 hoch. CPU-Zeit des Testprozesses und private Bytes einschliesslich Testfenster. OpenGL-Zeitmessung vor SwapBuffers, verzögert ausgelesen. Keine Messung des Stromverbrauchs oder der GPU-Prozentauslastung. Kurze Stichprobe mit schwankenden CPU-Zeiten. Schwarzes Loch bei q1 nun nativ, daher mehr Speicher als bei der früheren reduzierten Auflösung.
+
+```text
+Matrix Rain q1 30fps: actual=30.00 CPU_ms/s=28.6 private_MiB=66.0 GPU_ms/frame=0.623 p95_interval_ms=33.59 p05=32.97 Intel(R) Arc(TM) Pro Graphics
+Clouds 2 q1 30fps: actual=30.00 CPU_ms/s=2.6 private_MiB=70.0 GPU_ms/frame=4.815 p95_interval_ms=33.63 p05=32.93 Intel(R) Arc(TM) Pro Graphics
+Black Hole q1 30fps: actual=30.00 CPU_ms/s=13.0 private_MiB=106.9 GPU_ms/frame=1.871 p95_interval_ms=33.62 p05=32.95 Intel(R) Arc(TM) Pro Graphics
+Black Hole q1 45fps: actual=45.00 CPU_ms/s=18.2 private_MiB=106.7 GPU_ms/frame=2.205 p95_interval_ms=22.60 p05=21.93 Intel(R) Arc(TM) Pro Graphics
+Black Hole q1 60fps: actual=60.00 CPU_ms/s=31.2 private_MiB=107.2 GPU_ms/frame=2.086 p95_interval_ms=17.05 p05=16.44 Intel(R) Arc(TM) Pro Graphics
+Clouds 2 q2 30fps: actual=30.00 CPU_ms/s=18.2 private_MiB=73.5 GPU_ms/frame=11.704 p95_interval_ms=33.63 p05=32.94 Intel(R) Arc(TM) Pro Graphics
+Black Hole q2 30fps: actual=30.00 CPU_ms/s=15.6 private_MiB=107.2 GPU_ms/frame=2.644 p95_interval_ms=33.64 p05=33.00 Intel(R) Arc(TM) Pro Graphics
+```
+
 ## Studio 1.6.1
 
 67 Tests bestanden. Der Assistent speicherte Start und die ausgewählten Windows-Verknüpfungen. Bei leerer Auswahl blieb Start erhalten. Die Migration bewahrte vorhandene Positionen und benutzerdefinierte Icons. Ein manuell entfernter Startknopf blieb nach erneutem Laden entfernt. Auf drei Anzeigen wurde jeweils an allen vier Kanten genau ein Startknopf erkannt. Anmeldung, Deaktivieren, leeres Dock nach bewusstem Entfernen, Prozessabbruch und Taskleistenwiederherstellung bestanden im isolierten Test. Das Öffnen des echten Windows-Startmenüs und die native AppBar-Reservierung bleiben manuelle Tests.
