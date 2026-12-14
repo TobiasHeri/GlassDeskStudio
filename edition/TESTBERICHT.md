@@ -1,5 +1,9 @@
 # Testbericht · GlassDesk Studio
 
+## 1.9.4
+
+119 Programmtests und 157 UI-Prüfungen bestanden. Drei simulierte Anzeigenmeldungen führten zu einer Aktualisierung nach 1094 ms ohne Austausch des Docks. Wallpaper-Test auf separatem Desktop mit 3 → 2 → 3 Flächen, Explorer-Ersatz und Prozessabbruch bestanden. Anmeldetest bestanden. Drei AppBar-Reservierungen ohne echten Explorer blockiert. Manuell prüfen durch Zuklappen, Aufwachen mit externen Anzeigen und tatsächliches Abziehen eines Monitors. Im Log die Zeilen mit Display settled mit den sichtbaren Wechseln vergleichen.
+
 ## 1.9.3
 
 Liquid Fluid, Intel Arc Pro, Stufe 1, ein Durchlauf pro Version. 1.9.2 → 1.9.3 bei jeweils 30 FPS. GPU 1,742 → 2,151 ms/Bild, CPU 28,6 → 33,9 ms/s, privater Speicher 93,2 → 98,5 MiB. Testbilder mit dunklem, weissem und zur Tinte identischem Hintergrund über --gallery 5, 25 und 35.

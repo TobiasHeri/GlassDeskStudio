@@ -1877,7 +1877,7 @@ namespace GlassDesk
             if (m.Msg == AppBarMsg)
             {
                 int code = m.WParam.ToInt32();
-                if (code == 1 && !Disposing) BeginInvoke(new Action(delegate { if (!IsDisposed) Relayout(); }));
+                if (code == 1 && !Disposing) BeginInvoke(new Action(delegate { if (!IsDisposed && !app.DisplayPending) Relayout(); }));
                 if (code == 2 /*ABN_FULLSCREENAPP*/) { fsAt = unchecked(Environment.TickCount - 1000); Kick(); }
             }
             if (appBar) DockNative.NotifyAppBar(m.HWnd,m.Msg);

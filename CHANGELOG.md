@@ -1,5 +1,9 @@
 # Änderungen
 
+## GlassDesk Studio 1.9.4
+
+- Vorübergehende Monitorverluste beim Aufwachen abfangen. Bestehende Wallpaper-Flächen bei unverändertem Explorer-Host neu positionieren und nur fehlende Flächen hinzufügen.
+
 ## GlassDesk Studio 1.9.3
 
 - Liquid Fluid mit höherer Gitterauflösung, geglätteten Wirbeln und sichtbarer Tinte auf hellen oder gleichfarbigen Hintergründen.

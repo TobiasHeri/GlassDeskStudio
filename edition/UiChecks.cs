@@ -275,6 +275,14 @@ internal static class UiChecks
                     Check("Overview opens monitor positioning",nav.SelectedIndex==5);
                     Check("Advanced monitor options start collapsed",!Descendants(form).Any(c=>c.AccessibleName=="Reveal delay"));
                     var screens=MonitorTarget.Inventory();
+                    var signal=typeof(App).GetMethod("OnDisplayChanged",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+                    var existingDock=app.Dock;
+                    for(int n=0;n<3;n++) {
+                        signal.Invoke(app,new object[]{app,EventArgs.Empty});
+                        Until(()=>false,150);
+                    }
+                    Check("Coalesce display burst",app.DisplayPending);
+                    Check("Settle without replacing dock",Until(()=>!app.DisplayPending,3000) && existingDock!=null && app.Dock==existingDock);
                     while(screens.Count<3) screens.Add(new MonitorTarget { Key="QA"+screens.Count,Name="Test display",Bounds=new Rectangle(0,0,1920,1080),Scale=1 });
                     if(screens.Count>1) {
                         for(int i=0;i<screens.Count;i++) {

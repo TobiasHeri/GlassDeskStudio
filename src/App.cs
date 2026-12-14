@@ -131,6 +131,7 @@ namespace GlassDesk
             startupChecks=new Timer {Interval=1200};
             startupChecks.Tick+=delegate {
                 if(exiting) return;
+                if(DisplayPending) return;
                 if(++attempt>=3) { startupChecks.Dispose(); startupChecks=null; }
                 else startupChecks.Interval=attempt==1?3000:6000;
                 Safe("login display check",delegate {
@@ -281,6 +282,7 @@ namespace GlassDesk
         {
             if (preview || exiting) return;
             var connected = MonitorTarget.Inventory();
+            if(!DisplayPending) stableDisplays=connected;
             if (DockItem.AddStartToExistingLayouts(Settings)) Safe("save Start pin",Settings.Save);
             var desired = new HashSet<string>();
             var desiredBars = new HashSet<string>();
@@ -1252,6 +1254,48 @@ namespace GlassDesk
         }
 
         Timer topologyTimer;
+        List<MonitorTarget> stableDisplays, candidate;
+        int firstSignal, lastSignal;
+        internal bool DisplayPending { get { return topologyTimer!=null && topologyTimer.Enabled; } }
+        // Work areas change as a result of our own AppBar reservations.
+        internal static bool SameDisplays(List<MonitorTarget> left,List<MonitorTarget> right) {
+            return left!=null && right!=null && left.Count==right.Count &&
+                left.TrueForAll(a=>right.Exists(b=>a.Key==b.Key && a.Bounds==b.Bounds &&
+                    a.Scale==b.Scale && a.Primary==b.Primary));
+        }
+        internal static bool ReadyForLayout(int previous,int count,uint elapsed,uint quiet) {
+            if(count==0) return false;
+            if(elapsed>=6500) return true;
+            return quiet>=650 && (count>=previous || elapsed>=3700);
+        }
+        void SettleDisplays() {
+            int now=Environment.TickCount;
+            var current=MonitorTarget.Inventory();
+            uint elapsed=unchecked((uint)(now-firstSignal));
+            if(candidate!=null && !SameDisplays(candidate,current)) lastSignal=now;
+            candidate=current;
+            if(current.Count==0 && elapsed>=6500) {
+                topologyTimer.Stop(); ScheduleStartupChecks();
+                StudioStorage.Log("Display change: no usable screen, keeping previous layout");
+                return;
+            }
+            if(!ReadyForLayout(stableDisplays==null?0:stableDisplays.Count,current.Count,elapsed,
+                unchecked((uint)(now-lastSignal)))) return;
+            topologyTimer.Stop();
+            bool changed=!SameDisplays(stableDisplays,current);
+            Backdrop.Clear();
+            if(changed) {
+                SwitchDisplayLayout(); PlaceAll(); ApplyDock();
+                if(studio!=null && !studio.IsDisposed) studio.Rebuild();
+            } else {
+                // Explorer may have moved windows while re-enumerating identical screens.
+                foreach(var d in docks.Values) d.Relayout();
+                foreach(var b in bars.Values) b.Place();
+                ApplyTaskbar();
+            }
+            ApplyRain(); ScheduleStartupChecks();
+            StudioStorage.Log("Display settled after "+elapsed+" ms, monitors="+current.Count+", layout changed="+changed);
+        }
         void OnPowerChanged(object sender, PowerModeChangedEventArgs e)
         {
             if (e.Mode == PowerModes.Resume) OnDisplayChanged(sender, EventArgs.Empty);
@@ -1262,15 +1306,14 @@ namespace GlassDesk
             try { invoker.BeginInvoke(new Action(delegate {
                 if (exiting) return;
                 if (topologyTimer == null) {
-                    topologyTimer = new Timer { Interval = 300 };
-                    topologyTimer.Tick += delegate {
-                        topologyTimer.Stop(); Backdrop.Clear();
-                        SwitchDisplayLayout(); PlaceAll(); ApplyDock(); ApplyRain(); ScheduleStartupChecks();
-                        if (studio != null && !studio.IsDisposed) studio.Rebuild();
-                        StudioStorage.Log("Display topology refreshed: " + Screen.AllScreens.Length);
-                    };
+                    topologyTimer = new Timer { Interval = 350 };
+                    topologyTimer.Tick += delegate { Safe("display transition",SettleDisplays); };
                 }
-                topologyTimer.Stop(); topologyTimer.Start();
+                lastSignal=Environment.TickCount;
+                if(!DisplayPending) {
+                    firstSignal=lastSignal; candidate=null;
+                    topologyTimer.Start();
+                }
             })); } catch (InvalidOperationException ex) { if (!exiting) Program.Log(ex); }
         }
 

@@ -61,7 +61,7 @@ namespace GlassDesk
             tick.Tick += delegate {
                 tick.Interval = AutoHide ? 150 : 1000;
                 CheckFullscreen();
-                if (!app.Preview && !fsHidden && (!appBar || !Visible || !Native.IsWindowVisible(Handle)) && unchecked((uint)(Environment.TickCount-lastReserveAttempt))>=3000) {
+                if (!app.Preview && !app.DisplayPending && !fsHidden && (!appBar || !Visible || !Native.IsWindowVisible(Handle)) && unchecked((uint)(Environment.TickCount-lastReserveAttempt))>=3000) {
                     Place();
                 }
                 int now = Environment.TickCount;
@@ -135,7 +135,7 @@ namespace GlassDesk
         protected override void WndProc(ref Message m)
         {
             if (m.Msg == 0x21) { m.Result = new IntPtr(3); return; }
-            if (m.Msg == AppBarMsg && m.WParam.ToInt32() == 1 && !Disposing) BeginInvoke(new Action(delegate { if (!IsDisposed) Place(); }));
+            if (m.Msg == AppBarMsg && m.WParam.ToInt32() == 1 && !Disposing) BeginInvoke(new Action(delegate { if (!IsDisposed && !app.DisplayPending) Place(); }));
             if (m.Msg == AppBarMsg && m.WParam.ToInt32() == 2) CheckFullscreen();
             if (appBar) DockNative.NotifyAppBar(m.HWnd,m.Msg);
             if (DockNative.ShellRestarted != 0 && m.Msg == DockNative.ShellRestarted && !Disposing)

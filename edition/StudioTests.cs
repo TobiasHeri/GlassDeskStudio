@@ -25,6 +25,17 @@ internal class StudioTests
         Check("Only Windows Settings gets the gear",DockItem.IsSettings(@"C:\Windows\ImmersiveControlPanel\SystemSettings.exe","")
             && DockItem.IsSettings("ms-settings:display","") && DockItem.IsSettings(frame.Path,"Settings")
             && !DockItem.IsSettings(frame.Path,"Photos") && !DockItem.IsSettings("editor.exe","Settings"));
+        Check("Ignore temporary monitor loss",!App.ReadyForLayout(3,2,3200,3200));
+        Check("Accept settled reconnect",App.ReadyForLayout(3,3,3500,700));
+        Check("Accept real removal",App.ReadyForLayout(3,2,3800,3800));
+        Check("Avoid intermediate layout",!App.ReadyForLayout(2,3,1500,300));
+        Check("Bound repeated signals",App.ReadyForLayout(2,3,6700,20));
+        Check("Never commit empty layout",!App.ReadyForLayout(3,0,8000,8000));
+        var ma=new MonitorTarget {Key="A",Bounds=new Rectangle(-3440,0,3440,1440),Scale=1};
+        var mb=new MonitorTarget {Key="B",Bounds=new Rectangle(0,0,1920,1080),Scale=1.25f};
+        var pair=new List<MonitorTarget>{ma,mb};
+        Check("Ignore enumeration order",App.SameDisplays(pair,new List<MonitorTarget>{mb,ma}));
+        Check("Detect DPI only",!App.SameDisplays(pair,new List<MonitorTarget>{ma,new MonitorTarget{Key="B",Bounds=mb.Bounds,Scale=1}}));
         var desktop=new Size(7536,1600);
         var laptop=new Size(1536,960);
         Check("Synchronized clouds retain full laptop camera",RainHost.SceneWorld(1,1,desktop,laptop)==laptop);

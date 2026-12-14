@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
-  <Product Id="*" Name="GlassDesk Studio" Language="1033" Version="1.9.3" Manufacturer="GlassDesk Studio" UpgradeCode="028D5089-714C-4335-BC26-D118136B7F29">
+  <Product Id="*" Name="GlassDesk Studio" Language="1033" Version="1.9.4" Manufacturer="GlassDesk Studio" UpgradeCode="028D5089-714C-4335-BC26-D118136B7F29">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited" />
     <MajorUpgrade DowngradeErrorMessage="A newer version of GlassDesk Studio is already installed." Schedule="afterInstallInitialize" />
     <MediaTemplate EmbedCab="yes" />

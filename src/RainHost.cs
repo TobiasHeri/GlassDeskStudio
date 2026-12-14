@@ -167,14 +167,28 @@ namespace GlassDesk
             Rectangle all=targets[0].Bounds;
             foreach(var t in targets) all=Rectangle.Union(all,t.Bounds);
             var config=settings.Rain;
+            for(int i=views.Count-1;i>=0;i--) {
+                var old=views[i];
+                if(!config.Off.Contains(old.Id) && targets.Exists(t=>t.Key==old.Id)) continue;
+                views.RemoveAt(i); old.Dispose();
+            }
             foreach(var t in targets) {
                 if(config.Off.Contains(t.Key)) continue;
-                var v=new Surface { Id=t.Key,ScreenBounds=t.Bounds,Style=config.For(t.Key),Scale=config.Mode==0?t.Scale:1 };
+                var v=views.Find(item=>item.Id==t.Key);
+                bool added=v==null;
+                if(added) v=new Surface { Id=t.Key };
+                v.ScreenBounds=t.Bounds; v.Style=config.For(t.Key); v.Scale=config.Mode==0?t.Scale:1;
                 v.Area=config.Mode==2?new Rectangle(t.Bounds.X-all.X,t.Bounds.Y-all.Y,t.Bounds.Width,t.Bounds.Height):new Rectangle(Point.Empty,t.Bounds.Size);
                 // Synchronized screens share time, only a span shares the camera.
                 v.World=all.Size;
-                views.Add(v);
-                v.Attach(parent,after);
+                if(added) {
+                    views.Add(v); v.Attach(parent,after);
+                } else if(DockNative.Bounds(v.Handle)!=t.Bounds) {
+                    Point origin=t.Bounds.Location;
+                    if(!ScreenToClient(parent,ref origin) ||
+                       !SetWindowPos(v.Handle,Zero,origin.X,origin.Y,t.Bounds.Width,t.Bounds.Height,0x14))
+                        throw new InvalidOperationException("Wallpaper realignment failed");
+                }
                 if(!announced) { StudioStorage.Log("GlassWallpaper renderer: "+v.Renderer.Driver); announced=true; }
             }
         }
@@ -236,10 +250,6 @@ namespace GlassDesk
             settings=System.IO.File.Exists(Settings.FilePath)?Settings.Read(Settings.FilePath):new Settings();
             tint=Convert.ToInt32(settings.GlassTint,16);
         }
-        void UpdateStyles()
-        {
-            foreach(var v in views) v.Style=settings.Rain.For(v.Id);
-        }
         internal static Rectangle FitPreview(Size box,Size display)
         {
             if(display.Width<=0 || display.Height<=0) return new Rectangle(Point.Empty,box);
@@ -296,19 +306,13 @@ namespace GlassDesk
             while(!stop.WaitOne(0)) {
                 Application.DoEvents();
                 double now=clock.Elapsed.TotalSeconds;
-                if(reload.WaitOne(0) || settings==null) {
-                    var old=settings;
-                    ReadSettings();
-                    if(!settings.Rain.Enabled) break;
-                    var targets=MonitorTarget.Inventory();
-                    targets.RemoveAll(t=>settings.Rain.Off.Contains(t.Key));
-                    if(old==null || old.Rain.Mode!=settings.Rain.Mode || targets.Count!=views.Count ||
-                        targets.Exists(t=>!views.Exists(v=>v.Id==t.Key && v.ScreenBounds==t.Bounds &&
-                            (settings.Rain.Mode!=0 || v.Scale==t.Scale)))) Dispose();
-                    else UpdateStyles();
-                    check=focus=0;
-                }
                 try {
+                    bool refresh=reload.WaitOne(0) || settings==null;
+                    if(refresh) {
+                        ReadSettings();
+                        if(!settings.Rain.Enabled) break;
+                        check=focus=0;
+                    }
                     // Explorer can destroy its child HWNDs between the slower shell checks.
                     // Rebuild on the render thread before binding any obsolete device context.
                     if(views.Count>0 && views.Exists(v=>v.Detached || v.Handle==Zero)) { Dispose(); check=focus=0; }
@@ -326,7 +330,7 @@ namespace GlassDesk
                             if(views.Exists(v=>v.Handle==Zero || GetParent(v.Handle)!=parent || !IsWindowVisible(v.Handle))) {
                                 Dispose(); continue;
                             }
-                            if(views.Count==0) { Refresh(); focus=0; }
+                            if(refresh || views.Count==0) { Refresh(); focus=0; }
                         }
                     }
                     if(now>=focus) { CheckForeground(); focus=now+.35; }
