@@ -139,6 +139,9 @@ internal class StudioTests
         Check("Sync selected scene",layout.For("B")[RainOption.Scene]==7);
         layout.ChangeMode("A",2);layout.ChangeMode("A",0);
         Check("Keep independent monitors",layout.For("B")[RainOption.Scene]==2 && layout.For("A")[RainOption.Scene]==7);
+        var art=new RainStyle{Landscape=3};
+        Check("Standalone Sakura image",RainStyle.Decode(art.Encode()).Landscape==3);
+        Check("Legacy Sakura image",RainStyle.Decode(string.Join(",",art.Encode().Split(','),0,89)).Landscape==0);
         var modern=new RainStyle();
         Check("Default effects and sensors are off",modern[RainOption.Wet]+modern[RainOption.Thunder]+modern[RainOption.Audio]+modern[RainOption.SystemLoad]==0);
         foreach(RainOption option in Enum.GetValues(typeof(RainOption))){

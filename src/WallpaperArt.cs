@@ -8,16 +8,16 @@ namespace GlassDesk {
         static extern void glTexSubImage2D(int target,int level,int x,int y,int width,int height,int format,int type,IntPtr pixels);
         int artworkWidth;
         public bool TrainPanorama;
-        void Artwork(int scene,int quality){
+        void Artwork(int scene,int quality,int landscape){
             bool wide=scene==7 && TrainPanorama;
-            int width=wide?2079:quality==0?1024:2048;
-            int stamp=wide?-width:width;
+            int width=quality==0?1024:scene==7?1942:2048;
+            int stamp=wide?-width:width+(scene==7?landscape*2048:0);
             if(artworkWidth==stamp){glBindTexture(3553,7);return;}
             int key=scene*10000+stamp;
             artworkWidth=0;
             if(Reuse(7,key)){artworkWidth=stamp;return;}
-            var files=scene==6?new[]{"daymap.jpg","nightmap.jpg","clouds.jpg"}:wide?new[]{"springWide.png"}:new[]{"spring.png"};
-            int tile=scene==6?width/2:wide?756:width*809/1942;
+            var files=scene==6?new[]{"daymap.jpg","nightmap.jpg","clouds.jpg"}:wide?new[]{"springLeft.png","springWide.png","springRight.png"}:new[]{new[]{"spring.png","springLeft.png","springWide.png","springRight.png"}[landscape]};
+            int tile=scene==6?width/2:width*809/1942;
             // Upload one row of the atlas at a time instead of staging a second complete Earth map.
             Texture(7,width,tile*files.Length,IntPtr.Zero);
             if(scene==6) glTexParameteri(3553,10242,10497);

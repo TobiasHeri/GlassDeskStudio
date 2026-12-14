@@ -129,6 +129,9 @@ namespace GlassDesk
                         German?new[]{"Filmisch","Echtzeit"}:new[]{"Cinematic","Real time"},v=>s[R.RealTime]=int.Parse(v),"0",RainCopy(s,R.RealTime));
                     if(s[R.RealTime]==0) slider(R.Sun,"Sun position","Sonnenposition"); break;
                 case 7:
+                    if(S.Rain.Mode!=2)Select(L("Landscape","Landschaft"),"Sakura Train",s.Landscape.ToString(),new[]{"0","1","2","3"},
+                        German?new[]{"Original","Wassermühle","Fuji","Torii"}:new[]{"Original","Watermill","Fuji","Torii"},
+                        v=>s.Landscape=int.Parse(v),"0",S.Rain.Mode==0?AllDisplays(id=>S.Rain.For(id).Landscape=s.Landscape):null);
                     Select(L("Time of day","Tageszeit"),"Sakura Train",s[R.Day].ToString(),new[]{"0","1","2","3"},
                         German?new[]{"Tag","Sonnenuntergang","Nacht","Automatisch"}:new[]{"Day","Sunset","Night","Automatic"},
                         v=>s[R.Day]=int.Parse(v),"0",RainCopy(s,R.Day));

@@ -283,7 +283,7 @@ namespace GlassDesk
                 int w=Math.Max(1,(int)(area.Width*ratio)), h=Math.Max(1,(int)(area.Height*ratio));
                 glDisable(3042); if(scene==1 || scene==3)glBindTexture(3553,1); glViewport(0,0,w,h);
                 if(scene==2) BindOptics(area,world,w,h);
-                if(scene>=6) Artwork(scene,quality);
+                if(scene>=6) Artwork(scene,quality,style.Landscape);
                 if(scene==5) Fluid(style,world,area,quality,time,mouse,w,h);
                 if(scene==4) Circuit(style,area,world,w,h);
                 use(effect.Id);

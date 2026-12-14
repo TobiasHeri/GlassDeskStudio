@@ -25,6 +25,7 @@ namespace GlassDesk
         static readonly int[] max = { 60,60,100,36,100,100,20,180,100,144,4,2,1,1,1,2,1,7,3, 100,100,100,100,100,100,1,1,100,100,100,1,3,100,100,100,100,100,100,100,1,100,3,100,100,100,1,100,100,100,100,100,1,1,1,1,1,1 };
         public static int Min(RainOption k) { return min[(int)k]; }
         public static int Max(RainOption k) { return max[(int)k]; }
+        public int Landscape;
         readonly int[] rates=new int[Scenes.Length];
         public bool HasRate(int scene){return rates[scene]!=0;}
         public void ClearRate(int scene){rates[scene]=0;}
@@ -35,14 +36,14 @@ namespace GlassDesk
             set { if(k==RainOption.Fps){SetRate(values[(int)RainOption.Scene],value);return;} values[(int)k]=Math.Max(Min(k), Math.Min(Max(k),value)); }
         }
         public int Rate(bool low) { return low || this[RainOption.Eco]>0 ? Math.Min(12,this[RainOption.Fps]) : this[RainOption.Fps]; }
-        public string Encode() { return string.Join(",",Colors.Concat(values.Take(19)).Concat(clouds).Concat(space).Concat(values.Skip(19).Take(36)).Concat(extra.SelectMany(c=>c)).Concat(values.Skip(55)).Concat(rates)); }
+        public string Encode() { return string.Join(",",Colors.Concat(values.Take(19)).Concat(clouds).Concat(space).Concat(values.Skip(19).Take(36)).Concat(extra.SelectMany(c=>c)).Concat(values.Skip(55)).Concat(rates).Concat(new[]{Landscape})); }
         public static RainStyle Decode(string s)
         {
             var a=s.Split(',');
             var r=new RainStyle();
             // Keep offsets 0..27 stable for the three previously released formats.
             const int end=64; // The original 55 settings end before the five RGB triples.
-            bool extended=a.Length==end+15+2+Scenes.Length;
+            bool extended=a.Length==end+15+2+Scenes.Length || a.Length==90;
             if(!extended && a.Length!=end+15 && a.Length!=20 && a.Length!=25 && a.Length!=28) throw new FormatException("GlassWallpaper style length");
             for(int i=0;i<a.Length;i++) {
                 int n=int.Parse(a[i]);
@@ -58,6 +59,7 @@ namespace GlassDesk
                 else if(i<end) r[(RainOption)(19+i-28)]=n;
                 else if(i<79)r.extra[(i-end)/3][(i-end)%3]=n & 0xffffff;
                 else if(i<81)r[(RainOption)(i-24)]=n;
+                else if(i==89)r.Landscape=Math.Max(0,Math.Min(3,n));
                 else if(n!=0)r.SetRate(i-81,n);
             }
             return r;
