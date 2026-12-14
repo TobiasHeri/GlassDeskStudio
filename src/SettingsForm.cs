@@ -697,7 +697,7 @@ namespace GlassDesk
                     (id, g, r) => { Sketch.Wall(g, r); Sketch.TopBar(g, r, id); },
                     id => { S.MenuBarIsland = id; S.Save(); app.ApplySettings(); Refresh(0); });
                 if (S.MenuBarIsland != "off")
-                    foreach (var o in new[] { new[] { "cpu", "CPU" }, new[] { "ram", "Memory" }, new[] { "net", "Network speed" }, new[] { "music", "Now playing" } })
+                    foreach (var o in new[] { new[] { "cpu", "CPU" }, new[] { "ram", "Memory" }, new[] { "gpu", "GPU" }, new[] { "net", "Network speed" }, new[] { "music", "Now playing" } })
                     {
                         string id = o[0];
                         var have = new System.Collections.Generic.List<string>(S.MenuBarIslandShows.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
@@ -705,7 +705,7 @@ namespace GlassDesk
                         {
                             var l = new System.Collections.Generic.List<string>(S.MenuBarIslandShows.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
                             l.Remove(id); if (v) l.Add(id);
-                            var order = new System.Collections.Generic.List<string> { "cpu", "ram", "net", "music" };
+                            var order = new System.Collections.Generic.List<string> { "cpu", "ram", "gpu", "net", "music" };
                             l.Sort((a, b) => order.IndexOf(a).CompareTo(order.IndexOf(b)));
                             S.MenuBarIslandShows = string.Join(",", l.ToArray());
                         }));

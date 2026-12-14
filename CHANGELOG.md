@@ -1,5 +1,10 @@
 # Änderungen
 
+## GlassDesk Studio 1.9.7
+
+- Notch mit GPU-Wert aus Windows. Argus über Aktivität, Notch und Systemkachel, Windows-Taskmanager als Ersatz. Rechtsklick auf Aktivität zeigt die Prozessliste.
+- Synchron und Panorama übernehmen die aktuelle Szene und teilen die Animationsuhr. Sakura Train fährt im erweiterten Panorama hin und zurück.
+
 ## GlassDesk Studio 1.9.6
 
 - Individuelle FPS-Limits je Szene und Anzeige, auch bei Panorama. Optionale adaptive Bildrate und feinere automatische Auflösung.

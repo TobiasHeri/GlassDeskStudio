@@ -28,17 +28,20 @@ namespace GlassDesk
         static Input Key(Keys key,bool up) {
             return new Input { type=1,data=new Payload { key=(ushort)key,flags=(key==Keys.LWin?1u:0u)|(up?2u:0u) } };
         }
-        internal static Input[] Shortcut() {
-            return new[]{Key(Keys.LWin,false),Key(Keys.A,false),Key(Keys.A,true),Key(Keys.LWin,true)};
+        internal static Input[] Shortcut(Keys action=Keys.A) {
+            return new[]{Key(Keys.LWin,false),Key(action,false),Key(action,true),Key(Keys.LWin,true)};
         }
-        internal static void Toggle() {
-            foreach(var key in new[]{Keys.ControlKey,Keys.Menu,Keys.ShiftKey,Keys.LWin,Keys.RWin,Keys.A})
+        internal static void Toggle() { Send(Keys.A); }
+        internal static void TaskView() { Send(Keys.Tab); }
+        internal static void Notifications() { Send(Keys.N); }
+        static void Send(Keys action) {
+            foreach(var key in new[]{Keys.ControlKey,Keys.Menu,Keys.ShiftKey,Keys.LWin,Keys.RWin,action})
                 if(GetAsyncKeyState((int)key)<0) return;
-            var sequence=Shortcut();
+            var sequence=Shortcut(action);
             int size=Marshal.SizeOf(typeof(Input));
             uint sent=SendInput(4,sequence,size);
             if(sent==4) return;
-            var failure=new Win32Exception(Marshal.GetLastWin32Error(),"Quick settings: Win+A");
+            var failure=new Win32Exception(Marshal.GetLastWin32Error(),"Windows shortcut Win+"+action);
             if(sent==2) SendInput(2,new[]{sequence[2],sequence[3]},size);
             else if(sent>0) SendInput(1,new[]{sequence[3]},size);
             Program.Log(failure);

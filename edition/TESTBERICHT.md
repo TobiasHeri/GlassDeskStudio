@@ -1,5 +1,11 @@
 # Testbericht · GlassDesk Studio
 
+## 1.9.7 · Notch und Panorama
+
+130 automatisierte Prüfungen, darunter Profilwechsel, Monitorzuordnung und Tastensequenzen. Renderprobe des dreiteiligen Panoramas mit `--gallery 37` auf Hin- und Rückfahrt. Test-Shell mit drei Anzeigen, Wechsel auf zwei und zurück ins Panorama. Acht Szenen mit und ohne Regen bis 4K. Drei AppBar-Reservierungen bleiben auf dem isolierten Desktop blockiert.
+
+Die Notch nutzt Windows-Leistungszähler. Argus wird lokal über die Standardinstallation aufgerufen. Abweichungen zwischen Messintervallen oder GPU-Engines sind möglich. Die Positionierung bereits geöffneter oder erhöhter Fenster, alle individuellen Tray-Apps und Schaltflächen im echten Explorer sowie physische Bildschirmübergänge sind manuell zu prüfen. Die beiden zusätzlichen Landschaften wurden mit Bildgenerierung aus der vorhandenen Szene erstellt und werden lokal aus einem gemeinsamen Atlas gemischt.
+
 ## 1.9.6 · GlassWallpaper
 
 Intel Arc Pro, eigener Windows-Testdesktop, echtes OpenGL, drei physische Anzeigen. [Rohdaten](messdaten/Wallpaper-196.txt). In jeder Zeile kommt ein Monitor hinzu. Alle drei zeigen gleichzeitig ihre eigene Szene in Ausgewogen. 30,00 FPS je Anzeige, keine dynamische Reduktion. Median je Spalte aus drei Läufen à 8 Sekunden nach 18 Aufwärmbildern. Reihenfolge alt, neu, neu, alt, alt, neu. Alte Mess-EXE aus dem Stand 3093521 mit Messroutine vor den Renderänderungen. Ein erster Lauf mit Terrain statt Sakura auf dem Ultrawide wurde wegen des Profilwechsels aus diesem Vergleich ausgeschlossen.

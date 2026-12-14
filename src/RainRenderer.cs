@@ -155,8 +155,10 @@ namespace GlassDesk
                 }
             }
             public double Cycle;
+            public MotionClock Copy(){return (MotionClock)MemberwiseClone();}
         }
-        readonly MotionClock motion=new MotionClock();
+        MotionClock motion=new MotionClock();
+        internal MotionClock Clock {get{return motion;} set{motion=value;}}
         public void Frame(RainStyle s,int tint,Rectangle area,Size world,float scale,double seconds,Point mouse,bool low,Action beforeSwap=null)
         {
             if(area.Width<=0 || area.Height<=0) return;

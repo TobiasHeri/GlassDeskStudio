@@ -26,6 +26,11 @@ vec3 train(vec2 p,vec3 bg,float night){
     float progress=b.z-hash(vec2(cycle,0.))*max(0.,gap-16.);
     float x=progress*.29-p.x-.07;
     if(mod(cycle,2.)>.5)x+=2.*p.x-2.4;
+    if(c.y<0.){
+        float leg=clamp(b.z/max(.01,a.y),0.,1.);
+        float front=mix(4.61,-3.41,leg);
+        x=mod(cycle,2.)<.5?p.x-front:2.4-front-p.x;
+    }
     float y=p.y-.328;
     if(x<0.||x>.96||y<0.||y>.082)return bg;
     float u=mod(x,.24);
@@ -53,9 +58,21 @@ vec3 train(vec2 p,vec3 bg,float night){
     if(x<.01&&y<.031)return vec3(1.,.87,.61);
     return body;
 }
+vec3 landscape(vec2 st){
+    if(c.y>=0.)return texture2D(noiseMap,st).rgb;
+    // Blend overlapping edges in world coordinates, including the moving river.
+    float u=st.x+1.;
+    float seam=clamp(floor(u+.5),1.,2.);
+    float y=clamp(st.y,.002,.998);
+    float x=u-seam;
+    vec3 l=texture2D(noiseMap,vec2(clamp(.962+x*.924,0.,1.),(seam-1.+y)/3.)).rgb;
+    vec3 r=texture2D(noiseMap,vec2(clamp(.038+x*.924,0.,1.),(seam+y)/3.)).rgb;
+    return mix(l,r,smoothstep(-.04,.04,x));
+}
 void main(){
     float ar=view.z/view.w;
     vec2 p=point()*min(1.,2.4/ar)*.978+vec2(1.2,.5)+pointer.xy*.016;
+    if(c.y<0.)p=(uv()-.5)*vec2(6.8,.982)+vec2(1.2,.5);
     float daylight=cos((b.x-13.)*.261799);
     float dusk=a.w>2.5?1.-smoothstep(.04,.41,abs(daylight)):step(.5,a.w)*(1.-step(1.5,a.w));
     float night=a.w>2.5?1.-smoothstep(-.45,.03,daylight):step(1.5,a.w);
@@ -64,7 +81,7 @@ void main(){
     float breeze=a.x*sin(t*1.4+p.x*5.+p.y*11.);
     st.x+=.0024*breeze*(smoothstep(.76,.99,p.y)+1.-smoothstep(0.,.11,p.y));
     st.y+=river*.002*sin(st.x*129.+t*1.4+st.y*140.);
-    vec3 col=texture2D(noiseMap,st).rgb;
+    vec3 col=landscape(st);
     vec2 cloud=vec2(p.x-t*.008,p.y);
     float tuft=sin(cloud.x*13.+sin(cloud.x*29.))*.009;
     col+=.045*(.5+.5*sin(cloud.x*11.))*exp(-abs(cloud.y-.85-tuft-.02*sin(cloud.x*4.))*140.)*smoothstep(.12,.34,col.b-col.r);

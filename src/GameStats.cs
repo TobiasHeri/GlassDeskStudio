@@ -113,7 +113,7 @@ namespace GlassDesk
             return res;
         }
 
-        public void Sample()
+        public void Sample(bool loadOnly)
         {
             if (query != IntPtr.Zero && PdhCollectQueryData(query) == 0)
             {
@@ -127,12 +127,14 @@ namespace GlassDesk
                 }
                 double best = engines.Count > 0 ? 0 : -1; foreach (var v in engines.Values) best = Math.Max(best, v);
                 Load = best < 0 ? -1 : (float)Math.Min(100, best);
+                if(loadOnly)return;
                 long used = -1; foreach (var v in Array(cMem).Values) used = Math.Max(used, (long)v);
                 VramUsed = used;
                 double k = -1; foreach (var v in Array(cTherm).Values) k = Math.Max(k, v);
                 PcTemp = k > 250 ? (float)(k - 273.15) : -1;   // Kelvin
             }
-            Nvidia();
+            else Load=-1;
+            if(!loadOnly)Nvidia();
         }
 
         void Nvidia()
@@ -167,8 +169,8 @@ namespace GlassDesk
         internal float LoadForBar()
         {
             int now=Environment.TickCount;
-            if (!closing && !Visible && unchecked((uint)(now-lastBarRequest))>=2000) {
-                lastBarRequest=now; ThreadPool.QueueUserWorkItem(Tick);
+            if (!closing && !Visible && unchecked((uint)(now-lastBarRequest))>=1000) {
+                lastBarRequest=now; ThreadPool.QueueUserWorkItem(Tick,this);
             }
             return latestLoad;
         }
@@ -216,7 +218,9 @@ namespace GlassDesk
             {
                 if (closing) return;
                 if (gpu == null) gpu = new GpuReader();
-                gpu.Sample();
+                bool loadOnly=ReferenceEquals(_,this);
+                gpu.Sample(loadOnly);
+                if(loadOnly){latestLoad=gpu.Load;return;}
                 float l=gpu.Load, temp=gpu.GpuTemp, fan=gpu.Fan, pc=gpu.PcTemp; long u=gpu.VramUsed,total=gpu.VramTotal;
                 string name=gpu.Name; latestLoad=l;
                 if (closing || !IsHandleCreated) return;

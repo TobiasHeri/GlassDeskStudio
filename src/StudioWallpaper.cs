@@ -155,7 +155,7 @@ namespace GlassDesk
             Toggle(L("On this monitor","Auf diesem Monitor"),selected.Name,!r.Off.Contains(id),v=>{if(v)r.Off.Remove(id);else r.Off.Add(id);},true,
                 AllDisplays(key=>{if(r.Off.Contains(id))r.Off.Add(key);else r.Off.Remove(key);}));
             Select(L("Layout","Anordnung"),L("Mirrored and span use a shared style","Synchron und Panorama teilen sich einen Stil"),r.Mode.ToString(),new[]{"0","1","2"},
-                German?new[]{"Individuell","Synchron","Panorama"}:new[]{"Individual","Synchronized","Span"},v=>r.Mode=int.Parse(v),"0");
+                German?new[]{"Individuell","Synchron","Panorama"}:new[]{"Individual","Synchronized","Span"},v=>r.ChangeMode(id,int.Parse(v)),"0");
 
 
             if(full) SectionLabel(L("Styles & profiles","Stile und Profile"));

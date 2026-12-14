@@ -58,7 +58,12 @@ namespace GlassDesk
                     Number(L("Bar height","Leistenhöhe"),"px · 96 DPI",S.MenuBarHeight,22,44,v=>S.MenuBarHeight=v,28);
                     Toggle(L("Background apps and arrow","Hintergrund-Apps und Pfeil"),L("Click to open · right-click for actions","Klick öffnet die App · Rechtsklick zeigt Aktionen"),MenuBar.Shows(S,"tray"),v=>MenuBar.TogglePart(S,"tray",v),true);
                     ActionRow(L("Status items","Statusanzeigen"),L("Enable and reorder items","Anzeigen aktivieren und verschieben"),L("Arrange…","Anordnen…"),BarEditor);
-                    Select(L("Center display","Anzeige in der Mitte"),L("CPU, RAM, network and media","CPU, RAM, Netzwerk und Medien"),S.MenuBarIsland,new[]{"off","pill","notch"},new[]{L("Off","Aus"),"Pill","Notch"},v=>S.MenuBarIsland=v,"notch");
+                    Select(L("Center display","Anzeige in der Mitte"),L("CPU, RAM, network and media","CPU, RAM, GPU, Netzwerk und Medien"),S.MenuBarIsland,new[]{"off","pill","notch"},new[]{L("Off","Aus"),"Pill","Notch"},v=>S.MenuBarIsland=v,"notch");
+                    Toggle("GPU · Notch",L("Purple GPU ring","GPU-Auslastung in Violett"),S.MenuBarIslandShows.Split(',').Contains("gpu"),v=>{
+                        var parts=S.MenuBarIslandShows.Split(',').Where(x=>x!="" && x!="gpu").ToList();
+                        if(v)parts.Add("gpu");
+                        S.MenuBarIslandShows=string.Join(",",parts);
+                    },true);
                     break;
                 case 4:
                     Select(L("Desktop icon style","Desktop-Icon-Stil"),L("Appearance of icons inside desktop areas","Darstellung der Icons in Desktop-Bereichen"),S.DesktopIconStyle,Array.ConvertAll(IconLook.Styles,s=>s[0]),Array.ConvertAll(IconLook.Styles,s=>s[1]),v=>S.DesktopIconStyle=v,"default");

@@ -292,7 +292,7 @@ namespace GlassDesk
                 switch (item) {
                     case "clock": {
                         string clock = app.Now.ToString(S.Clock24 ? "HH:mm" : "h:mm tt");
-                        rx = Right(g, clock, f, ink, rx, delegate { Open("ms-actioncenter:"); }) - 2*k;
+                        rx = Right(g, clock, f, ink, rx, QuickSettings.Notifications) - 2*k;
                         break;
                     }
                     case "volume": {
@@ -303,8 +303,8 @@ namespace GlassDesk
                     case "battery": {
                         int bat = app.Stats.Battery;
                         if (bat >= 0) {
-                            rx = Right(g, bat + "%", f, ink, rx - 8*k, delegate { Open("ms-settings:batterysaver"); });
-                            rx = Icon(g, rx - 4*k, ink, (gg,r) => Glyph.Battery(gg,r,ink,bat,app.Stats.Charging), delegate { Open("ms-settings:batterysaver"); }, 26);
+                            rx = Right(g, bat + "%", f, ink, rx - 8*k, delegate { Open("ms-settings:powersleep"); });
+                            rx = Icon(g, rx - 4*k, ink, (gg,r) => Glyph.Battery(gg,r,ink,bat,app.Stats.Charging), delegate { Open("ms-settings:powersleep"); }, 26);
                         }
                         break;
                     }
@@ -317,7 +317,7 @@ namespace GlassDesk
                         break;
                     }
                     case "taskmgr": {
-                        rx = Icon(g, rx - 8 * k, ink, (gg, r) => Glyph.Activity(gg, r, LoadColor(app.Stats.Cpu), app.Stats.Cpu), delegate { TaskMenu(); }, 20, Lang.L("Task Manager"), delegate { Open("taskmgr.exe"); });
+                        rx = Icon(g, rx - 8 * k, ink, (gg, r) => Glyph.Activity(gg, r, LoadColor(app.Stats.Cpu), app.Stats.Cpu), TaskMenu, 20, "Argus", ProcessMenu);
                         break;
                     }
                     case "wifi": {
@@ -334,13 +334,13 @@ namespace GlassDesk
                         float gpu=app.Preview?42:app.GpuForBar();
                         rx=Right(g,gpu<0?"GPU —":"GPU "+(int)gpu+"%",f,ink,rx-8*k,TaskMenu); break;
                     }
-                    case "date": rx=Right(g,app.Now.ToString("ddd d MMM"),f,ink,rx-8*k,delegate { Open("ms-actioncenter:"); }); break;
+                    case "date": rx=Right(g,app.Now.ToString("ddd d MMM"),f,ink,rx-8*k,QuickSettings.Notifications); break;
                     case "bluetooth": {
                         rx = Right(g, "BT", f, ink, rx - 8*k, delegate { Open("ms-settings:bluetooth"); });
                         break;
                     }
                     case "notifications": {
-                        rx = Right(g, "◎", f, ink, rx - 8*k, delegate { Open("ms-actioncenter:"); });
+                        rx = Right(g, "◎", f, ink, rx - 8*k, QuickSettings.Notifications);
                         break;
                     }
                     case "media": {
@@ -348,7 +348,7 @@ namespace GlassDesk
                         break;
                     }
                     case "desktops": {
-                        rx = Right(g, "▣", f, ink, rx - 8*k, delegate { Open("shell:::{3080F90E-D7AD-11D9-BD98-0000947B0257}"); });
+                        rx = Right(g, "▣", f, ink, rx - 8*k, QuickSettings.TaskView);
                         break;
                     }
                 }
@@ -438,8 +438,31 @@ namespace GlassDesk
             "taskhostw", "conhost", "dllhost", "SearchHost", "StartMenuExperienceHost", "TextInputHost", "ShellExperienceHost", "smartscreen", "SecurityHealthSystray",
             "LockApp", "SearchIndexer", "WidgetService", "Widgets", "ShellHost", "ApplicationFrameHost", "SystemSettingsBroker", "UserOOBEBroker", "audiodg", "smss", "lsass", "services", "wininit",
         };
-        void TaskMenu()
+        void TaskMenu(){ OpenMonitor(Screen.FromControl(this)); }
+        internal static void OpenMonitor(Screen screen){
+            string path=System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"Argus","argus.exe");
+            if(!System.IO.File.Exists(path))path=System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System),"Taskmgr.exe");
+            App.Safe("Open performance monitor",delegate{
+                var instances=Process.GetProcessesByName(System.IO.Path.GetFileNameWithoutExtension(path));
+                try{foreach(var p in instances){
+                    IntPtr h=p.MainWindowHandle;
+                    if(h==IntPtr.Zero)continue;
+                    StartLaunch.Cancel(); DockNative.Activate(h);if(Screen.FromHandle(h).DeviceName!=screen.DeviceName)StartLaunch.Place(h,screen);return;
+                }}finally{foreach(var instance in instances)instance.Dispose();}
+                StartLaunch.Open(new StartEntry("Performance",path,"app"),screen);
+            });
+        }
+        bool updatingMenu;
+        async void ProcessMenu()
         {
+            if(updatingMenu)return;
+            updatingMenu=true;
+            try { await PopulateProcesses(); }
+            catch(Exception ex){ Program.Log(ex); }
+            finally{updatingMenu=false;}
+        }
+        async System.Threading.Tasks.Task PopulateProcesses(){
+            var anchor=new Point(Cursor.Position.X,Bottom+(int)(4*k));
             var m = app.NewMenu();
             m.ShowImageMargin = true;
             var st = app.Stats;
@@ -453,7 +476,7 @@ namespace GlassDesk
             int session = -1;
             try { using (var me = Process.GetCurrentProcess()) session = me.SessionId; } catch { }
             if (app.Preview) { apps["chrome"] = 2100L << 20; apps["Discord"] = 640L << 20; apps["Code"] = 820L << 20; apps["Spotify"] = 310L << 20; }
-            else
+            else await System.Threading.Tasks.Task.Run(delegate {
                 foreach (var p in Process.GetProcesses())
                     try
                     {
@@ -464,6 +487,8 @@ namespace GlassDesk
                     }
                     catch { }
                     finally { p.Dispose(); }
+            });
+            if(IsDisposed || !Visible){m.Dispose();return;}
             var list = new List<KeyValuePair<string, long>>(apps);
             list.Sort((a, b) => b.Value.CompareTo(a.Value));
             for (int i = 0; i < Math.Min(9, list.Count); i++)
@@ -472,7 +497,7 @@ namespace GlassDesk
                 string name = !string.IsNullOrEmpty(path) ? DockApps.FriendlyName(path) : pn;
                 if (name.EndsWith(".Root")) name = name.Substring(0, name.Length - 5);
                 Bitmap icon = null;
-                if (!string.IsNullOrEmpty(path)) try { using (var ic = System.Drawing.Icon.ExtractAssociatedIcon(path)) icon = new Bitmap(ic.ToBitmap(), new Size((int)(16 * k), (int)(16 * k))); } catch { }
+                if (!string.IsNullOrEmpty(path)) try { using (var ic = System.Drawing.Icon.ExtractAssociatedIcon(path)) using(var original=ic.ToBitmap()) icon = new Bitmap(original, new Size((int)(16 * k), (int)(16 * k))); } catch { }
                 var item = new ToolStripMenuItem(name + "     " + Gb(list[i].Value), icon);
                 string pp = path, nn = name;
                 item.DropDownItems.Add(Lang.L("Switch to it"), null, delegate
@@ -484,9 +509,9 @@ namespace GlassDesk
                 m.Items.Add(item);
             }
             m.Items.Add(new ToolStripSeparator());
-            m.Items.Add(Lang.L("Open Task Manager"), null, delegate { Open("taskmgr.exe"); });
+            m.Items.Add("Argus", null, delegate { TaskMenu(); });
             m.Items.Add(Lang.L("Startup apps"), null, delegate { Open("ms-settings:startupapps"); });
-            m.Show(new Point(Cursor.Position.X, Bottom + (int)(4 * k)));
+            m.Show(anchor);
         }
         static string Gb(long bytes) { double g = bytes / 1073741824.0; return g >= 1 ? g.ToString("0.0", CultureInfo.CurrentCulture) + " GB" : (bytes >> 20) + " MB"; }
         void EndTask(string process, string name)
@@ -500,7 +525,7 @@ namespace GlassDesk
         public static readonly string[][] Parts =
         {
             new[] { "app", "App in front" }, new[] { "title", "Window title" }, new[] { "tray", "Background apps" }, new[] { "battery", "Battery" }, new[] { "wifi", "Wi-Fi" },
-            new[] { "volume", "Volume" }, new[] { "taskmgr", "Task Manager" }, new[] { "search", "Spotlight button" }, new[] { "control", "Quick settings" }, new[] { "date", "Date" },
+            new[] { "volume", "Volume" }, new[] { "taskmgr", "Argus / Task Manager" }, new[] { "search", "Spotlight button" }, new[] { "control", "Quick settings" }, new[] { "date", "Date" },
         };
         public static void TogglePart(Settings S, string id, bool on)
         {
@@ -554,6 +579,11 @@ namespace GlassDesk
                 switch (part.Trim())
                 {
                     case "cpu": Ring(g, new PointF(x + 8 * k, cy), st.Cpu, LoadColor(st.Cpu), (int)Math.Round(st.Cpu * 100) + "%", f); break;
+                    case "gpu": {
+                        float value=app.Preview?42:app.GpuForBar();
+                        Ring(g,new PointF(x+8*k,cy),Math.Max(0,value)*.01f,Color.MediumPurple,value<0?"GPU —":"GPU "+Math.Round(value)+"%",f);
+                        break;
+                    }
                     case "ram": Ring(g, new PointF(x + 8 * k, cy), ram, Color.FromArgb(255, 100, 170, 255), (int)Math.Round(ram * 100) + "%", f); break;
                     case "net": using (var b = new SolidBrush(Color.White)) g.DrawString("↓" + DockTiles.Speed(DockTiles.Down), Gfx.F("Segoe UI", 11.5f * k, FontStyle.Regular), b, new PointF(x, cy - 8 * k)); break;
                     case "music":
@@ -563,8 +593,8 @@ namespace GlassDesk
                 }
                 x += 104 * k;
             }
-            if (!app.Preview) DockTiles.SampleNet();
-            Spot(isl, delegate { Open("taskmgr.exe"); });
+            if (!app.Preview && S.MenuBarIslandShows.Contains("net")) DockTiles.SampleNet();
+            Spot(isl, TaskMenu);
         }
 
         new float Icon(Graphics g, float right, Color ink, Action<Graphics, RectangleF> draw, Action click, int w = 18, string tipText = null, Action right2 = null)
@@ -621,7 +651,12 @@ namespace GlassDesk
             catch { }
         }
 
-        static void Open(string what) { try { Process.Start(new ProcessStartInfo(what) { UseShellExecute = true }); } catch { } }
+        void Open(string what) {
+            App.Safe("Top bar "+what,delegate{
+                if(what.StartsWith("ms-settings:")) StartLaunch.Open(new StartEntry("Settings",what,"app"),Screen.FromControl(this));
+                else Process.Start(new ProcessStartInfo(what){UseShellExecute=true});
+            });
+        }
 
         protected override void OnMouseMove(MouseEventArgs e)
         {

@@ -84,6 +84,12 @@ namespace GlassDesk
         public readonly HashSet<string> Off=new HashSet<string>();
         public readonly Dictionary<string,RainStyle> Displays=new Dictionary<string,RainStyle>();
         public readonly Dictionary<string,RainStyle> Profiles=new Dictionary<string,RainStyle>();
+        public void ChangeMode(string id,int mode){
+            if(mode==Mode)return;
+            var current=RainStyle.Decode(ForRender(id).Encode());
+            Mode=mode;
+            if(mode!=0 || !Displays.ContainsKey(id))Displays[Key(id)]=current;
+        }
         public string Key(string id) { return Mode==0?id:"all"; }
         public RainStyle For(string id) {
             string key=Key(id);

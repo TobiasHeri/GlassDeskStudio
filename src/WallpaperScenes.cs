@@ -311,7 +311,7 @@ namespace GlassDesk
                         case 4: vector(effect.A,style[R.Pulse]*.01f,0,0,0); break;
                         case 3: vector(effect.A,style[R.Mountain]*.01f,style[R.Camera]*.01f,style[R.Grid]*.01f,style[R.Fog]*.01f); break;
                     }
-                    if(scene!=6) vector(effect.C,style[R.Glow]*.01f,style[R.Seed],Load,Memory);
+                    if(scene!=6) vector(effect.C,style[R.Glow]*.01f,scene==7 && TrainPanorama?-1:style[R.Seed],Load,Memory);
                 }
                 Quad();
                 use(0);

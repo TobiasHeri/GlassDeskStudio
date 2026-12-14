@@ -68,6 +68,10 @@ internal class StudioTests
         Check("Document tab matches hidden extension",StartLaunch.DocumentTitle("Report 2026 — Word","Report 2026.docx"));
         Check("Different document stays put",!StartLaunch.DocumentTitle("Report 2026 backup.docx - Word","Report 2026.docx")
             && !StartLaunch.DocumentTitle("Annual report.txt - Editor","report.txt"));
+        foreach(var command in new[]{System.Windows.Forms.Keys.Tab,System.Windows.Forms.Keys.N}){
+            var shortcut=QuickSettings.Shortcut(command);
+            Check("Top bar "+command,shortcut[1].data.key==(ushort)command && shortcut[2].data.key==(ushort)command && shortcut[2].data.flags==2);
+        }
         var keys=QuickSettings.Shortcut();
         Check("Quick settings Win+A press and release",keys.Length==4 && keys[0].data.key==91 && keys[1].data.key==65 &&
             keys[2].data.key==65 && keys[2].data.flags==2 && keys[3].data.key==91 && keys[3].data.flags==3);
@@ -129,6 +133,12 @@ internal class StudioTests
         Check("Span per-monitor limits",round.ForRender("A").Rate(false)==16 && round.ForRender("B").Rate(false)==30);
         round.OverrideRate("A",7,0);
         Check("Span reset",round.ForRender("A").Rate(false)==30);
+        var layout=new RainSettings();
+        layout.For("A")[RainOption.Scene]=7;layout.For("B")[RainOption.Scene]=2;
+        layout.ChangeMode("A",1);
+        Check("Sync selected scene",layout.For("B")[RainOption.Scene]==7);
+        layout.ChangeMode("A",2);layout.ChangeMode("A",0);
+        Check("Keep independent monitors",layout.For("B")[RainOption.Scene]==2 && layout.For("A")[RainOption.Scene]==7);
         var modern=new RainStyle();
         Check("Default effects and sensors are off",modern[RainOption.Wet]+modern[RainOption.Thunder]+modern[RainOption.Audio]+modern[RainOption.SystemLoad]==0);
         foreach(RainOption option in Enum.GetValues(typeof(RainOption))){

@@ -136,11 +136,12 @@ class RainBench
             f.Show(); Application.DoEvents();
             using(var r=new RainRenderer(f.Handle)) {
                 var s=new RainStyle(); s[RainOption.Scene]=scene%10;
+                r.TrainPanorama=scene==37;
                 if(scene==21) s[RainOption.Quality]=2;
                 else if(scene==25) s.Palette[0]=0xffffff;
                 else if(scene==35) s.Palette[0]=s.Palette[1]=s.Palette[2]=0x81909e;
                 else if(scene==27) s[RainOption.Day]=2;
-                else if(scene>=10) s[RainOption.Wet]=1;
+                else if(scene>=10 && scene!=37) s[RainOption.Wet]=1;
                 if(scene==98) {
                     f.Size=new Size(3840,2160); Application.DoEvents();
                     Check(f.ClientSize==f.Size && f.Width==3840,"4k surface");
@@ -183,11 +184,11 @@ class RainBench
                     Log("All thumbnails ready");
                     return;
                 }
-                foreach(int h in new[]{360,480}) {
+                foreach(int h in scene==37?new[]{165,170}:new[]{360,480}) {
                     var rect=new Rectangle(0,0,856,h);
                     var data=new int[856*h];
                     for(int i=0;i<(scene%10==5?110:2);i++) r.Frame(s,0,rect,rect.Size,1,2+i/30.0,Point.Empty,false);
-                    r.Frame(s,0,rect,rect.Size,1,scene==21?42.0:5.7,Point.Empty,false,()=>glReadPixels(0,0,856,h,32993,5121,data));
+                    r.Frame(s,0,rect,rect.Size,1,scene==37?(h==165?18:55):scene==21?42.0:5.7,Point.Empty,false,()=>glReadPixels(0,0,856,h,32993,5121,data));
                     Check((scene%10==0 || r.Quads==0) && glGetError()==0,"render failure "+scene);
                     using(var bmp=new Bitmap(856,h,System.Drawing.Imaging.PixelFormat.Format32bppRgb)) {
                         var bits=bmp.LockBits(rect,System.Drawing.Imaging.ImageLockMode.WriteOnly,bmp.PixelFormat);

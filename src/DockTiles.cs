@@ -461,7 +461,7 @@ namespace GlassDesk
                 {
                     case "clock": case "date": Process.Start(new ProcessStartInfo("ms-clock:") { UseShellExecute = true }); break;
                     case "weather": if (app.WeatherW != null) { if (string.IsNullOrEmpty(app.Settings.WeatherCity)) app.WeatherW.ChooseCity(); else app.WeatherW.Fetch(); } break;
-                    case "system": Process.Start(new ProcessStartInfo("taskmgr.exe") { UseShellExecute = true }); break;
+                    case "system": MenuBar.OpenMonitor(System.Windows.Forms.Screen.FromPoint(System.Windows.Forms.Cursor.Position)); break;
                     case "network": Process.Start(new ProcessStartInfo("ms-settings:network") { UseShellExecute = true }); break;
                     case "battery": Process.Start(new ProcessStartInfo("ms-settings:batterysaver") { UseShellExecute = true }); break;
                     case "timer": if (app.FocusW != null) app.FocusW.Toggle(); break;

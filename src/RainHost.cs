@@ -203,6 +203,7 @@ namespace GlassDesk
                        !SetWindowPos(v.Handle,Zero,origin.X,origin.Y,t.Bounds.Width,t.Bounds.Height,0x14))
                         throw new InvalidOperationException("Wallpaper realignment failed");
                 }
+                v.Renderer.TrainPanorama=config.Mode==2 && t.Bounds.Width<all.Width;
                 if(!announced) { StudioStorage.Log("GlassWallpaper renderer: "+v.Renderer.Driver); announced=true; }
             }
         }
@@ -329,6 +330,7 @@ namespace GlassDesk
                     Point mouse=Cursor.Position;
                     ScreenToClient(v.Handle,ref mouse);
                     v.Step(clock.Elapsed.TotalSeconds);
+                    v.Renderer.TrainPanorama=settings.Rain.Mode==2;
                     v.Renderer.Frame(v.Style,tint,size,size.Size,1,v.Time,mouse,settings.LowPower);
                     stop.WaitOne(1000/Math.Min(15,v.Style.Rate(settings.LowPower)));
                 }
@@ -381,7 +383,10 @@ namespace GlassDesk
                             if(sharedLast>0)sharedTime+=Math.Min(.25,now-sharedLast);
                             sharedLast=now;
                         }else sharedLast=0;
-                    }else{synced=false;sharedLast=0;}
+                    }else{
+                        if(synced)foreach(var item in views)item.Renderer.Clock=item.Renderer.Clock.Copy();
+                        synced=false;sharedLast=0;
+                    }
                     foreach(var v in views) {
                         if(v.Paused) continue;
                         if(now>=v.Next) {
@@ -391,7 +396,10 @@ namespace GlassDesk
                             Point mouse=v.Style[RainOption.Mouse]==1?Cursor.Position:Point.Empty;
                             var bounds=v.ScreenBounds;
                             mouse.Offset(-bounds.X,-bounds.Y);
-                            if(synced){v.Time=sharedTime;v.Last=now;}else v.Step(now);
+                            if(synced){
+                                v.Time=sharedTime;v.Last=now;
+                                v.Renderer.Clock=views[0].Renderer.Clock;
+                            }else v.Step(now);
                             v.Renderer.Bass=sound.Bass; v.Renderer.Volume=sound.Volume;
                             double started=clock.Elapsed.TotalSeconds;
                             v.Renderer.Frame(v.Style,tint,v.Area,SceneWorld(settings.Rain.Mode,v.Style[RainOption.Scene],v.World,bounds.Size),v.Scale,v.Time,mouse,settings.LowPower);
