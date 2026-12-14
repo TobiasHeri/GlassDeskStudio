@@ -1,5 +1,9 @@
 # Testbericht · GlassDesk Studio
 
+## 1.9.9 · Panorama
+
+130 Tests bestanden. OpenGL-Galerie 37 rendert drei Ausschnitte aus 7920 × 1440 in 2560 × 1440, 3440 × 1440 und 1920 × 1200. Im separaten verkleinerten Vergleich beider Fahrtrichtungen ergaben sich null abweichende Pixel. Die neue Quelle ist 2079 Pixel breit. Ein proportionaler Ausschnitt und kubische Rekonstruktion verhindern horizontale Streckung, ersetzen jedoch keine nativ in 7920 Pixeln gezeichnete Landschaft. Ausgewogen kann durch die höhere Auflösung mehr GPU-Zeit benötigen. Keine Verbrauchsmessung für diesen Build.
+
 ## 1.9.7 · Notch und Panorama
 
 130 automatisierte Prüfungen, darunter Profilwechsel, Monitorzuordnung und Tastensequenzen. Renderprobe des dreiteiligen Panoramas mit `--gallery 37` auf Hin- und Rückfahrt. Test-Shell mit drei Anzeigen, Wechsel auf zwei und zurück ins Panorama. Acht Szenen mit und ohne Regen bis 4K. Drei AppBar-Reservierungen bleiben auf dem isolierten Desktop blockiert.

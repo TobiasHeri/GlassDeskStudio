@@ -1,5 +1,9 @@
 # Änderungen
 
+## GlassDesk Studio 1.9.9
+
+- Neues Panorama mit unverzerrter Projektion und kubischem Filter. Ausgewogen rendert im Sakura-Panorama bis zu fünf Millionen Pixel pro Monitor. Eco bleibt reduziert.
+
 ## GlassDesk Studio 1.9.8
 
 - Sakura Train verwendet im Panorama ein durchgehendes Motiv mit gemeinsamem Massstab und festem Schienenverlauf.

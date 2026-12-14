@@ -137,6 +137,23 @@ class RainBench
             using(var r=new RainRenderer(f.Handle)) {
                 var s=new RainStyle(); s[RainOption.Scene]=scene%10;
                 r.TrainPanorama=scene==37;
+                if(scene==37){
+                    f.Size=new Size(3440,1440);Application.DoEvents();
+                    Check(f.ClientSize==f.Size,"native panorama surface");
+                    var spans=new[]{new Rectangle(0,0,2560,1440),new Rectangle(2560,0,3440,1440),new Rectangle(6000,120,1920,1200)};
+                    foreach(var part in spans){
+                        var pixels=new int[512*320];
+                        r.Frame(s,0,part,new Size(7920,1440),1,1,Point.Empty,false,()=>glReadPixels(part.Width/2-256,part.Height/2-160,512,320,32993,5121,pixels));
+                        Check(glGetError()==0 && r.Quads==0 && pixels[100]!=pixels[10000],"native panorama");
+                        using(var crop=new Bitmap(512,320,System.Drawing.Imaging.PixelFormat.Format32bppRgb)){
+                            var bits=crop.LockBits(new Rectangle(0,0,512,320),System.Drawing.Imaging.ImageLockMode.WriteOnly,crop.PixelFormat);
+                            Marshal.Copy(pixels,0,bits.Scan0,pixels.Length);crop.UnlockBits(bits);
+                            crop.RotateFlip(RotateFlipType.RotateNoneFlipY);
+                            crop.Save("crop"+part.Width+".png");
+                        }
+                    }
+                    Log("PASS 7920x1440 panorama on three surfaces");
+                }
                 if(scene==21) s[RainOption.Quality]=2;
                 else if(scene==25) s.Palette[0]=0xffffff;
                 else if(scene==35) s.Palette[0]=s.Palette[1]=s.Palette[2]=0x81909e;

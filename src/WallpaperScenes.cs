@@ -275,7 +275,7 @@ namespace GlassDesk
                 // The optics texture uses two adjacent maps, each one viewport wide.
                 if(scene==3) limit=quality==0?252000:quality==1?950000:2200000;
                 if(scene>3) limit=quality==0?516000:quality==1?2080000:8400000;
-                if(scene==7 && quality==1)limit=1720000;
+                if(scene==7 && quality==1)limit=TrainPanorama?5000000:1720000;
                 if(scene==2) limit=quality==0?640000:quality==1?5200000:8400000;
                 double ratio=Math.Min(1,Math.Sqrt(limit/((double)area.Width*area.Height)));
                 if(style[R.Quality]==3 && !low && style[R.Eco]==0)ratio*=AutoScale;

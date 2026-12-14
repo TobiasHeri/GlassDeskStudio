@@ -60,12 +60,28 @@ vec3 train(vec2 p,vec3 bg,float night){
 }
 vec3 landscape(vec2 st){
     if(c.y>=0.)return texture2D(noiseMap,st).rgb;
-    // One continuous source. Anchor the rail at source row 517 and crop
+    // One continuous source. Anchor the rail at source row 451 and crop
     // in virtual pixels, never scale individual panels independently.
     vec2 coords=(st*vec2(2.4,-1.)+vec2(-1.2,1.)-vec2(0.,.328))/vec2(6.8,-.982);
-    vec2 span=vec2(min(1848.,556.*view.z/view.w),556.);
-    vec2 source=vec2(931.,517.)+coords*span;
-    return texture2D(noiseMap,source/vec2(1862.,845.)).rgb;
+    vec2 span=view.zw*min(2068./view.z,421./view.w);
+    vec2 source=vec2(1039.5,451.)+coords*span;
+    vec2 pixel=1./vec2(2079.,756.);
+    if(position.w<.5 || span.x>=view.z)return texture2D(noiseMap,source*pixel).rgb;
+    // Five bilinear samples approximate a separable cubic filter. Drop the
+    // tiny corner weights and normalize to preserve flat sky colours.
+    vec2 base=floor(source-.5)+.5;
+    vec2 f=source-base;
+    vec2 w0=-.60*f*(1.-f)*(1.-f);
+    vec2 w3=-.60*f*f*(1.-f);
+    vec2 w2=f*f*(3.-2.*f)-w0;
+    vec2 w12=1.-w0-w3;
+    vec2 mid=(base+w2/w12)*pixel;
+    vec2 lo=(base-1.)*pixel, hi=(base+2.)*pixel;
+    vec3 center=texture2D(noiseMap,mid).rgb;
+    vec3 sum=center*w12.x*w12.y;
+    sum+=w12.y*(w0.x*texture2D(noiseMap,vec2(lo.x,mid.y)).rgb+w3.x*texture2D(noiseMap,vec2(hi.x,mid.y)).rgb);
+    sum+=w12.x*(w0.y*texture2D(noiseMap,vec2(mid.x,lo.y)).rgb+w3.y*texture2D(noiseMap,vec2(mid.x,hi.y)).rgb);
+    return clamp(sum/(w12.x+w12.y-w12.x*w12.y),max(center-.09,0.),min(center+.09,1.));
 }
 void main(){
     float ar=view.z/view.w;
