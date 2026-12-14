@@ -108,6 +108,27 @@ internal class StudioTests
         File.Delete(sample); File.Delete(sample+".backup");
         Check("CPU load colour thresholds", MenuBar.LoadColor(.06f).G>MenuBar.LoadColor(.06f).R &&
             MenuBar.LoadColor(.75f).R>MenuBar.LoadColor(.75f).G && MenuBar.LoadColor(.99f)!=MenuBar.LoadColor(.75f));
+        var region=new Rectangle(-3440,0,3440,1440);
+        var holes=new List<Rectangle>();
+        var pieces=new List<Rectangle>{new Rectangle(0,0,2560,1440),new Rectangle(-3440,0,1720,1440)};
+        Check("Other display stays active",!RainHost.Covered(region,pieces,holes));
+        pieces.Add(new Rectangle(-1719,0,1720,1440));
+        Check("One visible column",!RainHost.Covered(region,pieces,holes));
+        pieces.Add(new Rectangle(-1720,0,1,1440));
+        Check("Tiled coverage",RainHost.Covered(region,pieces,holes));
+        var limits=new RainStyle();
+        limits.SetRate(2,60);limits.SetRate(7,17);
+        var savedLimits=RainStyle.Decode(limits.Encode());
+        Check("Scene limits survive",savedLimits.SceneRate(2)==60 && savedLimits.SceneRate(7)==17);
+        var oldLimits=RainStyle.Decode(string.Join(",",limits.Encode().Split(','),0,79));
+        Check("Existing profiles",oldLimits.SceneRate(2)==limits.SceneRate(1) && oldLimits[RainOption.Covered]==1 && oldLimits[RainOption.Adaptive]==0);
+        var mirrored=new RainSettings{Mode=2};
+        mirrored.For("A")[RainOption.Scene]=7;
+        mirrored.OverrideRate("A",7,16);
+        var round=new RainSettings();mirrored.Write(round.Read);
+        Check("Span per-monitor limits",round.ForRender("A").Rate(false)==16 && round.ForRender("B").Rate(false)==30);
+        round.OverrideRate("A",7,0);
+        Check("Span reset",round.ForRender("A").Rate(false)==30);
         var modern=new RainStyle();
         Check("Default effects and sensors are off",modern[RainOption.Wet]+modern[RainOption.Thunder]+modern[RainOption.Audio]+modern[RainOption.SystemLoad]==0);
         foreach(RainOption option in Enum.GetValues(typeof(RainOption))){

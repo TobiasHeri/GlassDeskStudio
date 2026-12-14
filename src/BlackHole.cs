@@ -93,7 +93,7 @@ vec3 plasma(vec3 hit){
     float r=dot(hit.rg,vec2(256.,1.))*255./2048.;
     // Smooth sub-pixel filaments before compositing the two light paths.
     float footprint=fwidth(r);
-    if(r<.1) return vec3(0.);
+    if(r<=2.4 || r>=23.) return vec3(0.);
     float a=hit.b-.5;
     float t=mod(position.z,80.)*.125;
     float angle=a*6.2831853;
@@ -105,7 +105,7 @@ vec3 plasma(vec3 hit){
     float flow=.5+.5*sin(2.*angle-12.56637*phase+r*.86);
     float streak=.5+.5*sin(6.*angle-37.69911*t+r*2.1);
     float pattern=.54*filament+.24*mix(silk,.5,smoothstep(.025,.14,footprint))+.22*flow;
-    if(position.w>1.5) {
+    if(position.w>1.5 && footprint<.065) {
         float micro=noiseP(vec2(rw*23.,(a-t*.9)*18.),18.);
         pattern+=(micro-.5)*.19*(1.-smoothstep(.013,.065,footprint));
     }

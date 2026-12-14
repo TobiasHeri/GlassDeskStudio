@@ -1,5 +1,11 @@
 # Änderungen
 
+## GlassDesk Studio 1.9.6
+
+- Individuelle FPS-Limits je Szene und Anzeige, auch bei Panorama. Optionale adaptive Bildrate und feinere automatische Auflösung.
+- Verdeckte Arbeitsflächen pausieren auch bei mehreren Fenstern. Gemeinsame Texturen für Wolken, Terrain, Erde und Sakura bei kompatiblen OpenGL-Kontexten.
+- Renderpfade aller acht Szenen überarbeitet. Messwerte und Grenzen im Testbericht.
+
 ## GlassDesk Studio 1.9.5
 
 - Clouds 2 mit höherer interner Auflösung, feineren Volumenstrukturen und weniger Überstrahlung.

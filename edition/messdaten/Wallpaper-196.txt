@@ -1,0 +1,57 @@
+1.9.5 #1
+1 screens 3440x1440 Sakura Train Q1  fps=30.00 CPU_ms/s=15.62 private_MiB=91.9 GPU_engine_pct=7.29
+2 screens 3440x1440 Sakura Train Q1 2560x1440 Black Hole Q1  fps=30.00 CPU_ms/s=25.39 private_MiB=121.3 GPU_engine_pct=15.81
+3 screens 3440x1440 Sakura Train Q1 2560x1440 Black Hole Q1 1920x1200 Sakura Train Q1  fps=30.00 CPU_ms/s=23.44 private_MiB=144.4 GPU_engine_pct=21.80
+
+1.9.6 #2
+1 screens 3440x1440 Sakura Train Q1  fps=30.00 CPU_ms/s=11.72 private_MiB=91.6 GPU_engine_pct=6.51
+2 screens 3440x1440 Sakura Train Q1 2560x1440 Black Hole Q1  fps=30.00 CPU_ms/s=35.16 private_MiB=122.6 GPU_engine_pct=12.20
+3 screens 3440x1440 Sakura Train Q1 2560x1440 Black Hole Q1 1920x1200 Sakura Train Q1  fps=30.00 CPU_ms/s=39.06 private_MiB=136.6 GPU_engine_pct=17.63
+
+1.9.6 #3
+1 screens 3440x1440 Sakura Train Q1  fps=30.00 CPU_ms/s=27.34 private_MiB=91.4 GPU_engine_pct=6.99
+2 screens 3440x1440 Sakura Train Q1 2560x1440 Black Hole Q1  fps=30.00 CPU_ms/s=31.25 private_MiB=122.6 GPU_engine_pct=13.07
+3 screens 3440x1440 Sakura Train Q1 2560x1440 Black Hole Q1 1920x1200 Sakura Train Q1  fps=30.00 CPU_ms/s=31.25 private_MiB=136.6 GPU_engine_pct=17.33
+
+1.9.5 #4
+1 screens 3440x1440 Sakura Train Q1  fps=30.00 CPU_ms/s=9.77 private_MiB=91.9 GPU_engine_pct=9.51
+2 screens 3440x1440 Sakura Train Q1 2560x1440 Black Hole Q1  fps=30.00 CPU_ms/s=31.25 private_MiB=121.5 GPU_engine_pct=14.83
+3 screens 3440x1440 Sakura Train Q1 2560x1440 Black Hole Q1 1920x1200 Sakura Train Q1  fps=30.00 CPU_ms/s=33.20 private_MiB=144.9 GPU_engine_pct=21.08
+
+1.9.5 #5
+1 screens 3440x1440 Sakura Train Q1  fps=30.00 CPU_ms/s=25.39 private_MiB=91.9 GPU_engine_pct=9.02
+2 screens 3440x1440 Sakura Train Q1 2560x1440 Black Hole Q1  fps=30.00 CPU_ms/s=17.58 private_MiB=120.9 GPU_engine_pct=14.80
+3 screens 3440x1440 Sakura Train Q1 2560x1440 Black Hole Q1 1920x1200 Sakura Train Q1  fps=30.00 CPU_ms/s=37.11 private_MiB=144.7 GPU_engine_pct=21.46
+
+1.9.6 #6
+1 screens 3440x1440 Sakura Train Q1  fps=30.00 CPU_ms/s=15.62 private_MiB=91.8 GPU_engine_pct=6.43
+2 screens 3440x1440 Sakura Train Q1 2560x1440 Black Hole Q1  fps=30.00 CPU_ms/s=25.39 private_MiB=121.9 GPU_engine_pct=13.41
+3 screens 3440x1440 Sakura Train Q1 2560x1440 Black Hole Q1 1920x1200 Sakura Train Q1  fps=30.00 CPU_ms/s=37.11 private_MiB=136.8 GPU_engine_pct=18.96
+
+1.9.6 #7
+3 screens 3440x1440 Sakura Train Q1 2560x1440 Black Hole Q1 1920x1200 Sakura Train Q1  fps=15.00 CPU_ms/s=13.67 private_MiB=135.5 GPU_engine_pct=8.08
+
+1.9.5 #8
+Matrix Rain q1 30fps: actual=30.00 CPU_ms/s=7.8 private_MiB=70.6 GPU_ms/frame=0.273 p95_interval_ms=33.64 p05=33.04 Intel(R) Arc(TM) Pro Graphics
+Clouds 2 q1 30fps: actual=30.00 CPU_ms/s=31.2 private_MiB=75.3 GPU_ms/frame=9.611 p95_interval_ms=33.64 p05=33.03 Intel(R) Arc(TM) Pro Graphics
+Black Hole q1 30fps: actual=30.00 CPU_ms/s=18.2 private_MiB=107.3 GPU_ms/frame=1.975 p95_interval_ms=33.75 p05=32.95 Intel(R) Arc(TM) Pro Graphics
+Cyber Terrain q1 30fps: actual=30.00 CPU_ms/s=10.4 private_MiB=74.3 GPU_ms/frame=4.388 p95_interval_ms=33.64 p05=33.01 Intel(R) Arc(TM) Pro Graphics
+Living Circuit Board q1 30fps: actual=30.00 CPU_ms/s=7.8 private_MiB=85.5 GPU_ms/frame=0.778 p95_interval_ms=33.76 p05=32.89 Intel(R) Arc(TM) Pro Graphics
+Liquid Fluid q1 30fps: actual=30.00 CPU_ms/s=20.8 private_MiB=99.3 GPU_ms/frame=1.713 p95_interval_ms=33.71 p05=32.97 Intel(R) Arc(TM) Pro Graphics
+Realistic Earth q1 30fps: actual=30.00 CPU_ms/s=18.2 private_MiB=125.8 GPU_ms/frame=2.229 p95_interval_ms=33.75 p05=32.93 Intel(R) Arc(TM) Pro Graphics
+Sakura Train q1 30fps: actual=30.00 CPU_ms/s=23.4 private_MiB=87.6 GPU_ms/frame=1.935 p95_interval_ms=33.74 p05=32.97 Intel(R) Arc(TM) Pro Graphics
+Cyber Terrain q2 30fps: actual=30.00 CPU_ms/s=13.0 private_MiB=79.3 GPU_ms/frame=4.196 p95_interval_ms=33.70 p05=32.96 Intel(R) Arc(TM) Pro Graphics
+Sakura Train + rain q1 30fps: actual=30.00 CPU_ms/s=5.2 private_MiB=88.4 GPU_ms/frame=2.944 p95_interval_ms=33.72 p05=32.97 Intel(R) Arc(TM) Pro Graphics
+
+1.9.6 #9
+Matrix Rain q1 30fps: actual=30.00 CPU_ms/s=20.8 private_MiB=73.4 GPU_ms/frame=0.289 p95_interval_ms=33.62 p05=32.98 Intel(R) Arc(TM) Pro Graphics
+Clouds 2 q1 30fps: actual=30.00 CPU_ms/s=13.0 private_MiB=77.3 GPU_ms/frame=6.290 p95_interval_ms=33.76 p05=32.93 Intel(R) Arc(TM) Pro Graphics
+Black Hole q1 30fps: actual=30.00 CPU_ms/s=18.2 private_MiB=108.7 GPU_ms/frame=2.492 p95_interval_ms=33.73 p05=32.90 Intel(R) Arc(TM) Pro Graphics
+Cyber Terrain q1 30fps: actual=30.00 CPU_ms/s=10.4 private_MiB=75.6 GPU_ms/frame=2.978 p95_interval_ms=33.72 p05=32.97 Intel(R) Arc(TM) Pro Graphics
+Living Circuit Board q1 30fps: actual=30.00 CPU_ms/s=5.2 private_MiB=87.3 GPU_ms/frame=0.960 p95_interval_ms=33.64 p05=33.00 Intel(R) Arc(TM) Pro Graphics
+Liquid Fluid q1 30fps: actual=30.00 CPU_ms/s=7.8 private_MiB=101.3 GPU_ms/frame=1.422 p95_interval_ms=33.66 p05=33.00 Intel(R) Arc(TM) Pro Graphics
+Realistic Earth q1 30fps: actual=30.00 CPU_ms/s=13.0 private_MiB=127.2 GPU_ms/frame=1.509 p95_interval_ms=33.71 p05=32.90 Intel(R) Arc(TM) Pro Graphics
+Sakura Train q1 30fps: actual=30.00 CPU_ms/s=20.8 private_MiB=89.7 GPU_ms/frame=1.858 p95_interval_ms=33.76 p05=32.90 Intel(R) Arc(TM) Pro Graphics
+Cyber Terrain q2 30fps: actual=30.00 CPU_ms/s=13.0 private_MiB=81.3 GPU_ms/frame=6.696 p95_interval_ms=33.62 p05=33.02 Intel(R) Arc(TM) Pro Graphics
+Sakura Train + rain q1 30fps: actual=30.00 CPU_ms/s=36.5 private_MiB=89.6 GPU_ms/frame=3.154 p95_interval_ms=33.64 p05=32.98 Intel(R) Arc(TM) Pro Graphics
+

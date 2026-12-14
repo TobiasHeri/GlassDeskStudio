@@ -22,6 +22,58 @@ class RainBench
     static T Extension<T>(string name) where T:class {
         return (T)(object)Marshal.GetDelegateForFunctionPointer(wglGetProcAddress(name),typeof(T));
     }
+    static long Engine(int pid) {
+        long max=0;
+        using(var q=new System.Management.ManagementObjectSearcher(
+            "SELECT Name,RunningTime FROM Win32_PerfRawData_GPUPerformanceCounters_GPUEngine WHERE Name LIKE 'pid_"+pid+"[_]%'"))
+        using(var rows=q.Get()) foreach(System.Management.ManagementObject row in rows) using(row){
+            if(row["Name"].ToString().StartsWith("pid_"+pid+"_"))
+                max=Math.Max(max,Convert.ToInt64(row["RunningTime"]));
+        }
+        return max;
+    }
+    static void Monitors(int count,int hz){
+        Thread.CurrentThread.CurrentCulture=System.Globalization.CultureInfo.InvariantCulture;
+        var cfg=Settings.Read(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"GlassDesk Studio","settings.ini"));
+        var targets=MonitorTarget.Inventory();
+        targets.Sort((x,y)=>y.Bounds.Width.CompareTo(x.Bounds.Width));
+        Check(count<=targets.Count,"Not enough monitors");
+        var forms=new Form[count];var render=new RainRenderer[count];var styles=new RainStyle[count];
+        string label="";
+        using(var pacer=new WallpaperPacer())
+        using(var proc=Process.GetCurrentProcess())try{
+            for(int i=0;i<count;i++){
+                var t=targets[i];var s=styles[i]=cfg.Rain.ForRender(t.Key);
+                label+=t.Bounds.Size.Width+"x"+t.Bounds.Height+" "+RainStyle.Scenes[s[RainOption.Scene]]+" Q"+s[RainOption.Quality]+" ";
+                var f=forms[i]=new Form{FormBorderStyle=FormBorderStyle.None,StartPosition=FormStartPosition.Manual,Bounds=t.Bounds};
+                f.Show();Application.DoEvents();Check(f.ClientSize==t.Bounds.Size,"DPI");
+                render[i]=new RainRenderer(f.Handle,i>0?render[0]:null);
+            }
+            Action<double> draw=time=>{
+                for(int i=0;i<count;i++){
+                    var t=targets[i];
+                    render[i].Frame(styles[i],0,new Rectangle(Point.Empty,t.Bounds.Size),t.Bounds.Size,t.Scale,time,Point.Empty,false);
+                }
+            };
+            for(int j=0;j<18;j++)draw(j/30.0);
+            glFinish();
+            long initial=Engine(proc.Id);
+            var cpu=proc.TotalProcessorTime;int frames=0;var sw=Stopwatch.StartNew();
+            while(sw.Elapsed.TotalSeconds<8){
+                Application.DoEvents();
+                draw(.6+frames/(double)hz);frames++;
+                pacer.Wait(frames/(double)hz-sw.Elapsed.TotalSeconds);
+            }
+            glFinish();sw.Stop();proc.Refresh();double seconds=sw.Elapsed.TotalSeconds;
+            double ms=(proc.TotalProcessorTime-cpu).TotalMilliseconds;
+            double mem=proc.PrivateMemorySize64/1048576.0;
+            long used=Engine(proc.Id)-initial;
+            Log(string.Format("{0} screens {1} fps={2:F2} CPU_ms/s={3:F2} private_MiB={4:F1} GPU_engine_pct={5:F2}",count,label,frames/seconds,ms/seconds,mem,used>0?used/1e5/seconds:double.NaN));
+        }finally{
+            foreach(var r in render)if(r!=null)r.Dispose();
+            foreach(var f in forms)if(f!=null)f.Dispose();
+        }
+    }
     static void Measure(int scene,int fps,int quality) {
         System.Threading.Thread.CurrentThread.CurrentCulture=System.Globalization.CultureInfo.InvariantCulture;
         var bounds=new Rectangle(0,0,3440,1440);
@@ -164,6 +216,41 @@ class RainBench
             copy.Profiles["Grün = 1"].Encode()==RainStyle.Preset(2).Encode(),"config");
         Check(copy.For("C").Rate(true)==12,"power");
         Log("PASS pause, profiles, span sharing, bounds, power");
+        using(var left=new Form())
+        using(var right=new Form()){
+            left.FormBorderStyle=right.FormBorderStyle=FormBorderStyle.None;
+            left.StartPosition=right.StartPosition=FormStartPosition.Manual;
+            left.Bounds=new Rectangle(30,30,320,240);
+            right.Bounds=new Rectangle(350,30,320,240);
+            left.Show();right.Show();Application.DoEvents();
+            var boxes=new System.Collections.Generic.List<Rectangle>();
+            var holes=new System.Collections.Generic.List<Rectangle>();
+            DockNative.OpaqueWindows(boxes);
+            var area=Rectangle.Union(left.Bounds,right.Bounds);
+            Check(RainHost.Covered(area,boxes,holes),"opaque tiled windows");
+            right.Hide();Application.DoEvents();
+            DockNative.OpaqueWindows(boxes);
+            Check(!RainHost.Covered(area,boxes,holes),"hidden window ignored");
+            right.Show();Application.DoEvents();
+            Log("PASS native tiled windows and uncover");
+            var small=new Rectangle(0,0,192,96);
+            var shader=new RainStyle();
+            using(var first=new RainRenderer(left.Handle))
+            using(var second=new RainRenderer(right.Handle,first)){
+                foreach(int scene in new[]{1,3,6,7,5,2,4,0,6}){
+                    shader[RainOption.Scene]=scene;
+                    first.Frame(shader,0,small,small.Size,1,2,Point.Empty,false);
+                    Check(glGetError()==0 && (scene==0 || first.Quads==0),"context A "+scene);
+                    second.Frame(shader,0,small,small.Size,1,2,Point.Empty,false);
+                    Check(glGetError()==0 && (scene==0 || second.Quads==0),"context B "+scene);
+                }
+                Log("Shared Earth texture: "+first.SharesAtlas(second));
+                Check(second.AdjustResolution(false) && second.AutoScale<1 && second.AdjustResolution(true) && second.AutoScale==1,"auto resolution");
+                first.Dispose();
+                second.Frame(shader,0,small,small.Size,1,3,Point.Empty,false);
+                Check(glGetError()==0 && second.Quads==0,"surviving context");
+            }
+        }
         using(var f=new Form { FormBorderStyle=FormBorderStyle.None,StartPosition=FormStartPosition.Manual,Bounds=b }) {
             f.Show(); Application.DoEvents();
             using(var r=new RainRenderer(f.Handle)) {
@@ -311,6 +398,8 @@ class RainBench
         if(args.Length==3) return RainController.Run(args);
         try {
             if(args.Length==2 && args[0]=="--gallery") Gallery(int.Parse(args[1]));
+            else if(args.Length==2 && args[0]=="--monitors") Monitors(int.Parse(args[1]),30);
+            else if(args.Length==1 && args[0]=="--idle-test") Monitors(3,15);
             else if(args.Length==4 && args[0]=="--measure") Measure(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));
             else if(args.Length==0) Bench();
             else using(var c=new RainController()) {

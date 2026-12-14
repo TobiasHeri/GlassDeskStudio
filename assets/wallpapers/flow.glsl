@@ -15,13 +15,16 @@ void main(){
         vec2 v=adv.xy*exp(-dt*(.13+1.3*a.y));
         float dye=adv.z*exp(-dt*.38);
         for(int i=0;i<5;i++){
+            if(i==4 && pointer.z==0.)break;
             float j=float(i);
             vec2 center=.5+vec2(.38,.235)*sin(view.w*vec2(.22+.031*j,.41)+j*vec2(3.97,1.73));
             vec2 dir=vec2(cos(j*3.2+view.w*.7),sin(j+view.w*.62));
             float strength=a.z+b.x;
             if(i==4){center=pointer.xy;strength=pointer.z*3.;}
             vec2 p=(u-center)*vec2(b.y,1.);
-            float f=exp(-dot(p,p)*315.)*strength;
+            float d2=dot(p,p);
+            if(d2>.06 || strength==0.)continue;
+            float f=exp(-d2*315.)*strength;
             v+=dt*f*(dir*.92+vec2(-p.y,p.x)*(5.+13.*a.x));
             dye+=dt*f*1.95*(.7+.30*cos(6.*view.w+j));
         }

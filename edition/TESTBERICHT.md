@@ -1,5 +1,42 @@
 # Testbericht · GlassDesk Studio
 
+## 1.9.6 · GlassWallpaper
+
+Intel Arc Pro, eigener Windows-Testdesktop, echtes OpenGL, drei physische Anzeigen. [Rohdaten](messdaten/Wallpaper-196.txt). In jeder Zeile kommt ein Monitor hinzu. Alle drei zeigen gleichzeitig ihre eigene Szene in Ausgewogen. 30,00 FPS je Anzeige, keine dynamische Reduktion. Median je Spalte aus drei Läufen à 8 Sekunden nach 18 Aufwärmbildern. Reihenfolge alt, neu, neu, alt, alt, neu. Alte Mess-EXE aus dem Stand 3093521 mit Messroutine vor den Renderänderungen. Ein erster Lauf mit Terrain statt Sakura auf dem Ultrawide wurde wegen des Profilwechsels aus diesem Vergleich ausgeschlossen.
+
+| Anzeigen | GPU-Engine % alt → neu | CPU ms/s alt → neu | Privater Speicher MiB alt → neu |
+|---|---:|---:|---:|
+| 3440 × 1440 Sakura Train | 9,02 → 6,51 | 15,62 → 15,62 | 91,9 → 91,6 |
+| + 2560 × 1440 Black Hole | 14,83 → 13,07 | 25,39 → 31,25 | 121,3 → 122,6 |
+| + 1920 × 1200 Sakura Train | 21,46 → 17,63 | 33,20 → 37,11 | 144,7 → 136,6 |
+
+Drei Anzeigen bei 15 FPS im separaten Einzellauf ergaben 8,08 % GPU-Engine, 13,67 CPU-ms/s und 135,5 MiB. Das misst die reduzierte Rate, nicht den automatischen Übergang nach drei Minuten. CPU-Zeit schwankt stark und verbesserte sich im Median nicht. Bei drei Anzeigen lag die GPU-Engine vorher zwischen 21,08 und 21,80 %, danach zwischen 17,33 und 18,96 %.
+
+Die Messung nutzt die Differenz der höchsten kumulierten RunningTime pro Testprozess aus Win32_PerfRawData_GPUPerformanceCounters_GPUEngine. Das ist eine Näherung für die stärkste Engine. Ein Wechsel der Engine oder unterschiedliche Taktraten beeinflussen den Wert. Argus misst möglicherweise weitere Prozesse oder andere Engines. Der Test zeichnet alle Szenen unabhängig von Verdeckung und ohne den normalen Host in eigenen Fenstern. Er misst weder DWM noch die gesamte Studio-Anwendung oder die verbrauchte Energie. CPU-Zeit umfasst alle Prozess-Threads. 10 ms/s entsprechen einem Prozent eines logischen Kerns. Private Bytes sind kein Working Set und kein VRAM-Messwert.
+
+### Einzeltests
+
+3440 × 1440, je ein Durchlauf pro Version und Szene bei 30 FPS, GL_TIME_ELAPSED in ms/Bild. GPU-Takt und konkurrierende Last wurden nicht fixiert. Einzelwerte erlauben keine generelle Aussage über einen Geschwindigkeitsgewinn.
+
+| Hintergrund | 1.9.5 | 1.9.6 | Änderung oder geprüfter Pfad |
+|---|---:|---:|---|
+| Matrix Rain | 0,273 | 0,289 | Sichtbare Zeilen begrenzen, transparente Zeichen früher überspringen. Glyphen und Glow bleiben im Atlas. |
+| Clouds 2 | 9,611 | 6,290 | Dichte abschätzen, leere Lichtproben vermeiden, erste Rauschprobe wiederverwenden |
+| Black Hole | 1,975 | 2,492 | Unsichtbare Plasmaradien und ausgefilterte Mikrodetails überspringen |
+| Cyber Terrain | 4,388 | 2,978 | Strahlen oberhalb der maximalen Höhe und am Sichtende beenden |
+| Living Circuit Board | 0,778 | 0,960 | Keine Pulsberechnung ausserhalb von Leiterbahnen |
+| Liquid Fluid | 1,713 | 1,422 | Inaktive und praktisch wirkungslose Impulse überspringen, Jacobi-Pässe beibehalten |
+| Realistic Earth | 2,229 | 1,509 | Stern- und Wolkenproben bedarfsabhängig, Karten teilen |
+| Sakura Train | 1,935 | 1,858 | Vor der Rotation Blüten aussortieren, Zugbereich und Bildatlas wiederverwenden |
+| Cyber Terrain Ultra | 4,196 | 6,696 | Gleiche Auflösungsgrenze |
+| Sakura Train mit Regen | 2,944 | 3,154 | Zusätzlicher Brechungspass bleibt aktiv |
+
+### Prüfung
+
+126 automatisierte Tests bestanden. Separater Windows-Test mit zwei echten aneinanderliegenden Fenstern und Freilegen, geteilter Erdtextur und Weiterbetrieb nach Entfernen des ersten Kontexts. Test-Shell mit drei Anzeigen, Ausschluss einer Anzeige, Panorama, Deaktivierung, Besitzerabsturz und Hostwechsel bestanden. Alle acht Szenen mit und ohne Regen in fünf Formaten von Hochformat bis 4K bestanden. Drei AppBar-Prüfungen der Oberfläche waren ohne echten Explorer blockiert. Echte Spiele, lange Standby- und Lastwechsel, GPU-Wechsel, automatische Leerlaufumschaltung, Leistung in Watt und Argus-Messung am normalen Desktop bleiben offen.
+
+Zur Wiederholung im Projektordner die Test-EXE mit ` .\edition\build.ps1 -TestMain RainBench -TestFile edition/RainBench.cs` bauen. `python edition/windows-smoke.py` mit jeweils einer Optionengruppe ausführen. `--monitors` verwendet drei angeschlossene Bildschirme und die aktuellen lokalen Stile, `--idle-test` fixiert 15 FPS, `--measure --all-scenes` prüft die einzelnen Szenen, `--rain` die Test-Shell und `--gallery 98` die Formate. Für Vergleiche die lokale Belegung gleich lassen und die alte Test-EXE mit `--rain-binary` auswählen.
+
 ## 1.9.5
 
 Clouds 2, 3440 × 1440, Ausgewogen, Intel Arc Pro, je ein Messlauf vor und nach der Änderung. 30 FPS in beiden Läufen. GPU-Zeit 1,949 → 4,841 ms/Bild, privater Speicher 72,8 → 76,0 MiB. Sichtkontrolle mit --gallery 1 und --gallery 21. Alle acht Szenen mit und ohne Regen in fünf Formaten bis 4K bestanden.

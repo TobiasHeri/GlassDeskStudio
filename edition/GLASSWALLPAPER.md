@@ -1,5 +1,17 @@
 # GlassWallpaper
 
+## Leistung ab 1.9.6
+
+Unter **Wallpaper** den Bildschirm und den Hintergrundtyp wählen. **FPS-Limit** speichert 5 bis 144 Bilder pro Sekunde je Kombination. Vorhandene Profile behalten ihr bisheriges Limit als Ausgangswert. **Alle** überträgt das Limit der aktuellen Szene. In Synchron und Panorama teilen sich die Bildschirme die Szene, haben aber eigene Obergrenzen. Zurücksetzen entfernt dort die lokale Ausnahme. Die Vorschaubox bleibt auf 15 FPS begrenzt.
+
+- **Bei Verdeckung pausieren** ist voreingestellt. Alle 350 ms prüft Studio pro Arbeitsfläche, ob ein oder mehrere Fenster sie lückenlos bedecken. Die Ansicht behält beim Pausieren ihre Texturen. Deaktivieren entfernt den Renderkontext. Bei ausgeschalteten Anzeigen kann die bewusst geöffnete Studio-Vorschau weiterlaufen.
+- **Spielpause → Dieser Monitor** pausiert bei einem Spiel oder Vollbildfenster im Vordergrund nur die betreffende Anzeige. Eine explizite Wahl von **Alle Monitore** hat Vorrang. Für durchsichtige Fenster nutzt Windows unterschiedliche Techniken. Layered-Fenster werden vorsichtshalber ignoriert. Glasflächen, abgerundete Ecken und Sonderformen sind anhand von Fensterrechtecken nur näherungsweise erkennbar.
+- **Renderqualität → Auto** setzt bei Überlastung der 3D- und Bildshader zunächst beide Renderdimensionen auf 86 Prozent, bevor die nächste Detailstufe greift. Die Steuerung beobachtet Bildintervalle und die Dauer der Frame-Aufrufe, nicht den GPU-Prozentwert. Matrix behält die native Schriftauflösung.
+- **Adaptive Bildrate** ist optional. Sie senkt bei verfehlten Bildzeiten in Schritten von 12,5 Prozentpunkten die Obergrenze bis auf die Hälfte. Nach drei Minuten ohne Eingabe gilt ebenfalls das halbe Limit, mindestens 5 FPS. Die Rückkehr aus dem Leerlauf erfolgt bei Eingabe, die Erholung von Überlastung nach jeweils fünf guten Messfenstern.
+- Hintergrundübergreifend teilen kompatible WGL-Kontexte unveränderliche Rauschtexturen und gleich grosse Bildatlanten. Schreibbare Puffer für Strömung, Brechung, Platine und Lichtbahnen bleiben getrennt. Bei fehlender Treiberunterstützung arbeitet jede Anzeige separat.
+
+[Messungen und Testgrenzen](TESTBERICHT.md)
+
 ## Studio 1.9.0
 
 Wähle **Wallpaper → Bildschirm → Hintergrundtyp**. Bei **Individuell** bleiben Farben, Effekte und Leistungsoptionen pro Bildschirm getrennt. **Alle** überträgt genau einen Wert. **Synchron** teilt den Stil, **Panorama** verwendet den virtuellen Desktop. Ein Wechsel zwischen diesen Modi wählt den jeweils gespeicherten Stil. Die Vorschau läuft mit maximal 15 FPS und endet beim Verlassen der Seite. Die Auswahlliste lädt kleine Standbilder aus dem Renderer.
@@ -17,7 +29,7 @@ Die Option **Auf Musik reagieren** analysiert lokal die Windows-Wiedergabe in de
 
 **Neue Variante** ändert visuelle Parameter. Die bestehenden Profile, die automatische Speicherung und das Rückgängigmachen gelten weiter. **Stil zurücksetzen** stellt die Vorgaben des gewählten Typs samt Effekten wieder her.
 
-**Auto** beginnt ausgewogen. Die Zeitsteuerung wertet jeweils mindestens vier Sekunden aus und verringert bei klar verfehlter Bildrate die Qualität. Erhöhen erfordert fünf gute Zeitfenster. Leistungsmodus und Energiesparen haben Vorrang. Die Zeit wird bei Pausen angehalten. Die Spielpause ist je Anzeige oder für alle wählbar. Das zusätzliche Pausieren bei maximierten Fenstern setzt eine verdeckte Arbeitsfläche auf dem aktiven Bildschirm voraus. Die Windows-Sitzung und der Anzeigezustand werden über Nachrichten überwacht. **OLED-Schonmodus** begrenzt die Helligkeit und verschiebt die Szene, soweit der Shader es unterstützt. Die separate Dimmung greift nach drei Minuten ohne Eingabe. Beides kann das Risiko statischer Bilder reduzieren. Ein Schutz vor Einbrennen ist nicht garantiert.
+**Auto** beginnt ausgewogen. Die Zeitsteuerung wertet jeweils mindestens vier Sekunden aus und verringert bei klar verfehlter Bildrate die Qualität. Erhöhen erfordert fünf gute Zeitfenster. Leistungsmodus und Energiesparen haben Vorrang. Bei individuellen Pausen ruht die lokale Zeit. Verdeckte Teile eines Panoramas folgen beim Aufdecken wieder der gemeinsamen Zeit. Die Spielpause ist je Anzeige oder für alle wählbar. Das zusätzliche Pausieren bei maximierten Fenstern setzt eine verdeckte Arbeitsfläche auf dem aktiven Bildschirm voraus. Die Windows-Sitzung und der Anzeigezustand werden über Nachrichten überwacht. **OLED-Schonmodus** begrenzt die Helligkeit und verschiebt die Szene, soweit der Shader es unterstützt. Die separate Dimmung greift nach drei Minuten ohne Eingabe. Beides kann das Risiko statischer Bilder reduzieren. Ein Schutz vor Einbrennen ist nicht garantiert.
 
 Die neuen Shader und Bilder sind Ressourcen der EXE. RainHost verwaltet die Bildschirmflächen, die Bildtaktung und gemeinsame Signale. RainRenderer gibt beim Wechsel die vorherigen Programme, Simulationspuffer und grossen Texturen frei. Im Fehlerfall bleibt Matrix als Rückfalloption. Bei fehlendem Regenshader bleibt die Szene ohne Regen sichtbar. Die Vorschau hat einen eigenen Prozess. Studio liest auch die drei älteren Formate der RainStyle-Werte. Vor einem Downgrade sollten die Einstellungen aus einer passenden Sicherung wiederhergestellt werden.
 

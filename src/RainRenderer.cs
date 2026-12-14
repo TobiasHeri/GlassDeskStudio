@@ -40,7 +40,7 @@ namespace GlassDesk
         public bool Dim;
         int exposure;
         float shiftX,shiftY;
-        public RainRenderer(IntPtr window)
+        public RainRenderer(IntPtr window,RainRenderer shared=null)
         {
             hwnd=window;
             try {
@@ -49,6 +49,8 @@ namespace GlassDesk
                 if(dc==IntPtr.Zero || (GetPixelFormat(dc)==0 && !SetPixelFormat(dc,ChoosePixelFormat(dc,p),p)))
                     throw new InvalidOperationException("Wallpaper pixel format");
                 rc=wglCreateContext(dc);
+                if(shared!=null && rc!=IntPtr.Zero && shared.rc!=IntPtr.Zero && wglShareLists(shared.rc,rc))
+                    images=shared.images;
                 if(rc==IntPtr.Zero || !wglMakeCurrent(dc,rc)) throw new InvalidOperationException("Wallpaper GL context");
                 Driver=Marshal.PtrToStringAnsi(glGetString(0x1F01));
                 glEnable(3553); glEnable(3042); glBlendFunc(770,771);
@@ -56,6 +58,10 @@ namespace GlassDesk
             } catch { Dispose(); throw; }
         }
         public void Dispose() {
+            if(rc!=IntPtr.Zero){
+                try{ ReleaseResources(wglMakeCurrent(dc,rc)); }
+                catch(Exception e){Program.Log(e);}
+            }
             wglMakeCurrent(IntPtr.Zero,IntPtr.Zero);
             if(rc!=IntPtr.Zero) { wglDeleteContext(rc); rc=IntPtr.Zero; }
             if(dc!=IntPtr.Zero) { ReleaseDC(hwnd,dc); dc=IntPtr.Zero; }
@@ -165,7 +171,8 @@ namespace GlassDesk
                     Texture(2,1,1,IntPtr.Zero);glBindTexture(3553,0);bufferWidth=bufferHeight=0;
                 }
                 if(previous==0 && pin.IsAllocated) { pin.Free(); mesh=null; }
-                if(previous>=6) { Texture(7,1,1,IntPtr.Zero); artworkWidth=0; glBindTexture(3553,0); }
+                if(noiseReady && s[R.Scene]!=1 && s[R.Scene]!=3){Drop(1);noiseReady=false;}
+                if(previous>=6) { Drop(7); artworkWidth=0; glBindTexture(3553,0); }
                 if(previous==5) ReleaseFlow();
                 if(previous==4) { Texture(4,1,1,IntPtr.Zero); boardSize=Size.Empty; glBindTexture(3553,0); }
                 if(previous==2) { Texture(3,1,1,IntPtr.Zero); cachedBuffer=Size.Empty; glBindTexture(3553,0); }
@@ -207,6 +214,8 @@ namespace GlassDesk
                     int head=(int)(phase%period);
                     float x=col*step-area.X;
                     int first=Math.Max(0,head-(int)(area.Bottom/cell)-1),last=Math.Min(length,head-(int)(area.Top/cell)+2);
+                    first=Math.Max(first,head-rows+1);last=Math.Min(last,head+1);
+                    if(last<=first)continue;
                     uint shift=(uint)(motion.Mutation+seed%100*.01);
                     uint rainbow=0;
                     if(gradient==2) {
@@ -218,7 +227,7 @@ namespace GlassDesk
                     }
                     for(int j=first;j<last;j++) {
                         int row=head-j;
-                        if(row<0 || row>=rows) continue;
+                        if(palette[j]<0x01000000)continue;
                         float y=row*cell-area.Y,dx=x;
                         if(s[R.Mouse]!=0) {
                             float mx=x-mouse.X,my=y-mouse.Y,d=mx*mx+my*my;

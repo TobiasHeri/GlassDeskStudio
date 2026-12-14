@@ -8,11 +8,14 @@ void main(){
     vec2 p=point();
     vec3 rd=normalize(vec3(p.x+.15*pointer.x,p.y-.067+.05*pointer.y,.88));
     vec3 ro=vec3(.25*sin(.17*t),.79+1.98*a.y+.075*cos(.27*t),t*1.12);
+    // Above the global height bound an ascending ray cannot hit terrain.
+    float ceiling=2.891*(.28+1.95*a.x+pointer.z*.4)+.02;
     float d=.04;
     for(int i=0;i<38;i++){
         vec3 v=ro+rd*d;
+        if(d>=30. || (rd.y>=0. && v.y>ceiling)){d=32.;break;}
         float delta=v.y-hills(v.xz);
-        if(delta<.0006*d || d>31.)break;
+        if(delta<.0006*d)break;
         d+=max(.003,min(.72+ .033*d,delta*.57));
     }
     vec3 v=ro+rd*d;

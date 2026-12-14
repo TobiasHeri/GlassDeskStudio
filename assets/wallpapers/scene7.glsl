@@ -8,16 +8,19 @@ float petals(vec2 p,float layer) {
         g.x+=.34*sin(g.y+1.5*k+t*.36);
         vec2 cell=floor(g);
         float n=hash(cell+4.*k);
+        if(n>a.z*.65)continue;
         vec2 q=fract(g)-.5+vec2(n-.5,hash(cell)-.5)*.6;
+        if(dot(q,q)>.00641)continue;
         float angle=t*(1.5+n)+23.*n;
         q=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*q;
         q.y*=1.45+1.3*abs(sin(t+36.*n));
         float size=.031+.049*n;
-        d+=step(n,a.z*.65)*(1.-smoothstep(size*.56,size,length(q)));
+        d+=(1.-smoothstep(size*.56,size,length(q)));
     }
     return min(d,1.);
 }
 vec3 train(vec2 p,vec3 bg,float night){
+    if(p.y<.328 || p.y>.410)return bg;
     float gap=a.y;
     float cycle=b.w;
     float progress=b.z-hash(vec2(cycle,0.))*max(0.,gap-16.);

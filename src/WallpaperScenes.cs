@@ -8,9 +8,56 @@ namespace GlassDesk
 {
     internal sealed partial class RainRenderer
     {
-        // All resources are local to this monitor's WGL context. Texture 0 belongs to Matrix.
+        // Matrix uses the context-local default texture. Mutable targets always get unique names.
         [DllImport(GL,CharSet=CharSet.Ansi,ExactSpelling=true)] static extern IntPtr wglGetProcAddress(string name);
-        [DllImport(GL)] static extern void glBindTexture(int target,int texture);
+        [DllImport(GL,EntryPoint="glBindTexture")] static extern void BindRaw(int target,int texture);
+        [DllImport(GL)] static extern void glGenTextures(int count,out int id);
+        [DllImport(GL)] static extern void glDeleteTextures(int count,ref int id);
+        [DllImport(GL)] static extern void glFinish();
+        [DllImport(GL)] static extern bool wglShareLists(IntPtr source,IntPtr destination);
+        // All contexts are driven by one thread. Publish only complete immutable images.
+        sealed class ImageRef { public int Name,Users; }
+        System.Collections.Generic.Dictionary<int,ImageRef> images=new System.Collections.Generic.Dictionary<int,ImageRef>();
+        readonly int[] names=new int[8],keys=new int[8];
+        int TextureName(int slot){
+            if(slot!=0 && names[slot]==0)glGenTextures(1,out names[slot]);
+            return names[slot];
+        }
+        void glBindTexture(int target,int slot){BindRaw(target,TextureName(slot));}
+        void Drop(int slot,bool current=true){
+            int name=names[slot],key=keys[slot];
+            names[slot]=keys[slot]=0;
+            if(key!=0){
+                if(--images[key].Users>0)return;
+                images.Remove(key);
+            }
+            if(current && name!=0)glDeleteTextures(1,ref name);
+        }
+        bool Reuse(int slot,int key){
+            Drop(slot);
+            ImageRef item;
+            if(!images.TryGetValue(key,out item))return false;
+            item.Users++; names[slot]=item.Name; keys[slot]=key;
+            glBindTexture(3553,slot);
+            return true;
+        }
+        void Publish(int slot,int key){
+            glFinish();
+            images.Add(key,new ImageRef{Name=names[slot],Users=1});
+            keys[slot]=key;
+        }
+        internal bool SharesAtlas(RainRenderer other){
+            return images==other.images && keys[7]!=0 && names[7]==other.names[7];
+        }
+        void ReleaseResources(bool current){
+            for(int i=1;i<names.Length;i++)Drop(i,current);
+            if(!current || use==null)return;
+            var delete=Proc<One>("DeleteProgram");
+            foreach(var fx in effects)if(fx!=null)delete(fx.Id);
+            if(flow!=null)delete(flow.Id);
+            if(optics!=null)delete(optics.Id);
+            if(rain!=null)delete(rain.Id);
+        }
         [DllImport(GL)] static extern void glDisable(int cap);
         [DllImport(GL)] static extern void glBegin(int mode);
         [DllImport(GL)] static extern void glEnd();
@@ -118,13 +165,14 @@ namespace GlassDesk
         bool noiseReady;
         void NoiseTexture() {
             if(noiseReady)return;
+            if(Reuse(1,1)){noiseReady=true;return;}
             var noise=new byte[256*256*4];
             new Random(307).NextBytes(noise);
             // Pack the next depth slice alongside this one for a single filtered lookup.
             for(int y=0;y<256;y++) for(int x=0;x<256;x++)
                 noise[(y*256+x)*4+1]=noise[(((y+17)&255)*256+((x+37)&255))*4];
             var data=GCHandle.Alloc(noise,GCHandleType.Pinned);
-            try { Texture(1,256,256,data.AddrOfPinnedObject()); noiseReady=true; }
+            try { Texture(1,256,256,data.AddrOfPinnedObject()); Publish(1,1); noiseReady=true; }
             finally { data.Free(); }
         }
         static void Quad() {
@@ -189,6 +237,20 @@ namespace GlassDesk
         }
         int previous=-1;
         public int AutoLevel=1;
+        public double AutoScale=1;
+        public bool AdjustResolution(bool raise){
+            // Use smaller intermediate steps before changing shader detail or simulation size.
+            if(raise){
+                if(AutoScale<1){ AutoScale=1;return true; }
+                if(AutoLevel>=2)return false;
+                AutoLevel++;
+            }else{
+                if(AutoLevel==0)return false;
+                if(AutoScale==1){ AutoScale=.86;return true; }
+                AutoLevel--; AutoScale=1;
+            }
+            return true;
+        }
         public float Bass,Volume,Load,Memory;
         static string Source(string name) {
             using(var file=typeof(RainRenderer).Assembly.GetManifestResourceStream("GlassDesk."+name+".glsl"))
@@ -216,6 +278,7 @@ namespace GlassDesk
                 if(scene==7 && quality==1)limit=1720000;
                 if(scene==2) limit=quality==0?640000:quality==1?5200000:8400000;
                 double ratio=Math.Min(1,Math.Sqrt(limit/((double)area.Width*area.Height)));
+                if(style[R.Quality]==3 && !low && style[R.Eco]==0)ratio*=AutoScale;
                 ratio=Math.Min(ratio,textureLimit/(double)Math.Max((scene==2?2:1)*area.Width,area.Height));
                 int w=Math.Max(1,(int)(area.Width*ratio)), h=Math.Max(1,(int)(area.Height*ratio));
                 glDisable(3042); if(scene==1 || scene==3)glBindTexture(3553,1); glViewport(0,0,w,h);
@@ -318,11 +381,13 @@ void main(){
         float ds=(2.95+2.16*dist)/steps;
         vec3 p=ray*dist;
         float h=p.y+1.16;
-        if(h>=2.15 || dist>=13.) break;
+        if(h>=2.1 || dist>=13.) break;
         vec3 q=p*vec3(1.12,1.34,1.12)+drift;
         float base=field(q);
         if(base*1.6+.18<h*.60){dist+=ds;continue;}
-        float n=billow(q);
+        float low=.50*base+.25*field(q.yzx*2.08+7.4);
+        if((low-.25)*3.2+.18-h*.60<=-.12){dist+=ds;continue;}
+        float n=low+.14*field(q.zxy*4.31+13.1)+.075*field(q*8.72+5.3)+.035*field(q.yzx*17.6+12.);
         float d=(n-.5)*3.2+.18-h*.60;
         if(d>-.12) {
             // Fade sub-step detail into the distance to avoid glitter at the horizon.
@@ -330,9 +395,10 @@ void main(){
             n+=.048*detail*(field(q.zxy*34.7+4.)-.5);
             if(position.w>1.5) n+=.014*detail*(field(q*69.4+8.)-.5);
             float density=smoothstep(-.09,.38,(n-.5)*3.2+.18-h*.60)*(1.-smoothstep(1.43,2.1,h));
+            if(density<=0.){dist+=ds;continue;}
             float nearLight=billow(q+sun*.13);
             float farLight=.66*field(q+sun*.63)+.34*field((q+sun*.63).yzx*2.08+7.4);
-            float fine=field(q*19.2)-field(q*19.2+sun*.77);
+            float fine=detail<=0.?0.:field(q*19.2)-field(q*19.2+sun*.77);
             float diffuse=clamp(.43+5.6*(n-nearLight)+.37*fine*detail,0.,1.);
             float shadow=smoothstep(-.24,.32,(farLight-.5)*3.2-.60*h);
             float height=smoothstep(-.70,.86,h);

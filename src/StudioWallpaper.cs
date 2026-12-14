@@ -32,6 +32,7 @@ namespace GlassDesk
         Action RainCopy(RainStyle from,R option)
         {
             if(S.Rain.Mode!=0) return null;
+            if(option==R.Fps) return AllDisplays(id=>S.Rain.For(id).SetRate(from[R.Scene],from[R.Fps]));
             return AllDisplays(id=>S.Rain.For(id)[option]=from[option]);
         }
         void RainSlider(RainStyle style,R option,string title,string unit)
@@ -43,12 +44,21 @@ namespace GlassDesk
                 AccessibleName=title,TickStyle=TickStyle.None,AutoSize=false,Dock=DockStyle.Fill,BackColor=card };
             amount.Text=bar.Value.ToString();
             panel.Controls.Add(bar); panel.Controls.Add(amount);
+            bool local=option==R.Fps && S.Rain.Mode!=0;
+            string monitor=selected.Key;
+            int scene=style[R.Scene];
+            Action<int> set=value=>{
+                if(local)S.Rain.OverrideRate(monitor,scene,value);
+                style[option]=value;
+            };
             Action commit=delegate {
-                if(style[option]!=bar.Value) Change(()=>style[option]=bar.Value,false,13);
+                if(style[option]!=bar.Value) Change(()=>set(bar.Value),false,13);
             };
             bar.MouseCaptureChanged+=delegate { if(!bar.Capture) { commit(); } };
             bar.ValueChanged+=delegate { amount.Text=bar.Value.ToString(); if(!bar.Sliding) commit(); };
-            Row(title,unit,panel,()=>style[option]=new RainStyle()[option],RainCopy(style,option));
+            if(local) Row(title,unit,panel,()=>S.Rain.OverrideRate(monitor,scene,0),
+                AllDisplays(key=>S.Rain.OverrideRate(key,scene,bar.Value)));
+            else Row(title,unit,panel,()=>style[option]=new RainStyle()[option],RainCopy(style,option));
         }
 
         static int DefaultColor(RainStyle style,int slot) {
@@ -228,7 +238,9 @@ namespace GlassDesk
             Select(L("Render quality","Renderqualität"),L("Auto adapts to frame times","Auto passt sich der Bilddauer an"),style[R.Quality].ToString(),
                 new[]{"0","1","2","3"},German?new[]{"Eco","Ausgewogen","Ultra","Auto"}:new[]{"Eco","Balanced","Ultra","Auto"},
                 v=>style[R.Quality]=int.Parse(v),"1",RainCopy(style,R.Quality));
-            RainSlider(style,R.Fps,L("FPS limit","FPS-Limit"),L("Frames per second","Bilder pro Sekunde"));
+            RainSlider(r.Mode==0?style:RainStyle.Decode(r.ForRender(id).Encode()),R.Fps,L("FPS limit","FPS-Limit"),RainStyle.Scenes[scene]+L(" · frames per second"," · Bilder pro Sekunde"));
+            Toggle(L("Adaptive FPS","Adaptive Bildrate"),L("Lower FPS when idle or under load","Bei Inaktivität oder hoher Last reduzieren"),style[R.Adaptive]!=0,v=>style[R.Adaptive]=v?1:0,false,RainCopy(style,R.Adaptive));
+            Toggle(L("Pause when covered","Bei Verdeckung pausieren"),L("One or more windows cover the desktop","Ein oder mehrere Fenster verdecken die Arbeitsfläche"),style[R.Covered]!=0,v=>style[R.Covered]=v?1:0,true,RainCopy(style,R.Covered));
             Toggle(L("Energy saver","Energiesparmodus"),L("Reduced detail, up to 12 FPS","Weniger Details, maximal 12 FPS"),style[R.Eco]==1,v=>style[R.Eco]=v?1:0,false,RainCopy(style,R.Eco));
             Select(L("Pause when gaming","Spielpause"),L("Fullscreen apps and games","Vollbildanwendungen und Spiele"),style[R.Pause].ToString(),new[]{"0","1","2"},
                 German?new[]{"Nie","Dieser Monitor","Alle Monitore"}:new[]{"Never","This monitor","All monitors"},v=>style[R.Pause]=int.Parse(v),"1",RainCopy(style,R.Pause));

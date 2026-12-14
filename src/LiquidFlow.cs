@@ -21,7 +21,7 @@ namespace GlassDesk {
         }
         void FlowPass(int stage) {
             int back=11-front;
-            attachBuffer(36160,36064,3553,back,0);
+            attachBuffer(36160,36064,3553,TextureName(back),0);
             glBindTexture(3553,front);
             vector(flow.Position,stage,0,0,0);
             Quad(); front=back;
@@ -44,7 +44,7 @@ namespace GlassDesk {
                     for(int i=5;i<=6;i++) {
                         Texture(i,1,1,IntPtr.Zero);
                         glTexImage2D(3553,0,0x881A,columns,rows,0,6408,5126,IntPtr.Zero);
-                        attachBuffer(36160,36064,3553,i,0);
+                        attachBuffer(36160,36064,3553,TextureName(i),0);
                         if(Proc<StatusBuffer>("CheckFramebufferStatus")(36160)!=36053) throw new NotSupportedException("RGBA16F");
                         glClearColor(0,0,0,0); glClear(16384);
                     }

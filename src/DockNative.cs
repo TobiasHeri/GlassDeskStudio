@@ -84,6 +84,19 @@ namespace GlassDesk
             return list;
         }
 
+        internal static void OpaqueWindows(List<System.Drawing.Rectangle> result) {
+            result.Clear();
+            EnumWindows(delegate(IntPtr h,IntPtr unused) {
+                if(!Native.IsWindowVisible(h)||IsIconic(h)||(ExStyle(h)&0x80800A0)!=0||Cloaked(h))return true;
+                string cls=ClassOf(h);
+                if(cls=="Progman"||cls=="WorkerW"||cls=="Shell_TrayWnd"||cls=="Shell_SecondaryTrayWnd"||
+                    cls=="Windows.UI.Core.CoreWindow"||cls=="XamlExplorerHostIslandWindow")return true;
+                var box=Bounds(h);
+                if(box.Width>0 && box.Height>0)result.Add(box);
+                return true;
+            },IntPtr.Zero);
+        }
+
         public static uint ProcessId(IntPtr h) { uint pid; GetWindowThreadProcessId(h, out pid); return pid; }
 
         [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);

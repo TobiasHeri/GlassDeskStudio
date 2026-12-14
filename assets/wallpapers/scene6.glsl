@@ -19,8 +19,10 @@ void main(){
     if(r>=1.){
         vec2 g=point()*93.;
         float star=hash(floor(g));
+        if(star>=1.-.082*a.z){
         vec2 d=fract(g)-.22-.56*vec2(hash(floor(g)+43.),hash(floor(g)+27.));
-        col+=step(1.-.082*a.z,star)*exp(-55.*dot(d,d))*.57;
+        col+=exp(-55.*dot(d,d))*.57;
+        }
         col+=blue*a.y*exp(-44.*(r-1.))*(.17+.74*max(0.,nd));
     }else{
         float cs=cos(pointer.y),sn=sin(pointer.y);
@@ -28,7 +30,7 @@ void main(){
         vec2 map=vec2(.5+rot+atan(n.x,yz.y)/6.283185,.5-asin(clamp(yz.x,-1.,1.))/3.141593);
         vec3 day=sampleEarth(map,0.);
         vec3 night=sampleEarth(map,1.);
-        float cloud=sampleEarth(map+vec2(t*.00037,0.),2.).r*a.x;
+        float cloud=a.x==0.?0.:sampleEarth(map+vec2(t*.00037,0.),2.).r*a.x;
         float water=smoothstep(.016,.12,day.b-day.r);
         float glint=pow(max(0.,dot(n,normalize(sun+vec3(0.,0.,1.)))),75.)*water;
         float edge=pow(1.-n.z,3.);

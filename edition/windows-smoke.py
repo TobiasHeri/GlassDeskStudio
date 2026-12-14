@@ -45,6 +45,9 @@ options.add_argument("--ui-only",action="store_true",help="run the window and se
 options.add_argument("--installed",type=Path,help="exercise the MSI test installation on this private desktop")
 options.add_argument("--portable-zip",type=Path,help="use the executable and marker from a portable release archive")
 options.add_argument("--gallery",type=int)
+options.add_argument("--all-scenes",action="store_true")
+options.add_argument("--idle-test",action="store_true",help="Three-screen rendering at 15 FPS")
+options.add_argument("--monitors",action="store_true",help="Test active local styles on 1..3 screens at 30 fps")
 options.add_argument("--measure",action="store_true")
 options.add_argument("--scene",type=int,choices=list(range(8))+list(range(10,18)),help="measure just one scene at 30 FPS, +10 for rain")
 options.add_argument("--rain-binary",type=Path,help="Alternate local RainBench build for comparison")
@@ -222,12 +225,26 @@ try:
         print((run/"rain.txt").read_text(),flush=True)
         finished(job)
         raise SystemExit(0)
-    if args.measure:
+    if args.measure or args.monitors or args.idle_test:
         rain=run/"RainBench.exe"
         shutil.copy2(args.rain_binary or build/rain.name,rain)
         print("Evidence",run,flush=True)
         jobs=[(0,30,1),(1,30,1),(2,30,1),(2,45,1),(2,60,1),(1,30,2),(2,30,2),(3,30,1),(4,30,1),(5,30,1),(6,30,1),(7,30,1),(17,30,1),(3,15,0),(4,60,2),(4,120,0)]
-        if args.scene is not None: jobs=[(args.scene,30,1)]
+        if args.idle_test:
+            job=start("--idle-test",rain)
+            assert wait(job.process,45000)==0
+            print((run/"rain.txt").read_text().splitlines()[-1],flush=True)
+            finished(job)
+            raise SystemExit(0)
+        if args.monitors:
+            for count in (1,2,3):
+                job=start(f"--monitors {count}",rain)
+                assert wait(job.process,45000)==0
+                print((run/"rain.txt").read_text().splitlines()[-1],flush=True)
+                finished(job)
+            raise SystemExit(0)
+        if args.all_scenes: jobs=[(scene,30,1) for scene in range(8)]+[(3,30,2),(17,30,1)]
+        elif args.scene is not None: jobs=[(args.scene,30,1)]
         elif args.rain_binary: jobs=jobs[:7]
         for scene,fps,quality in jobs:
             job=start(f"--measure {scene} {fps} {quality}",rain)
