@@ -1,5 +1,9 @@
 # Änderungen
 
+## GlassDesk Studio 1.9.8
+
+- Sakura Train verwendet im Panorama ein durchgehendes Motiv mit gemeinsamem Massstab und festem Schienenverlauf.
+
 ## GlassDesk Studio 1.9.7
 
 - Notch mit GPU-Wert aus Windows. Argus über Aktivität, Notch und Systemkachel, Windows-Taskmanager als Ersatz. Rechtsklick auf Aktivität zeigt die Prozessliste.

@@ -9,15 +9,15 @@ namespace GlassDesk {
         int artworkWidth;
         public bool TrainPanorama;
         void Artwork(int scene,int quality){
-            int width=quality==0?1024:2048;
             bool wide=scene==7 && TrainPanorama;
+            int width=wide?1862:quality==0?1024:2048;
             int stamp=wide?-width:width;
             if(artworkWidth==stamp){glBindTexture(3553,7);return;}
             int key=scene*10000+stamp;
             artworkWidth=0;
             if(Reuse(7,key)){artworkWidth=stamp;return;}
-            var files=scene==6?new[]{"daymap.jpg","nightmap.jpg","clouds.jpg"}:wide?new[]{"springLeft.png","spring.png","springRight.png"}:new[]{"spring.png"};
-            int tile=scene==6?width/2:width*809/1942;
+            var files=scene==6?new[]{"daymap.jpg","nightmap.jpg","clouds.jpg"}:wide?new[]{"springWide.png"}:new[]{"spring.png"};
+            int tile=scene==6?width/2:wide?845:width*809/1942;
             // Upload one row of the atlas at a time instead of staging a second complete Earth map.
             Texture(7,width,tile*files.Length,IntPtr.Zero);
             if(scene==6) glTexParameteri(3553,10242,10497);

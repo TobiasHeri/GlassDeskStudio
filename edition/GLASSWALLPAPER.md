@@ -14,7 +14,7 @@ Unter **Wallpaper** den Bildschirm und den Hintergrundtyp wählen. **FPS-Limit**
 
 ## Studio 1.9.0
 
-Wähle **Wallpaper → Bildschirm → Hintergrundtyp**. Bei **Individuell** bleiben Farben, Effekte und Leistungsoptionen pro Bildschirm getrennt. **Alle** überträgt genau einen Wert. **Synchron** teilt den Stil, **Panorama** verwendet den virtuellen Desktop. Synchron und Panorama übernehmen den gerade ausgewählten Stil. Individuell stellt die getrennten Profile wieder her. Sakura Train verwendet bei horizontalem Panorama zwei neue Landschaften mit gemeinsamen Schienen. Das virtuelle Desktoprechteck bestimmt die Bildausschnitte. Bei versetzten Monitoren können Teile der Strecke ausserhalb der sichtbaren Fläche liegen. Die Vorschau läuft mit maximal 15 FPS und endet beim Verlassen der Seite. Die Auswahlliste lädt kleine Standbilder aus dem Renderer.
+Wähle **Wallpaper → Bildschirm → Hintergrundtyp**. Bei **Individuell** bleiben Farben, Effekte und Leistungsoptionen pro Bildschirm getrennt. **Alle** überträgt genau einen Wert. **Synchron** teilt den Stil, **Panorama** verwendet den virtuellen Desktop. Synchron und Panorama übernehmen den gerade ausgewählten Stil. Individuell stellt die getrennten Profile wieder her. Sakura Train verwendet bei horizontalem Panorama ein zusammenhängendes Bild mit einem gemeinsamen Massstab. Das virtuelle Desktoprechteck bestimmt die Bildausschnitte. Bei versetzten Monitoren können Teile der Strecke ausserhalb der sichtbaren Fläche liegen. Die Vorschau läuft mit maximal 15 FPS und endet beim Verlassen der Seite. Die Auswahlliste lädt kleine Standbilder aus dem Renderer.
 
 | Szene | Einstellungen und Verhalten |
 |---|---|

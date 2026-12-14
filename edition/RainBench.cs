@@ -184,12 +184,24 @@ class RainBench
                     Log("All thumbnails ready");
                     return;
                 }
-                foreach(int h in scene==37?new[]{165,170}:new[]{360,480}) {
+                foreach(int h in scene==37?new[]{156,157}:new[]{360,480}) {
                     var rect=new Rectangle(0,0,856,h);
                     var data=new int[856*h];
                     for(int i=0;i<(scene%10==5?110:2);i++) r.Frame(s,0,rect,rect.Size,1,2+i/30.0,Point.Empty,false);
-                    r.Frame(s,0,rect,rect.Size,1,scene==37?(h==165?18:55):scene==21?42.0:5.7,Point.Empty,false,()=>glReadPixels(0,0,856,h,32993,5121,data));
+                    r.Frame(s,0,rect,rect.Size,1,scene==37?(h==156?12:62):scene==21?42.0:5.7,Point.Empty,false,()=>glReadPixels(0,0,856,h,32993,5121,data));
                     Check((scene%10==0 || r.Quads==0) && glGetError()==0,"render failure "+scene);
+                    if(scene==37){
+                        int left=0, different=0;
+                        foreach(int width in new[]{277,372,207}){
+                            var part=new Rectangle(left,0,width,h);
+                            int[] slice=new int[width*h];
+                            r.Frame(s,0,part,rect.Size,1,h==156?12:62,Point.Empty,false,()=>glReadPixels(0,0,width,h,32993,5121,slice));
+                            for(int j=0;j<slice.Length;j++)if(slice[j]!=data[j/width*856+left+j%width])different++;
+                            left+=width;
+                        }
+                        Log("Panorama split pixel differences "+different);
+                        Check(different<856*h/100,"panorama continuity");
+                    }
                     using(var bmp=new Bitmap(856,h,System.Drawing.Imaging.PixelFormat.Format32bppRgb)) {
                         var bits=bmp.LockBits(rect,System.Drawing.Imaging.ImageLockMode.WriteOnly,bmp.PixelFormat);
                         Marshal.Copy(data,0,bits.Scan0,data.Length); bmp.UnlockBits(bits);

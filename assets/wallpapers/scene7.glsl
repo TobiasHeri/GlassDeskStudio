@@ -60,14 +60,12 @@ vec3 train(vec2 p,vec3 bg,float night){
 }
 vec3 landscape(vec2 st){
     if(c.y>=0.)return texture2D(noiseMap,st).rgb;
-    // Blend overlapping edges in world coordinates, including the moving river.
-    float u=st.x+1.;
-    float seam=clamp(floor(u+.5),1.,2.);
-    float y=clamp(st.y,.002,.998);
-    float x=u-seam;
-    vec3 l=texture2D(noiseMap,vec2(clamp(.962+x*.924,0.,1.),(seam-1.+y)/3.)).rgb;
-    vec3 r=texture2D(noiseMap,vec2(clamp(.038+x*.924,0.,1.),(seam+y)/3.)).rgb;
-    return mix(l,r,smoothstep(-.04,.04,x));
+    // One continuous source. Anchor the rail at source row 517 and crop
+    // in virtual pixels, never scale individual panels independently.
+    vec2 coords=(st*vec2(2.4,-1.)+vec2(-1.2,1.)-vec2(0.,.328))/vec2(6.8,-.982);
+    vec2 span=vec2(min(1848.,556.*view.z/view.w),556.);
+    vec2 source=vec2(931.,517.)+coords*span;
+    return texture2D(noiseMap,source/vec2(1862.,845.)).rgb;
 }
 void main(){
     float ar=view.z/view.w;
