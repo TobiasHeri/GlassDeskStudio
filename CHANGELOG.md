@@ -1,5 +1,9 @@
 # Änderungen
 
+## GlassDesk Studio 1.9.5
+
+- Clouds 2 mit höherer interner Auflösung, feineren Volumenstrukturen und weniger Überstrahlung.
+
 ## GlassDesk Studio 1.9.4
 
 - Vorübergehende Monitorverluste beim Aufwachen abfangen. Bestehende Wallpaper-Flächen bei unverändertem Explorer-Host neu positionieren und nur fehlende Flächen hinzufügen.

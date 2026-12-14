@@ -208,7 +208,7 @@ namespace GlassDesk
                 var effect=effects[scene]??(effects[scene]=new Effect(Header+Shader(scene)));
                 int quality=low || style[R.Eco]!=0?0:style[R.Quality];
                 if(quality==3) quality=AutoLevel;
-                int limit=quality==0?220000:quality==1?640000:1600000;
+                int limit=quality==0?330000:quality==1?1250000:2880000;
                 // Keep the photon ring at pixel resolution on 3440 x 1440 displays.
                 // The optics texture uses two adjacent maps, each one viewport wide.
                 if(scene==3) limit=quality==0?252000:quality==1?950000:2200000;
@@ -289,53 +289,58 @@ float field(vec3 p) {
     return mix(v.x,v.y,u.z);
 }
 float billow(vec3 p){
-    float n=.54*field(p);
-    n+=.265*field(p*2.08+7.4);
-    n+=.13*field(p*4.31+13.1);
-    n+=.065*field(p*8.72+5.3);
+    float n=.50*field(p);
+    n+=.25*field(p.yzx*2.08+7.4);
+    n+=.14*field(p.zxy*4.31+13.1);
+    n+=.075*field(p*8.72+5.3);
+    n+=.035*field(p.yzx*17.6+12.);
     return n;
 }
 void main(){
     vec2 xy=gl_FragCoord.xy*view.xy+position.xy;
     vec2 uv=(xy-.5*view.zw)/view.w;
-    // Compose in screen space. The sun stays circular even on portrait displays.
     float aspect=view.z/view.w;
     vec2 source=vec2(.205*aspect,.272);
     float r=length(uv-source)/min(1.,aspect);
-    float halo=exp(-4.6*r*r);
-    float corona=exp(-54.*r*r);
-    vec3 ray=normalize(vec3(uv.x,uv.y-.105,.76));
-    vec3 sun=normalize(vec3(source.x,source.y-.105,.76));
-    vec3 horizon=mix(sky.rgb,light.rgb,.68);
-    vec3 background=mix(horizon,sky.rgb*vec3(.51,.68,.89),smoothstep(-.09,.49,uv.y));
-    background+=light.rgb*(halo*.16+corona*.27+.26*exp(-230.*r*r));
-    background=mix(background,light.rgb,1.-smoothstep(.025,.053,r));
-    vec3 drift=vec3(-.083,.007,.107)*position.z+vec3(16.4,6.15,2.8);
-    float steps=position.w<.5?22.:position.w<1.5?36.:54.;
-    float trans=1., dist=.65;
+    float halo=exp(-5.6*r*r);
+    vec3 ray=normalize(vec3(uv.x,uv.y-.118,.84));
+    vec3 sun=normalize(vec3(source.x,.40,.76));
+    vec3 horizon=mix(sky.rgb,light.rgb,.64);
+    vec3 background=mix(horizon,sky.rgb*vec3(.38,.60,.85),smoothstep(.035,.54,uv.y));
+    background+=light.rgb*vec3(1.,.86,.66)*(.09*halo+.17*exp(-45.*r*r)+.18*exp(-330.*r*r));
+    background=mix(background,light.rgb,1.-smoothstep(.032,.036,r));
+    vec3 drift=vec3(-.052,.004,.071)*position.z+vec3(16.4,6.15,2.8);
+    float steps=position.w<.5?26.:position.w<1.5?44.:62.;
+    float trans=1., dist=.51;
     vec3 col=vec3(0.);
-    for(int i=0;i<54;i++) {
-        if(float(i)>=steps || trans<.008) break;
-        float ds=(4.4+1.92*dist)/steps;
+    for(int i=0;i<62;i++) {
+        if(float(i)>=steps || trans<.009) break;
+        float ds=(2.95+2.16*dist)/steps;
         vec3 p=ray*dist;
-        vec3 q=p*vec3(1.34,1.52,1.36)+drift;
-        float h=p.y+1.68;
-        if(h>=1.88 || dist>=13.) break;
+        float h=p.y+1.16;
+        if(h>=2.15 || dist>=13.) break;
+        vec3 q=p*vec3(1.12,1.34,1.12)+drift;
+        float base=field(q);
+        if(base*1.6+.18<h*.60){dist+=ds;continue;}
         float n=billow(q);
-        if(position.w>1.5) n+=.042*(field(q*16.1+12.)-.5);
-        float density=clamp((n-.48)*2.85+.21-h*.52,0.,1.);
-        density*=1.-smoothstep(.94,1.88,h);
-        if(density>0.) {
-            float bright=smoothstep(-.95,.83,h+.72*(n-.5));
-            vec3 toward=q+sun*.28;
-            float blocker=.68*field(toward)+.32*field(toward*2.08+7.4);
-            float edge=clamp((n-blocker)*1.65+.45,0.,1.);
-            float lit=clamp(.035+.56*bright+.36*edge+.12*halo,0.,1.);
-            vec3 shadeLit=mix(shade.rgb,light.rgb,lit*lit*.56+lit*.44);
-            shadeLit+=light.rgb*vec3(.08,.055,.025)*halo*bright;
-            shadeLit+=light.rgb*pow(1.-density,3.)*(.03+.09*halo);
-            shadeLit=mix(shadeLit,horizon,smoothstep(3.,13.,dist)*.65);
-            float a=1.-exp(-density*ds*3.7*(1.-smoothstep(8.,13.,dist)));
+        float d=(n-.5)*3.2+.18-h*.60;
+        if(d>-.12) {
+            // Fade sub-step detail into the distance to avoid glitter at the horizon.
+            float detail=1.-smoothstep(2.3,7.8,dist);
+            n+=.048*detail*(field(q.zxy*34.7+4.)-.5);
+            if(position.w>1.5) n+=.014*detail*(field(q*69.4+8.)-.5);
+            float density=smoothstep(-.09,.38,(n-.5)*3.2+.18-h*.60)*(1.-smoothstep(1.43,2.1,h));
+            float nearLight=billow(q+sun*.13);
+            float farLight=.66*field(q+sun*.63)+.34*field((q+sun*.63).yzx*2.08+7.4);
+            float fine=field(q*19.2)-field(q*19.2+sun*.77);
+            float diffuse=clamp(.43+5.6*(n-nearLight)+.37*fine*detail,0.,1.);
+            float shadow=smoothstep(-.24,.32,(farLight-.5)*3.2-.60*h);
+            float height=smoothstep(-.70,.86,h);
+            float lit=clamp(.13+.35*height+.49*diffuse-.27*shadow+.11*halo,0.,1.);
+            vec3 shadeLit=mix(shade.rgb,light.rgb,lit);
+            shadeLit+=vec3(.13,.095,.053)*halo*(1.-density)*light.rgb;
+            shadeLit=mix(shadeLit,horizon,smoothstep(2.,13.,dist)*.83);
+            float a=1.-exp(-density*ds*7.2*(1.-smoothstep(8.,13.,dist)));
             col+=trans*a*shadeLit;
             trans*=1.-a;
         }

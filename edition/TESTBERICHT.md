@@ -1,5 +1,9 @@
 # Testbericht · GlassDesk Studio
 
+## 1.9.5
+
+Clouds 2, 3440 × 1440, Ausgewogen, Intel Arc Pro, je ein Messlauf vor und nach der Änderung. 30 FPS in beiden Läufen. GPU-Zeit 1,949 → 4,841 ms/Bild, privater Speicher 72,8 → 76,0 MiB. Sichtkontrolle mit --gallery 1 und --gallery 21. Alle acht Szenen mit und ohne Regen in fünf Formaten bis 4K bestanden.
+
 ## 1.9.4
 
 119 Programmtests und 157 UI-Prüfungen bestanden. Drei simulierte Anzeigenmeldungen führten zu einer Aktualisierung nach 1094 ms ohne Austausch des Docks. Wallpaper-Test auf separatem Desktop mit 3 → 2 → 3 Flächen, Explorer-Ersatz und Prozessabbruch bestanden. Anmeldetest bestanden. Drei AppBar-Reservierungen ohne echten Explorer blockiert. Manuell prüfen durch Zuklappen, Aufwachen mit externen Anzeigen und tatsächliches Abziehen eines Monitors. Im Log die Zeilen mit Display settled mit den sichtbaren Wechseln vergleichen.

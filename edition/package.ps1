@@ -7,7 +7,7 @@ try {
     & "$PSScriptRoot/build.ps1"
     & "$wix/candle.exe" -nologo -out build/Studio.wixobj edition/Studio.wxs
     if($LASTEXITCODE){throw 'WiX compilation failed'}
-    & "$wix/light.exe" -nologo -sval -out build/GlassDeskStudio-1.9.4.msi build/Studio.wixobj
+    & "$wix/light.exe" -nologo -sval -out build/GlassDeskStudio-1.9.5.msi build/Studio.wixobj
     if($LASTEXITCODE){throw 'WiX linking failed'}
 } finally { Pop-Location }
 
