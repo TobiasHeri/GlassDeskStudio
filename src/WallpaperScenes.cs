@@ -244,7 +244,7 @@ namespace GlassDesk
                             Solar(style,effect);
                             vector(effect.B,style[R.Radius]*.01f,style[R.East]*.01f,style[R.North]*.01f,style[R.Distance]*.01f);
                             break;
-                        case 5: vector(effect.A,style[R.Dye]*.01f,style[R.ColorMode],0,0); break;
+                        case 5: vector(effect.A,style[R.Dye]*.01f,style[R.ColorMode],flowW,flowH); break;
                         case 4: vector(effect.A,style[R.Pulse]*.01f,0,0,0); break;
                         case 3: vector(effect.A,style[R.Mountain]*.01f,style[R.Camera]*.01f,style[R.Grid]*.01f,style[R.Fog]*.01f); break;
                     }

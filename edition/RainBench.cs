@@ -84,7 +84,9 @@ class RainBench
             f.Show(); Application.DoEvents();
             using(var r=new RainRenderer(f.Handle)) {
                 var s=new RainStyle(); s[RainOption.Scene]=scene%10;
-                if(scene==27) s[RainOption.Day]=2;
+                if(scene==25) s.Palette[0]=0xffffff;
+                else if(scene==35) s.Palette[0]=s.Palette[1]=s.Palette[2]=0x81909e;
+                else if(scene==27) s[RainOption.Day]=2;
                 else if(scene>=10) s[RainOption.Wet]=1;
                 if(scene==98) {
                     f.Size=new Size(3840,2160); Application.DoEvents();

@@ -1,5 +1,9 @@
 # Testbericht · GlassDesk Studio
 
+## 1.9.3
+
+Liquid Fluid, Intel Arc Pro, Stufe 1, ein Durchlauf pro Version. 1.9.2 → 1.9.3 bei jeweils 30 FPS. GPU 1,742 → 2,151 ms/Bild, CPU 28,6 → 33,9 ms/s, privater Speicher 93,2 → 98,5 MiB. Testbilder mit dunklem, weissem und zur Tinte identischem Hintergrund über --gallery 5, 25 und 35.
+
 ## 1.9.2
 
 111 Programmtests und 155 Prüfungen im UI-Lauf bestanden. Das Energiemenü wurde auf drei Anzeigen geöffnet und geschlossen, die Update-Zustände simuliert. Keine Energieaktion wurde ausgeführt. Im separaten Test war der globale Start-Hotkey belegt, drei Explorer-Reservierungen waren blockiert. Der Test der Animationszeit simuliert eine Stunde und prüft Positionskontinuität beim Wechsel der Geschwindigkeit. GPU-Test aller acht Szenen mit und ohne Regen in fünf Formaten bestanden. Keine Garantie für ruckelfreie tatsächliche Monitorwechsel.

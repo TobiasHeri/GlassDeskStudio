@@ -9,7 +9,9 @@ void main(){
     vec4 m=texture2D(noiseMap,u);
     if(position.x==0.){
         float dt=view.z;
-        vec4 adv=texture2D(noiseMap,u-m.xy*dt);
+        // Trace through the midpoint to avoid stair steps on fast curved fronts.
+        vec2 mid=texture2D(noiseMap,u-m.xy*(.5*dt)).xy;
+        vec4 adv=texture2D(noiseMap,u-mid*dt);
         vec2 v=adv.xy*exp(-dt*(.13+1.3*a.y));
         float dye=adv.z*exp(-dt*.38);
         for(int i=0;i<5;i++){
@@ -41,6 +43,9 @@ void main(){
         m.w=0.;
     }
     if(position.x==3.) m.w=(L.w+R.w+B.w+T.w-.5*(R.x-L.x+T.y-B.y))*.25;
-    if(position.x==4.) m.xy-=vec2(R.w-L.w,T.w-B.w);
+    if(position.x==4.) {
+        m.xyz+=min(.105,view.z*2.7)*(L.xyz+R.xyz+T.xyz+B.xyz-4.*m.xyz);
+        m.xy-=vec2(R.w-L.w,T.w-B.w);
+    }
     gl_FragColor=m;
 }

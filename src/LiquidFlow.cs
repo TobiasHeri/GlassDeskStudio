@@ -34,7 +34,7 @@ namespace GlassDesk {
                 Proc<GenerateBuffer>("GenFramebuffers")(1,out framebuffer);
                 if(framebuffer==0) throw new NotSupportedException("No floating point framebuffer");
             }
-            int rows=q==0?136:q==1?256:448;
+            int rows=q==0?160:q==1?288:576;
             int columns=Math.Min(1536,Math.Max(80,(int)(rows*(double)world.Width/world.Height)));
             bindBuffer(36160,framebuffer);
             try {

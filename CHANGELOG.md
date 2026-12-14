@@ -1,5 +1,9 @@
 # Änderungen
 
+## GlassDesk Studio 1.9.3
+
+- Liquid Fluid mit höherer Gitterauflösung, geglätteten Wirbeln und sichtbarer Tinte auf hellen oder gleichfarbigen Hintergründen.
+
 ## GlassDesk Studio 1.9.2
 
 - Energieoptionen in Glass Start (Alt + P) und Hinweis auf lokal bekannte Windows-Updates.
