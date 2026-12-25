@@ -56,6 +56,7 @@ namespace GlassDesk
             foreach(var fx in effects)if(fx!=null)delete(fx.Id);
             if(flow!=null)delete(flow.Id);
             if(optics!=null)delete(optics.Id);
+            if(blossom!=null)delete(blossom.Id);
             if(rain!=null)delete(rain.Id);
         }
         [DllImport(GL)] static extern void glDisable(int cap);
@@ -186,6 +187,57 @@ namespace GlassDesk
         void Colour(int slot,int c,float extra) {
             vector(slot,(c>>16)/255f,((c>>8)&255)/255f,(c&255)/255f,extra);
         }
+        Effect blossom;
+        // Invert the original cell field once per flake. The GPU only shades its small ellipse.
+        static double Fraction(double v){return v-Math.Floor(v);}
+        static double CellNoise(int x,int y){
+            double u=Fraction(x*.1031),v=Fraction(y*.103),w=Fraction(x*.0973);
+            double d=u*(v+33.33)+v*(w+33.33)+w*(u+33.33);
+            return Fraction((u+v+2*d)*(w+d));
+        }
+        static void Corner(double x,double y,int u,int v){
+            glTexCoord2f(u,v);glVertex2f((float)x,(float)y);
+        }
+        void Blossoms(RainStyle s,Rectangle area,Size world,int quality,float mx,float my,float hour){
+            if(s[R.Petals]==0)return;
+            if(blossom==null) blossom=new Effect(Header+@"void main(){
+                float alpha=1.-smoothstep(.56,1.,length(gl_TexCoord[0].xy));
+                gl_FragColor=vec4(sky.rgb,alpha);}");
+            double aspect=(double)world.Width/world.Height;
+            double scale=.978*Math.Min(1,2.4/aspect);
+            double width=TrainPanorama?6.8:aspect*scale,height=TrainPanorama?.982:scale;
+            double dx=2.0*world.Width/width/area.Width,dy=2.0*world.Height/height/area.Height;
+            double night=Math.Max(0,Math.Min(1,(Math.Cos((hour-13)*Math.PI/12)+.45)/.48));
+            night=s[R.Day]==3?1-night*night*(3-2*night):s[R.Day]==2?1:0;
+            float light=(float)(exposure*.01*(1-.43*night));
+            use(blossom.Id);vector(blossom.Sky,light,light*.72f,light*.81f,1);
+            glEnable(3042);
+            double t=motion.Motion;
+            glBegin(7);
+            try{
+                for(int k=0;k<(quality==0?3:6);k++){
+                    double offset=(TrainPanorama?0:.016)+(k>=3?.04:0);
+                    double left=1.2+width*((area.Left+shiftX)/world.Width-.5)+offset*mx;
+                    double bottom=.5+height*((world.Height-area.Bottom+shiftY)/world.Height-.5)+offset*my;
+                    double f=7.5-k*.62,ox=-motion.Wind+k*6.3,oy=t*(.26+.08*k);
+                    int xmax=(int)Math.Ceiling((left+2/dx)*f+ox+.34);
+                    int ymax=(int)Math.Ceiling((bottom+2/dy)*f+oy);
+                    for(int j=(int)Math.Floor(bottom*f+oy);j<ymax;j++)
+                    for(int i=(int)Math.Floor(left*f+ox-.34);i<xmax;i++){
+                        double n=CellNoise(i+4*k,j+4*k);
+                        if(n>s[R.Petals]*.0065) continue;
+                        double gy=j+.5-(CellNoise(i,j)-.5)*.6;
+                        double gx=i+.5-(n-.5)*.6-.34*Math.Sin(gy+1.5*k+t*.36);
+                        double x=((gx-ox)/f-left)*dx-1,y=((gy-oy)/f-bottom)*dy-1;
+                        double angle=t*(1.5+n)+23*n,r=(.031+.049*n)/f;
+                        double cs=r*Math.Cos(angle),sn=r*Math.Sin(angle),thin=1.45+1.3*Math.Abs(Math.Sin(t+36*n));
+                        double ux=cs*dx,uy=-sn*dy,vx=sn*dx/thin,vy=cs*dy/thin;
+                        Corner(x-ux-vx,y-uy-vy,-1,-1);Corner(x+ux-vx,y+uy-vy,1,-1);
+                        Corner(x+ux+vx,y+uy+vy,1,1);Corner(x-ux+vx,y-uy+vy,-1,1);
+                    }
+                }
+            }finally{glEnd();glDisable(3042);use(0);}
+        }
         Effect rain;
         bool rainFailed;
         bool WindowRain(RainStyle style,Rectangle area,Size world,double time,int w,int h) {
@@ -293,6 +345,8 @@ namespace GlassDesk
                 Colour(effect.Sky,colours[0],exposure*.01f);
                 Colour(effect.Shade,colours[1],0);
                 Colour(effect.Light,colours[2],0);
+                float hour=scene==7?(float)DateTime.Now.TimeOfDay.TotalHours:0;
+                float px=0,py=0;
                 if(scene>=3) {
                     float x=style[R.Mouse]>0?(mouse.X+area.X)/(float)world.Width-.5f:0;
                     float y=style[R.Mouse]>0?.5f-(mouse.Y+area.Y)/(float)world.Height:0;
@@ -301,7 +355,8 @@ namespace GlassDesk
                     switch(scene) {
                         case 7:
                             vector(effect.A,style[R.Wind]*.01f,(float)motion.Gap,style[R.Petals]*.01f,style[R.Day]);
-                            vector(effect.B,(float)DateTime.Now.TimeOfDay.TotalHours,(float)motion.Wind,(float)motion.Train,(float)motion.Cycle);
+                            px=x;py=y;
+                            vector(effect.B,hour,(float)motion.Wind,(float)motion.Train,(float)motion.Cycle);
                             break;
                         case 6:
                             Solar(style,effect);
@@ -315,6 +370,7 @@ namespace GlassDesk
                 }
                 Quad();
                 use(0);
+                if(scene==7) Blossoms(style,area,world,quality,px,py,hour);
                 if(!WindowRain(style,area,world,time,w,h) && (w!=area.Width || h!=area.Height)) {
                     glBindTexture(3553,2);
                     if(w!=bufferWidth || h!=bufferHeight) {

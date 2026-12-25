@@ -169,6 +169,8 @@ namespace GlassDesk
             tray.BalloonTipClosed += delegate { balloonClick = null; };
             BuildTrayMenu();
 
+            // Start desktop binding in parallel with shell and dock setup.
+            if(login) ApplyRain();
             CreateWidgets();
             if (!login) Safe("layout", Rebuild);
 
@@ -182,7 +184,7 @@ namespace GlassDesk
             startingAtLogin=login;
             Safe("dock", ApplyDock);
             startingAtLogin=false;
-            ApplyRain();
+            if(!login) ApplyRain();
             if(login) StudioStorage.Log("Login: dock rendered="+(Dock!=null && Dock.RenderReady)+", wallpaper requested="+Settings.Rain.Enabled);
             ScheduleStartupChecks();
             SystemEvents.DisplaySettingsChanged += OnDisplayChanged;

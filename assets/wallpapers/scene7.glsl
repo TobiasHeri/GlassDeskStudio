@@ -1,24 +1,5 @@
 
 // Everything uses the same 2.4:1 art space, including the level of the rails.
-float petals(vec2 p,float layer) {
-    float d=0.;
-    for(int i=0;i<3;i++){
-        float k=layer*3.+float(i);
-        vec2 g=p*(7.5-k*.62)+vec2(-b.y+k*6.3,t*(.26+.08*k));
-        g.x+=.34*sin(g.y+1.5*k+t*.36);
-        vec2 cell=floor(g);
-        float n=hash(cell+4.*k);
-        if(n>a.z*.65)continue;
-        vec2 q=fract(g)-.5+vec2(n-.5,hash(cell)-.5)*.6;
-        if(dot(q,q)>.00641)continue;
-        float angle=t*(1.5+n)+23.*n;
-        q=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*q;
-        q.y*=1.45+1.3*abs(sin(t+36.*n));
-        float size=.031+.049*n;
-        d+=(1.-smoothstep(size*.56,size,length(q)));
-    }
-    return min(d,1.);
-}
 vec3 train(vec2 p,vec3 bg,float night){
     if(p.y<.328 || p.y>.410)return bg;
     float gap=a.y;
@@ -89,13 +70,17 @@ void main(){
     st.x+=.0024*breeze*(smoothstep(.76,.99,p.y)+1.-smoothstep(0.,.11,p.y));
     st.y+=river*.002*sin(st.x*129.+t*1.4+st.y*140.);
     vec3 col=landscape(st);
+    if(p.y>.69 && p.y<1.){
     vec2 cloud=vec2(p.x-t*.008,p.y);
     float tuft=sin(cloud.x*13.+sin(cloud.x*29.))*.009;
     col+=.045*(.5+.5*sin(cloud.x*11.))*exp(-abs(cloud.y-.85-tuft-.02*sin(cloud.x*4.))*140.)*smoothstep(.12,.34,col.b-col.r);
-    col+=river*.095*pow(max(0.,sin(105.*p.x+sin(220.*p.y+t)*3.)),8.);
+    }
+    if(river>0.) col+=river*.095*pow(max(0.,sin(105.*p.x+sin(220.*p.y+t)*3.)),8.);
     col=train(p,col,night);
+    if(dusk>0.){
     vec3 gold=pow(col,vec3(1.,1.29,1.43))*vec3(1.18,.79,.73)+vec3(.22,.052,.03)*smoothstep(.37,.72,p.y);
     col=mix(col,gold,dusk);
+    }
     if(night>0.) {
     // Keep the pink petals distinct from warm windows and lanterns.
     float blossom=smoothstep(.04,.27,col.r-col.g)*smoothstep(-.14,.05,col.b-col.g);
@@ -114,7 +99,5 @@ void main(){
     after+=river*vec3(.44,.35,.52)*exp(-abs(lunar.x+.048*wave)*9.)*smoothstep(.44,1.48,wave);
     col=mix(col,after,night);
     }
-    float flower=petals(p,0.);
-    if(position.w>0.) flower+=petals(p+pointer.xy*.04,1.);
-    finish(mix(col,vec3(1.,.72,.81)*(1.-night*.43),min(flower,1.)));
+    finish(col);
 }

@@ -98,17 +98,21 @@ vec3 plasma(vec3 hit){
     float t=mod(position.z,80.)*.125;
     float angle=a*6.2831853;
     float phase=t*1.2-.031*r;
+    float pattern=.5;
+    if(footprint<.65){
     float swirl=noiseP(vec2(r*.95,(a-t*.8)*5.),5.);
     float rw=r+(swirl-.5)*.18;
     float filament=noiseP(vec2(rw*3.8,(a-phase)*8.+rw*.28),8.);
-    float silk=noiseP(vec2(rw*12.,(a-t*1.5)*12.),12.);
+    float silk=footprint>=.14?.5:noiseP(vec2(rw*12.,(a-t*1.5)*12.),12.);
     float flow=.5+.5*sin(2.*angle-12.56637*phase+r*.86);
-    float streak=.5+.5*sin(6.*angle-37.69911*t+r*2.1);
-    float pattern=.54*filament+.24*mix(silk,.5,smoothstep(.025,.14,footprint))+.22*flow;
+
+    pattern=.54*filament+.24*mix(silk,.5,smoothstep(.025,.14,footprint))+.22*flow;
     if(position.w>1.5 && footprint<.065) {
         float micro=noiseP(vec2(rw*23.,(a-t*.9)*18.),18.);
         pattern+=(micro-.5)*.19*(1.-smoothstep(.013,.065,footprint));
     }
+    }
+    float streak=.5+.5*sin(6.*angle-37.69911*t+r*2.1);
     float density=pow(.12+1.70*mix(pattern,.39+.2*streak,smoothstep(.09,.65,footprint)),2.15);
     float intensity=smoothstep(2.4,3.65,r)*exp(-max(0.,r-4.)*.23);
     intensity*=1.-smoothstep(13.,23.,r);

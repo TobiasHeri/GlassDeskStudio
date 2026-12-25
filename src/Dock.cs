@@ -174,7 +174,7 @@ namespace GlassDesk
 
         void BuildShown()
         {
-            var l = new List<DockItem>();
+            var l = shown; l.Clear();
             int lastApp = -1;
             foreach (var it in Items)
             {
@@ -184,7 +184,7 @@ namespace GlassDesk
                 if (it.AppLike) lastApp = l.Count - 1;
             }
             if (S.DockRunning && running.Count > 0) l.InsertRange(lastApp + 1, running);
-            shown = l;
+
         }
 
         /// <summary>Gives every app its open windows (a few times a second).</summary>
@@ -311,7 +311,12 @@ namespace GlassDesk
         public void Start(bool login=false)
         {
             if (!IsHandleCreated) CreateHandle();
-            if (!app.Preview) { RefreshWindows(); winAt = Environment.TickCount; }
+            if (!app.Preview) {
+                if(login) BuildShown();
+                // A pins-only first frame avoids waiting for shell metadata on sign-in.
+                if(!login || shown.Count==0) RefreshWindows();
+                winAt = Environment.TickCount;
+            }
             Relayout();
             if (!app.Preview) {
                 loginGrace=login; loginStarted=Environment.TickCount;

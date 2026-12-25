@@ -122,9 +122,11 @@ namespace GlassDesk
                 if(Last>0) Time+=Math.Min(.25,now-Last);
                 Last=now;
             }
+            public bool Sliver;
             double rateFactor=1;
             public int Rate(bool low,bool idle){
                 int cap=Style.Rate(low);
+                if(Sliver)cap=Math.Min(cap,15);
                 if(Style[RainOption.Adaptive]==0)return cap;
                 return Math.Max(5,(int)Math.Round(cap*Math.Min(idle?.5:1,rateFactor)));
             }
@@ -264,6 +266,12 @@ namespace GlassDesk
             }
             return false;
         }
+        internal static bool MostlyCovered(Rectangle area,List<Rectangle> gaps){
+            if(gaps.Count==0 || gaps.Count>128 || area.Width<=0 || area.Height<=0)return false;
+            long pixels=0;
+            foreach(var gap in gaps)pixels+=(long)gap.Width*gap.Height;
+            return pixels<=(long)area.Width*area.Height/5;
+        }
         void CheckForeground()
         {
             var fg=DockNative.GetForegroundWindow();
@@ -274,7 +282,10 @@ namespace GlassDesk
             bool zoomed=DockNative.IsZoomed(fg) && !DockNative.IsIconic(fg);
             foreach(var v in views) {
                 Rectangle work=Screen.FromRectangle(v.ScreenBounds).WorkingArea;
-                v.Paused=asleep || global || (v.Style[RainOption.Covered]!=0 && Covered(work,covers,uncovered)) || ShouldPause(v.Style[RainOption.Pause],busy,focus,v.ScreenBounds)
+                bool scan=!asleep && !global && v.Style[RainOption.Covered]!=0;
+                bool hidden=scan && Covered(work,covers,uncovered);
+                v.Sliver=scan && !hidden && MostlyCovered(work,uncovered);
+                v.Paused=asleep || global || hidden || ShouldPause(v.Style[RainOption.Pause],busy,focus,v.ScreenBounds)
                     || (v.Style[RainOption.MaxPause]!=0 && zoomed && focus==v.ScreenBounds &&
                         DockNative.Bounds(fg).Contains(Screen.FromHandle(fg).WorkingArea));
                 if(v.Paused){v.Last=v.Next=v.Period=0;v.Good=0;}

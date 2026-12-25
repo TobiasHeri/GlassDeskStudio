@@ -243,7 +243,7 @@ namespace GlassDesk
                 v=>style[R.Quality]=int.Parse(v),"1",RainCopy(style,R.Quality));
             RainSlider(r.Mode==0?style:RainStyle.Decode(r.ForRender(id).Encode()),R.Fps,L("FPS limit","FPS-Limit"),RainStyle.Scenes[scene]+L(" · frames per second"," · Bilder pro Sekunde"));
             Toggle(L("Adaptive FPS","Adaptive Bildrate"),L("Lower FPS when idle or under load","Bei Inaktivität oder hoher Last reduzieren"),style[R.Adaptive]!=0,v=>style[R.Adaptive]=v?1:0,false,RainCopy(style,R.Adaptive));
-            Toggle(L("Pause when covered","Bei Verdeckung pausieren"),L("One or more windows cover the desktop","Ein oder mehrere Fenster verdecken die Arbeitsfläche"),style[R.Covered]!=0,v=>style[R.Covered]=v?1:0,true,RainCopy(style,R.Covered));
+            Toggle(L("Pause when covered","Bei Verdeckung pausieren"),L("Pause when covered, limit to 15 FPS from 80% coverage","Ab 80 % Verdeckung höchstens 15 FPS, bei voller Verdeckung pausieren"),style[R.Covered]!=0,v=>style[R.Covered]=v?1:0,true,RainCopy(style,R.Covered));
             Toggle(L("Energy saver","Energiesparmodus"),L("Reduced detail, up to 12 FPS","Weniger Details, maximal 12 FPS"),style[R.Eco]==1,v=>style[R.Eco]=v?1:0,false,RainCopy(style,R.Eco));
             Select(L("Pause when gaming","Spielpause"),L("Fullscreen apps and games","Vollbildanwendungen und Spiele"),style[R.Pause].ToString(),new[]{"0","1","2"},
                 German?new[]{"Nie","Dieser Monitor","Alle Monitore"}:new[]{"Never","This monitor","All monitors"},v=>style[R.Pause]=int.Parse(v),"1",RainCopy(style,R.Pause));

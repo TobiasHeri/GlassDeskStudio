@@ -122,8 +122,10 @@ internal class StudioTests
         var holes=new List<Rectangle>();
         var pieces=new List<Rectangle>{new Rectangle(0,0,2560,1440),new Rectangle(-3440,0,1720,1440)};
         Check("Other display stays active",!RainHost.Covered(region,pieces,holes));
+        Check("Half visible keeps full rate",!RainHost.MostlyCovered(region,holes));
         pieces.Add(new Rectangle(-1719,0,1720,1440));
         Check("One visible column",!RainHost.Covered(region,pieces,holes));
+        Check("Sliver limits frame rate",RainHost.MostlyCovered(region,holes));
         pieces.Add(new Rectangle(-1720,0,1,1440));
         Check("Tiled coverage",RainHost.Covered(region,pieces,holes));
         var limits=new RainStyle();
