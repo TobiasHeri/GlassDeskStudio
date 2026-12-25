@@ -8,6 +8,8 @@ Ein Glas-Dock für mehrere Bildschirme, eine anpassbare obere Leiste und acht an
 
 **English** · Download the Windows installer above or extract the portable ZIP and run `GlassDeskStudio.exe`. Launch again to open settings. Select English under General. This is an unsigned Windows 11 test build. Press **Ctrl + Alt + X** to restore the desktop. To quit, choose **Diagnostics → Exit Studio**.
 
+**Befehle für PowerShell** · [Installieren](#installation-mit-powershell) · [Löschen](#löschen-mit-powershell)
+
 ## Erste Einrichtung und Updates
 
 Beim ersten Start wählst du Sprache, Glasdesign, Wallpaper, Update-Suche und den Windows-Autostart. Der Windows-Startknopf ist automatisch im Dock, auch wenn keine Verknüpfungen erkannt werden. Ältere Layouts erhalten ihn einmalig, sofern er fehlt. Wenn du ihn danach entfernst, bleibt das gespeichert. Im zweiten Schritt wählst du aus den erkannten **Windows-Taskleisten-Verknüpfungen**. Studio übernimmt keine zusätzlichen Programme vom Desktop. Manche Store-Apps und die genaue Windows-Reihenfolge sind über die Verknüpfungen nicht verfügbar. Ziehe fehlende Apps später auf das Dock. Laufende Apps werden separat angezeigt und lassen sich abschalten. Danach wählst du die Dock-Monitore und die Sichtbarkeit der Windows-Taskleiste. Die obere Leiste ist bei einer neuen Einrichtung aktiv. Desktop-Bereiche und Widgets erscheinen erst nach deiner Auswahl.
@@ -182,6 +184,52 @@ Dieser Befehl entpackt Studio nach `%USERPROFILE%\GlassDeskStudio` und startet d
     Start-Process -FilePath (Join-Path $folder 'GlassDeskStudio.exe')
 }
 ```
+
+## Löschen mit PowerShell
+
+Öffne **PowerShell** über das Windows-Startmenü, kopiere den Codeblock für **deine** Variante und drücke die Eingabetaste. Eine laufende Studio-Version wird dabei beendet, die Windows-Taskleiste kommt zurück und der Autostart wird entfernt.
+
+### Installierte Version löschen
+
+Entfernt das Programm und den Eintrag im Startmenü. Deine Einstellungen bleiben für eine spätere Installation erhalten.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $app = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' |
+        Where-Object { $_.DisplayName -eq 'GlassDesk Studio' -and $_.PSChildName -like '{*}' }
+    if (!$app) { Write-Host 'GlassDesk Studio ist nicht installiert. / Not installed.'; return }
+    foreach ($item in $app) { Start-Process msiexec.exe -ArgumentList "/x $($item.PSChildName)" -Wait }
+}
+```
+
+### Portable Version löschen
+
+Löscht den Ordner `%USERPROFILE%\GlassDeskStudio` **endgültig, mit allen Einstellungen darin**. Falls du Studio an einen anderen Ort entpackt hast, passe die Zeile mit `$folder` an.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $folder = Join-Path $env:USERPROFILE 'GlassDeskStudio'
+    $exe = Join-Path $folder 'GlassDeskStudio.exe'
+    if (!(Test-Path "$folder\portable.mode") -or !(Test-Path $exe)) { Write-Host 'Keine portable Version gefunden. / Not found.'; return }
+    $stop = Start-Process $exe -ArgumentList '--uninstall' -Wait -PassThru
+    if ($stop.ExitCode -ne 0) { throw 'Bitte zuerst Studio beenden. / Please exit Studio first.' }
+    Start-Sleep -Seconds 2
+    Remove-Item -LiteralPath $folder -Recurse -Force
+    Write-Host 'Gelöscht. / Removed.'
+}
+```
+
+### Auch die Einstellungen der installierten Version löschen (optional)
+
+Erst nach dem Löschen des Programms ausführen. Einstellungen, Profile und Notizen sind danach **endgültig weg**.
+
+```powershell
+Remove-Item -LiteralPath "$env:LOCALAPPDATA\GlassDesk Studio" -Recurse -Force
+```
+
+**English** · Use the first block to remove the installed version (settings are kept), the second to remove the portable folder including its settings. The last command permanently deletes the settings of the installed version.
 
 | Matrix Classic | Neon Purple |
 | --- | --- |
