@@ -1,5 +1,11 @@
 # Änderungen
 
+## GlassDesk Studio 1.9.11
+
+- Angeheftete Store-Apps bleiben nach App-Updates gültig, und fehlende Dock-Symbole werden wiederhergestellt.
+- Weniger Grafiklast bei Sakura Train und Black Hole. Verdeckte Wallpaper werden stärker gedrosselt.
+- Das Dock zeigt bei der Windows-Anmeldung zuerst die angehefteten Apps und erscheint dadurch früher.
+
 ## GlassDesk Studio 1.9.10
 
 - Drei separate Landschaften für Sakura Train, überarbeiteter Himmel in der Mitte und Einzelauswahl neben dem Original.
