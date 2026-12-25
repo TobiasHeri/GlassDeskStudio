@@ -151,7 +151,7 @@ namespace GlassDesk
         public string BarOrder = "clock,control,search,taskmgr,volume,wifi,battery,tray";
         public bool StartGlass=true, StartKey=true, StartFiles=true, StartPins=true;
         public int StartOpacity=58, StartBlur=10, StartRadius=24, StartWidth=640;
-        public string StartColor="0B1027", StartLetter="WinAltSpace";
+        public string StartColor="0B1027", StartLetter="WinAltSpace", StartTheme="auto";
         public string GlassTint = "203448";
         public void Preset(string name)
         {
@@ -364,6 +364,7 @@ namespace GlassDesk
                 case "StartLetter": if(v=="WinAltSpace" || v=="S" || v=="A" || v=="M") StartLetter=v; return;
                 case "StartKey": StartKey=B(v); return;
                 case "StartFiles": StartFiles=B(v); return;
+                case "StartTheme": if(Array.IndexOf(StartLook.Themes,v)>=0) StartTheme=v; return;
                 case "StartPins": StartPins=B(v); return;
                 case "StartOpacity": StartOpacity=Math.Max(10,Math.Min(100,I(v))); return;
                 case "StartBlur": StartBlur=Math.Max(0,Math.Min(30,I(v))); return;
@@ -492,7 +493,7 @@ namespace GlassDesk
             w("HideWindowsTaskbar", b(HideWindowsTaskbar));
             w("ProfileName", ProfileName); w("Material", Material); w("GlassBlur", GlassBlur.ToString());
             w("StartGlass",b(StartGlass)); w("StartKey",b(StartKey)); w("StartLetter",StartLetter); w("StartFiles",b(StartFiles)); w("StartPins",b(StartPins));
-            w("StartColor",StartColor); w("StartOpacity",StartOpacity.ToString()); w("StartBlur",StartBlur.ToString());
+            w("StartTheme",StartTheme); w("StartColor",StartColor); w("StartOpacity",StartOpacity.ToString()); w("StartBlur",StartBlur.ToString());
             w("StartRadius",StartRadius.ToString()); w("StartWidth",StartWidth.ToString());
             w("GlassTint", GlassTint); w("GlassShadow", b(GlassShadow)); w("ProfileHotkey", b(ProfileHotkey));
             w("Refraction", Refraction.ToString()); w("Saturation", Saturation.ToString()); w("Brightness", Brightness.ToString());

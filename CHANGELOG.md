@@ -1,5 +1,11 @@
 # Änderungen
 
+## GlassDesk Studio 1.9.14
+
+- Glass Start komplett neu gestaltet: Kopfbild aus dem eigenen Wallpaper mit Begrüßung und Uhr, leuchtendes Suchfeld, Kacheln in der Farbe der jeweiligen App, Schnellzugriff mit farbigen Symbolen und weiche Bewegungen.
+- Sperren, Energie sparen, Neu starten und Herunterfahren sind große, farbige Knöpfe auf einer eigenen Seite im Menü.
+- Die Farben kommen automatisch aus dem Wallpaper. In den Einstellungen stehen außerdem Sakura, Aurora, Ozean, Sonnenuntergang und Silber zur Wahl.
+
 ## GlassDesk Studio 1.9.13
 
 - Schneller nach der Anmeldung: normale statt niedriger Startpriorität, Live-Wallpaper und Dock-Symbole laden parallel als Erstes. Bestehende Autostart-Aufgaben werden angepasst.

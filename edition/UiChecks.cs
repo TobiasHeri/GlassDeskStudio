@@ -326,22 +326,26 @@ internal static class UiChecks
                         Application.DoEvents();
                         var start=Application.OpenForms.OfType<StartPanel>().Single();
                         Check("Glass Start on target",start.Visible && target.Bounds.Contains(start.Bounds));
-                        using(var normal=start.PowerOptions(StartPanel.UpdateState.None))
-                        using(var available=start.PowerOptions(StartPanel.UpdateState.Available))
-                        using(var restart=start.PowerOptions(StartPanel.UpdateState.Restart)) {
-                            Check("Power menu hides absent updates",normal.Items.Count==4);
-                            Check("Power menu update states",available.Items.Count==6 && restart.Items.Count==6 &&
-                                restart.Items[0].Text!=available.Items[0].Text);
-                        }
+                        Check("Power page offers four actions",start.PowerOptions().Select(x=>x.Name).Distinct().Count()==4);
+                        Check("Power page hides absent updates",StartPanel.UpdateText(StartPanel.UpdateState.None)==null);
+                        Check("Power page update states",StartPanel.UpdateText(StartPanel.UpdateState.Available)!=null &&
+                            StartPanel.UpdateText(StartPanel.UpdateState.Restart)!=StartPanel.UpdateText(StartPanel.UpdateState.Available));
                         var powerKey=Message.Create(start.Handle,0x100,new IntPtr(80),IntPtr.Zero);
                         typeof(StartPanel).GetMethod("ProcessCmdKey",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)
                             .Invoke(start,new object[]{powerKey,Keys.Alt|Keys.P});
                         Application.DoEvents();
-                        Check("Power popup stays on target",start.ActivePower!=null && start.ActivePower.Visible &&
-                            target.Bounds.Contains(start.ActivePower.Bounds));
-                        start.ActivePower.Close();
-                        Application.DoEvents();
-                        Check("Power menu dismissed safely",start.Visible && start.ActivePower==null);
+                        Check("Power page opens inside the menu",start.PowerOpen && start.Visible);
+                        // Enter must do nothing before one of the actions was chosen.
+                        foreach(var key in new[]{Keys.Enter,Keys.Escape}) {
+                            var press=Message.Create(start.Handle,0x100,new IntPtr((int)key),IntPtr.Zero);
+                            if(key==Keys.Escape) {
+                                Until(()=>false,700);
+                                using(var image=new Bitmap(start.Width,start.Height)) { start.DrawToBitmap(image,start.ClientRectangle); image.Save(Path.Combine(StudioStorage.Root,"start-power.png")); }
+                            }
+                            typeof(StartPanel).GetMethod("ProcessCmdKey",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).Invoke(start,new object[]{press,key});
+                            Application.DoEvents();
+                            Check("Power page after "+key,start.Visible && start.PowerOpen==(key==Keys.Enter));
+                        }
                         var query=Descendants(start).OfType<TextBox>().Single();
                         if(target==screens[0]) {
                             Until(()=>false,850);
@@ -349,6 +353,10 @@ internal static class UiChecks
                                 start.DrawToBitmap(image,start.ClientRectangle);
                                 image.Save(Path.Combine(StudioStorage.Root,"start.png"));
                             }
+                        }
+                        if(target==screens[0]) {
+                            query.Text="s"; Until(()=>false,900);
+                            using(var image=new Bitmap(start.Width,start.Height)) { start.DrawToBitmap(image,start.ClientRectangle); image.Save(Path.Combine(StudioStorage.Root,"start-search.png")); }
                         }
                         query.Text="glassdesk"; query.Text="GlassDesk Studio";
                         Application.DoEvents();

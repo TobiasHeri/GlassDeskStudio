@@ -12,8 +12,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Stapc-svg")]
 [assembly: System.Reflection.AssemblyProduct("GlassDesk Studio")]
 [assembly: System.Reflection.AssemblyDescription("Glass desktop organizer with widgets")]
-[assembly: System.Reflection.AssemblyVersion("1.9.13.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.9.13.0")]
+[assembly: System.Reflection.AssemblyVersion("1.9.14.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.9.14.0")]
 
 namespace GlassDesk
 {

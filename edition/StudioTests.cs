@@ -49,12 +49,12 @@ internal class StudioTests
             RainHost.SceneWorld(0,1,desktop,laptop)==laptop);
         Check("Cloud preview fits ultrawide and portrait",RainHost.FitPreview(new Size(750,144),new Size(3440,1440))==new Rectangle(203,0,344,144)
             && RainHost.FitPreview(new Size(750,144),new Size(1080,1920))==new Rectangle(334,0,81,144));
-        var launch=new Settings {StartOpacity=44,StartBlur=19,StartColor="246AFE",StartWidth=570,StartLetter="M",StartKey=false};
+        var launch=new Settings {StartOpacity=44,StartBlur=19,StartColor="246AFE",StartWidth=570,StartLetter="M",StartKey=false,StartTheme="aurora"};
         var startFile=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"start.ini");
         File.WriteAllText(startFile,launch.Serialize());
         var backStart=Settings.Read(startFile);
         Check("Start appearance and shortcut persist",backStart.StartOpacity==44 && backStart.StartBlur==19 &&
-            backStart.StartColor=="246AFE" && backStart.StartWidth==570 && backStart.StartLetter=="M" && !backStart.StartKey);
+            backStart.StartColor=="246AFE" && backStart.StartWidth==570 && backStart.StartLetter=="M" && !backStart.StartKey && backStart.StartTheme=="aurora");
         Check("Rim refraction falls off",HyperGlass.RimShift(0,12,10)>HyperGlass.RimShift(.5,12,10) && HyperGlass.RimShift(1,12,10)==0);
         var entries=new[]{new StartEntry("GlassDeskStudio.exe","old","file"),new StartEntry("GlassDesk Studio","studio:","app",true),
             new StartEntry("GlassDesk Studio","stale","app"),new StartEntry("Visual Studio Code","code","app")};

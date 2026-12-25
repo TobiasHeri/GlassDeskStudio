@@ -92,7 +92,7 @@ namespace GlassDesk
         /// <summary>True when the wallpaper changed since we last blurred it.</summary>
         public static bool Changed() { lastKey = null; return sourceKey != null && SourceKey() != sourceKey; }
 
-        static string WallpaperFile()
+        internal static string WallpaperFile()
         {
             if (!string.IsNullOrEmpty(PreviewWallpaper)) return PreviewWallpaper;
             string own = Poster.OriginalPicture; if (own != null) return own;

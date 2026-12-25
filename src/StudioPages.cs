@@ -140,6 +140,8 @@ namespace GlassDesk
                     ActionRow(L("Preview","Vorschau"),"Glass Start",L("Open","Öffnen"),()=>app.ToggleStart(null));
                     Toggle(L("Dock favourites","Dock-Favoriten"),L("Show pinned apps first","Angeheftete Apps zuerst anzeigen"),S.StartPins,v=>S.StartPins=v,true);
                     Toggle(L("File search","Dateisuche"),L("Windows index and local folders","Windows-Index und lokale Ordner"),S.StartFiles,v=>S.StartFiles=v,true);
+                    Select(L("Colours","Farben"),L("Automatic takes them from your wallpaper","Automatisch nimmt sie aus deinem Wallpaper"),S.StartTheme,StartLook.Themes,
+                        new[]{L("Automatic","Automatisch"),"Sakura","Aurora",L("Ocean","Ozean"),L("Sunset","Sonnenuntergang"),L("Silver","Silber")},v=>S.StartTheme=v,"auto");
                     if(Matches(L("Glass tint","Glasfarbe"),"HyperGlass")) {
                         var choose=new Button {Text="#"+S.StartColor}; StyleButton(choose);
                         choose.Click+=delegate {

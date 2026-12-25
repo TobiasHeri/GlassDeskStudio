@@ -41,6 +41,15 @@ namespace GlassDesk
         static bool Allowed { get { return Native.IsWindows && !StudioStorage.Portable && ShellRecovery.MainDesktop; } }
         /// <summary>Whether this process may take a still at all (tests set the variable to get files, never a change to Windows).</summary>
         internal static bool Possible { get { return Allowed || Environment.GetEnvironmentVariable("GLASSDESK_TEST_STILLS") == "1"; } }
+        /// <summary>The newest still of the live wallpaper, or null.</summary>
+        internal static string CurrentStill()
+        {
+            string test = Environment.GetEnvironmentVariable("GLASSDESK_START_PICTURE"); if (!string.IsNullOrEmpty(test)) return test;
+            if (!Active) return null;
+            string best = null; DateTime at = DateTime.MinValue;
+            foreach (string file in Directory.GetFiles(Folder, "still-*.jpg")) { var when = File.GetLastWriteTimeUtc(file); if (when > at) { at = when; best = file; } }
+            return best;
+        }
         internal static bool Active { get { return File.Exists(Record); } }
 
         // ---- what the rest of the app should treat as "the Windows wallpaper" ----
