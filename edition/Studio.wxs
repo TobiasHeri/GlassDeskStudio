@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
-  <Product Id="*" Name="GlassDesk Studio" Language="1033" Version="1.9.14" Manufacturer="GlassDesk Studio" UpgradeCode="028D5089-714C-4335-BC26-D118136B7F29">
+  <Product Id="*" Name="GlassDesk Studio" Language="1033" Version="1.9.15" Manufacturer="GlassDesk Studio" UpgradeCode="028D5089-714C-4335-BC26-D118136B7F29">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited" />
     <MajorUpgrade DowngradeErrorMessage="A newer version of GlassDesk Studio is already installed." Schedule="afterInstallInitialize" />
     <MediaTemplate EmbedCab="yes" />
@@ -33,7 +33,8 @@
       </Directory></Directory>
     </Directory>
     <Feature Id="Desktop" Title="GlassDesk Studio" Level="1"><ComponentRef Id="Application" /><ComponentRef Id="Shortcut" /></Feature>
-    <CustomAction Id="StopStudio" FileKey="StudioExe" ExeCommand="--uninstall" Return="check" Execute="immediate" />
+    <!-- "ignore": a missing or blocked EXE (deleted, quarantined) must never keep anyone from uninstalling (error 1721). -->
+    <CustomAction Id="StopStudio" FileKey="StudioExe" ExeCommand="--uninstall" Return="ignore" Execute="immediate" />
     <InstallExecuteSequence><Custom Action="StopStudio" Before="RemoveFiles">Installed AND REMOVE="ALL"</Custom></InstallExecuteSequence>
   </Product>
 </Wix>

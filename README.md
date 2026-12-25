@@ -23,6 +23,10 @@ Vorhandene Einstellungen und Sicherungskopien überspringen den Assistenten. Wer
 
 **English** · Choose your style, taskbar shortcuts and displays on first launch. Existing profiles skip setup. To upgrade from 1.2.1 or earlier, download the new release once. From 1.3.0, use **General → Update manager → Check for updates**. Automatic checks are optional. Installation requires confirmation.
 
+### Neu in 1.9.15
+
+Studio lässt sich auch dann deinstallieren, wenn die Programmdatei fehlt oder blockiert ist.
+
 ### Neu in 1.9.14
 
 Glass Start hat ein neues Aussehen: Kopfbild und Farben aus deinem Wallpaper, leuchtendes Suchfeld, farbige Kacheln und eine eigene Seite mit großen Knöpfen zum Sperren, Energiesparen, Neustarten und Herunterfahren.
@@ -89,7 +93,7 @@ Wallpaper-Regler zeigen den Wert beim Ziehen an. Unter Realistic Earth die Mausi
 
 [Bedienung und Technik](edition/GLASSWALLPAPER.md) · [Messwerte und Fehlerliste](edition/TESTBERICHT.md) · [Quellen](edition/THIRD_PARTY_NOTICES.md)
 
-**Studio 1.9.14** · Öffne die EXE erneut, um die Einstellungen auf dem Bildschirm am Mauszeiger aufzurufen. Der Startknopf nutzt nach Möglichkeit den Monitor des angeklickten Docks.
+**Studio 1.9.15** · Öffne die EXE erneut, um die Einstellungen auf dem Bildschirm am Mauszeiger aufzurufen. Der Startknopf nutzt nach Möglichkeit den Monitor des angeklickten Docks.
 
 Black Hole nutzt bei 3440 × 1440 bereits mit «Ausgewogen» die native Auflösung. «Sparsam» senkt den GPU- und Speicherbedarf. Das FPS-Limit bestimmt die Bildrate unabhängig von der Auflösung.
 
@@ -256,7 +260,7 @@ Remove-Item -LiteralPath "$env:LOCALAPPDATA\GlassDesk Studio" -Recurse -Force
 
 ## Windows-Edition
 
-GlassDesk Studio 1.9.14 ist eine eigenständige Windows-Edition von GlassDesk 3.0. Sie ergänzt das Liquid-Glass-Dock um monitorbezogene Fenster, eigene Profile und einen unabhängigen Wiederherstellungsprozess für Änderungen an Explorer. Das Release ist eine **Testversion für Windows 11**. Die geprüften Konfigurationen und offenen Hardwaretests stehen im [Testbericht](edition/TESTBERICHT.md).
+GlassDesk Studio 1.9.15 ist eine eigenständige Windows-Edition von GlassDesk 3.0. Sie ergänzt das Liquid-Glass-Dock um monitorbezogene Fenster, eigene Profile und einen unabhängigen Wiederherstellungsprozess für Änderungen an Explorer. Das Release ist eine **Testversion für Windows 11**. Die geprüften Konfigurationen und offenen Hardwaretests stehen im [Testbericht](edition/TESTBERICHT.md).
 
 ## Obere Leiste in 1.2.1
 

@@ -26,6 +26,11 @@ jobs:
           $wix = Join-Path $env:WIX 'bin'
           .\edition\package.ps1 -WixBin $wix
           .\edition\downloads.ps1
+      - name: Install and uninstall, also with the program file missing
+        shell: powershell
+        run: |
+          .\edition\installer-test.ps1
+          .\edition\installer-test.ps1 -MissingExe
       - uses: actions/upload-artifact@v4
         with:
           name: Studio-Windows

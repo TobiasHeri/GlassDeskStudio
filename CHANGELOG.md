@@ -1,5 +1,9 @@
 # Änderungen
 
+## GlassDesk Studio 1.9.15
+
+- Die Deinstallation funktioniert auch dann, wenn die Programmdatei fehlt oder blockiert ist. Bisher brach Windows mit der Meldung ab, dass ein erforderliches Programm nicht ausgeführt werden konnte (Fehler 1721).
+
 ## GlassDesk Studio 1.9.14
 
 - Glass Start komplett neu gestaltet: Kopfbild aus dem eigenen Wallpaper mit Begrüßung und Uhr, leuchtendes Suchfeld, Kacheln in der Farbe der jeweiligen App, Schnellzugriff mit farbigen Symbolen und weiche Bewegungen.

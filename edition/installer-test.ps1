@@ -1,7 +1,7 @@
-param([string]$Package, [switch]$Running)
+param([string]$Package, [switch]$Running, [switch]$MissingExe)
 $ErrorActionPreference='Stop'
 $repo=Split-Path $PSScriptRoot
-if (!$Package) { $Package=Join-Path $repo 'build/GlassDeskStudio-1.9.14.msi' }
+if (!$Package) { $Package=Join-Path $repo 'build/GlassDeskStudio-1.9.15.msi' }
 $Package=(Resolve-Path $Package).Path
 $run=Join-Path $repo ('build/InstallerQA-'+[guid]::NewGuid().ToString('N'))
 $install=Join-Path $run 'Application'
@@ -30,6 +30,7 @@ try {
     if ((Get-FileHash $file).Hash -ne (Get-FileHash (Join-Path $repo 'build/GlassDeskStudio.exe')).Hash) {throw 'Installed payload differs from Release'}
     if (!(Test-Path -LiteralPath (Join-Path $menu 'GlassDesk Studio.lnk'))) {throw 'Start Menu shortcut missing'}
     'PASS installed payload and shortcut'
+    if ($MissingExe) { Remove-Item -LiteralPath $file -Force }   # as after a quarantine: uninstalling must still work
     if ($Running) {
         $script=Join-Path $PSScriptRoot 'windows-smoke.py'
         $observer=Start-Process 'python.exe' -ArgumentList ('"{0}" --installed "{1}"' -f $script,$file) -PassThru -WindowStyle Hidden -RedirectStandardOutput (Join-Path $run 'observer.log') -RedirectStandardError (Join-Path $run 'observer-errors.log')
