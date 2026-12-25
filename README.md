@@ -191,15 +191,34 @@ Dieser Befehl entpackt Studio nach `%USERPROFILE%\GlassDeskStudio` und startet d
 
 ### Installierte Version löschen
 
-Entfernt das Programm und den Eintrag im Startmenü. Deine Einstellungen bleiben für eine spätere Installation erhalten.
+Entfernt das Programm und den Eintrag im Startmenü. Deine Einstellungen bleiben für eine spätere Installation erhalten. Der Befehl hilft auch, wenn Windows beim Deinstallieren meldet, dass ein erforderliches Programm nicht ausgeführt werden konnte (Fehler 1721). Falls danach die Taskleiste fehlt, starte den PC neu.
 
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    $app = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' |
+    $root = 'Microsoft\Windows\CurrentVersion\Uninstall\*'
+    $app = Get-ItemProperty "HKCU:\Software\$root", "HKLM:\Software\$root", "HKLM:\Software\WOW6432Node\$root" -ErrorAction SilentlyContinue |
         Where-Object { $_.DisplayName -eq 'GlassDesk Studio' -and $_.PSChildName -like '{*}' }
     if (!$app) { Write-Host 'GlassDesk Studio ist nicht installiert. / Not installed.'; return }
-    foreach ($item in $app) { Start-Process msiexec.exe -ArgumentList "/x $($item.PSChildName)" -Wait }
+    $dir = (Get-ItemProperty 'HKCU:\Software\GlassDesk Studio' -ErrorAction SilentlyContinue).InstallDirectory
+    if (!$dir) { $dir = "$env:LOCALAPPDATA\Programs\GlassDesk Studio" }
+    $dir = $dir.TrimEnd('\')
+    $exe = "$dir\GlassDeskStudio.exe"
+    $ok = $false
+    if (Test-Path -LiteralPath $exe) { try { $ok = (Start-Process $exe -ArgumentList '--uninstall' -Wait -PassThru).ExitCode -eq 0 } catch { } }
+    if (!$ok) {
+        # Programmdatei fehlt oder startet nicht: Platzhalter von Windows, damit die Deinstallation durchläuft
+        Get-Process GlassDeskStudio -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dir\*" } | Stop-Process -Force
+        Start-Sleep -Seconds 2
+        New-Item -ItemType Directory -Path $dir -Force | Out-Null
+        Copy-Item "$env:WINDIR\System32\doskey.exe" $exe -Force
+        Get-ScheduledTask -TaskName 'GlassDesk Studio - *' -ErrorAction SilentlyContinue |
+            Where-Object { $_.Actions[0].Execute -like "$dir\*" } | Unregister-ScheduledTask -Confirm:$false
+    }
+    foreach ($item in $app) {
+        $code = (Start-Process msiexec.exe -ArgumentList "/x $($item.PSChildName) /passive" -Wait -PassThru).ExitCode
+        if ($code -in 0, 3010) { Write-Host 'Gelöscht. / Removed.' } else { Write-Host "Fehler / Error $code" }
+    }
 }
 ```
 
