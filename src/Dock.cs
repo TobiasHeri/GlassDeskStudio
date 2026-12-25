@@ -207,7 +207,7 @@ namespace GlassDesk
                     foreach (var m in it.Members) { it.Windows.AddRange(m.Windows); if (m.Active) it.Active = true; }
                 }
             // apps that just opened stop bouncing
-            foreach (var it in Items) if (it.Running && it.BounceUntil > 0) it.BounceUntil = Math.Min(it.BounceUntil, Environment.TickCount + 250);
+            foreach (var it in Items) if (it.Running && it.Bouncing && unchecked(it.BounceUntil - Environment.TickCount) > 250) it.BounceUntil = Environment.TickCount + 250;
             BuildShown();
         }
 
@@ -378,7 +378,7 @@ namespace GlassDesk
                 {
                     // tucked away: look for the mouse at the edge a little more often, draw nothing
                     tick.Interval = hideT > 0.99f ? 40 : 100;
-                    if (hideT < 0.99f && now - slowAt > 1000) { slowAt = now; if (HasLiveTiles) Draw(); }
+                    if (hideT < 0.99f && unchecked((uint)(now - slowAt)) > 1000) { slowAt = now; if (HasLiveTiles) Draw(); }
                     return;
                 }
             }
@@ -443,7 +443,7 @@ namespace GlassDesk
                 if (it.Appear < 1f) { it.Appear = lite ? 1f : Math.Min(1f, it.Appear + dt * 4f); moving = true; }
                 float pre = it == dropBefore ? I + gap : 0f;
                 if (Math.Abs(it.Pre - pre) > 0.3f) { it.Pre += (pre - it.Pre) * k; moving = true; } else it.Pre = pre;
-                if (it.BounceUntil > Environment.TickCount) moving = true;
+                if (it.Bouncing) moving = true;
                 x += w + gap; prev = it;
             }
             float endPre = dropAtEnd ? I + gap : 0f;
@@ -657,7 +657,7 @@ namespace GlassDesk
                 float s = it.Scale * it.Appear;
                 float w = I * SlotOf(it) * s, h = I * s * SizeOf(it);
                 float lift = (I * s - h) / 2f;   // smaller ones sit in the middle of the dock
-                if (it.BounceUntil > Environment.TickCount)
+                if (it.Bouncing)
                 {
                     float t = (it.BounceUntil - Environment.TickCount) / 1000f;
                     lift = (float)Math.Abs(Math.Sin(t * Math.PI * 2.4)) * I * 0.45f * Math.Min(1f, t * 1.5f);
@@ -711,7 +711,7 @@ namespace GlassDesk
 
         // ---- live liquid glass (2.5) ----
         readonly LiquidSurface liquid = new LiquidSurface();
-        int liquidAt, unchangedCaptures; Rectangle liquidFor;
+        int liquidAt, unchangedCaptures; Rectangle liquidFor; string liquidLook;
         bool Live { get { return !lite && S.DockRealBlur && S.DockLook != "dark" && S.DockLook != "light" && (Native.IsWindows || app.Preview); } }
 
         /// <summary>Copies what's behind the bar (at its resting size) and turns it into glass.</summary>
@@ -730,15 +730,20 @@ namespace GlassDesk
             var src = Rectangle.Inflate(bar, m, m);
             try
             {
-                Bitmap back;
+                float radius = BarRadius(bar.Height, bar.Width), clear = 1f - S.GlassBlur / 100f;
+                string look = bar.Width + "x" + bar.Height + "|" + m + "|" + radius + "|" + clear + "|" + S.Refraction + "|" + S.Saturation + "|" + S.Brightness;
+                // Nothing on the screen moved and the glass has the same settings: it would come out the same.
+                Bitmap back; bool same = false;
                 if (app.Preview)
                 {
                     back = new Bitmap(src.Width, src.Height);
                     using (var g = Graphics.FromImage(back)) g.DrawImage(Backdrop.For(screen, -1), new Rectangle(0, 0, src.Width, src.Height), src, GraphicsUnit.Pixel);
                 }
-                else { back = LiquidSurface.Capture(src); canvas.Clean(back, src, screen); }
+                else { back = liquid.Grab(src, canvas.PushedAt, out same); same = same && look == liquidLook; if (!same) canvas.Clean(back, src, screen); }
                 liquid.Bend = S.Refraction / 100f; liquid.Saturation = S.Saturation / 100f; liquid.Exposure = S.Brightness / 100f;
-                bool changed; using (back) changed = liquid.Update(back, m, bar.Width, bar.Height, BarRadius(bar.Height, bar.Width), 1f - S.GlassBlur / 100f);
+                bool changed = !same && liquid.Update(back, m, bar.Width, bar.Height, radius, clear);
+                liquidLook = look;
+                if (app.Preview) back.Dispose();
                 unchangedCaptures = changed ? 0 : Math.Min(8,unchangedCaptures+1);
                 liquidFor = bar;
                 if (changed && !rendering) needDraw = true;
@@ -977,12 +982,13 @@ namespace GlassDesk
             float now = r.Height / Math.Max(0.01f, fade);
             int unit = 48; foreach (int u in Units) { unit = u; if (u >= now) break; }
             var pic = IconLook.Get(key, (lg, lr) => { plainIcons = true; try { DrawItem(lg, it, lr, 1f); } finally { plainIcons = false; } }, S.DockIconStyle, IconLook.Parse(S.DockIconTint), DarkBar, aspect, stamp, unit, S.DockShine);
+            float sc = r.Height / (float)unit;
+            var place = new RectangleF(r.X - 16 * sc * unit / 128f, r.Y - 12 * sc * unit / 128f, pic.Width * sc, pic.Height * sc);
+            if (fade >= 1f && !rendering && it.Still.Draw(g, pic, stamp, place)) return;
             var st = g.Save();
             if (fade < 1f) { float cx = r.X + r.Width / 2, cy = r.Y + r.Height / 2; g.TranslateTransform(cx, cy); g.ScaleTransform(Math.Max(0.01f, fade), Math.Max(0.01f, fade)); g.TranslateTransform(-cx, -cy); }
-            float sc = r.Height / (float)unit;
-            g.InterpolationMode = InterpolationMode.Bilinear;
-            g.PixelOffsetMode = PixelOffsetMode.Half;
-            g.DrawImage(pic, new RectangleF(r.X - 16 * sc * unit / 128f, r.Y - 12 * sc * unit / 128f, pic.Width * sc, pic.Height * sc));
+            StillPicture.Scaled(g);
+            g.DrawImage(pic, place);
             g.Restore(st);
         }
 
@@ -1162,7 +1168,8 @@ namespace GlassDesk
                 var lines = new List<string> { "glassdock 1", "env\t" + S.DockEnv };
                 foreach (var it in Items) lines.Add("item\t" + S.DockEnv + "\t" + it.Save());
                 foreach (var kv in S.DockEnvs) { lines.Add("env\t" + kv.Key); foreach (var l in kv.Value) lines.Add("item\t" + kv.Key + "\t" + l); }
-                File.WriteAllLines(d.FileName, lines.ToArray(), System.Text.Encoding.UTF8);
+                try { File.WriteAllLines(d.FileName, lines.ToArray(), System.Text.Encoding.UTF8); }
+                catch (Exception ex) { Program.Log(ex); MessageBox.Show(ex.Message, "GlassDesk"); }
             }
         }
         public void Import()
@@ -1171,7 +1178,10 @@ namespace GlassDesk
             {
                 if (d.ShowDialog() != DialogResult.OK) return;
                 var envs = new Dictionary<string, List<string>>(); string first = null;
-                foreach (var line in File.ReadAllLines(d.FileName, System.Text.Encoding.UTF8))
+                string[] saved;
+                try { saved = File.ReadAllLines(d.FileName, System.Text.Encoding.UTF8); }
+                catch (Exception ex) { Program.Log(ex); MessageBox.Show(ex.Message, "GlassDesk"); return; }
+                foreach (var line in saved)
                 {
                     var p = line.Split(new[] { '\t' }, 3);
                     if (p[0] == "env" && p.Length > 1) { if (first == null) first = p[1]; if (!envs.ContainsKey(p[1])) envs[p[1]] = new List<string>(); }
@@ -1249,9 +1259,18 @@ namespace GlassDesk
             if (idx < 0) idx = order.Count;
             if (it.Kind == DockKind.Running) { var pin = DockItem.App(it.Path); pin.Name = it.Name; running.Remove(it); it = pin; }
             order.Insert(idx, it);
-            Items = order.FindAll(x => x.Kind != DockKind.Running);
+            Items = KeepUnseen(order.FindAll(x => x.Kind != DockKind.Running), Items, it);
             SaveItems();
             BuildShown(); Relayout(); Kick();
+        }
+
+        /// <summary>Pins that are not on the dock right now (a hidden app, a fence that is empty at the moment) stay pinned,
+        /// next to the neighbour they had.</summary>
+        internal static List<DockItem> KeepUnseen(List<DockItem> next, List<DockItem> before, DockItem moved)
+        {
+            for (int i = 0; i < before.Count; i++)
+                if (before[i] != moved && !next.Contains(before[i])) next.Insert(i == 0 ? 0 : next.IndexOf(before[i - 1]) + 1, before[i]);
+            return next;
         }
 
         void MakeGroup(DockItem target, DockItem dragged)
@@ -1726,6 +1745,10 @@ namespace GlassDesk
         string PackFolder()
         {
             if (app.Preview && !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GLASSDESK_PREVIEW_PACK"))) return Environment.GetEnvironmentVariable("GLASSDESK_PREVIEW_PACK");
+            return PackFolder(S);
+        }
+        internal static string PackFolder(Settings S)
+        {
             if (S.DockIconPack == "none") return "";
             if (S.DockIconPack.Length > 0)
                 try { string p = Path.Combine(Path.Combine(Settings.Folder, "icons"), S.DockIconPack); if (Directory.Exists(p)) return p; } catch { }

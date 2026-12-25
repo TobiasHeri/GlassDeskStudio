@@ -59,6 +59,9 @@ namespace GlassDesk
                 command.IndexOf('"',1)==command.Length-"\" --startup".Length;
         }
 
+        // Task Scheduler's own default (7) runs a program below everything else, with slow disk access. During the
+        // rush after sign-in that alone held Studio back for many seconds. 4 is what a normal program gets.
+        const int Priority=4;
         static bool Schedule(string exe,bool enable,bool explicitChange)
         {
             string sid;
@@ -78,11 +81,11 @@ namespace GlassDesk
                     throw new InvalidOperationException("Unrelated sign-in task at Studio name");
                 bool same=string.Equals((string)existing.Actions[1].Path,exe,StringComparison.OrdinalIgnoreCase);
                 if(!enable) {
-                    if(same) folder.DeleteTask(name,0);
+                    if(same || !System.IO.File.Exists((string)existing.Actions[1].Path)) folder.DeleteTask(name,0);
                     return false;
                 }
                 if(!old.Enabled && !explicitChange) return true;
-                if(same && old.Enabled) return true;
+                if(same && old.Enabled && existing.Settings.Priority==Priority) return true;
             }
             if(!enable) return false;
 
@@ -96,6 +99,7 @@ namespace GlassDesk
             options.StopIfGoingOnBatteries=false;
             options.ExecutionTimeLimit="PT0S";
             options.MultipleInstances=2; // IgnoreNew
+            options.Priority=Priority;
             dynamic trigger=definition.Triggers.Create(9); // TASK_TRIGGER_LOGON
             trigger.UserId=sid;
             dynamic action=definition.Actions.Create(0);

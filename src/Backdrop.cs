@@ -16,6 +16,20 @@ namespace GlassDesk
     internal static class Backdrop
     {
         static readonly Dictionary<string, Bitmap> cache = new Dictionary<string, Bitmap>();
+        static readonly Dictionary<string, int> usedAt = new Dictionary<string, int>();
+        /// <summary>Each of these is as big as the monitor (9 MB for 1920 x 1200). One that nothing has drawn for a
+        /// while is dropped; the next panel that needs it gets the same picture made again.</summary>
+        internal static void Trim(int idleMs)
+        {
+            int now = Environment.TickCount;
+            foreach (string key in new List<string>(cache.Keys))
+            {
+                int at;
+                if (usedAt.TryGetValue(key, out at) && unchecked((uint)(now - at)) < idleMs) continue;
+                if (cache[key] != null) cache[key].Dispose();
+                cache.Remove(key); usedAt.Remove(key);
+            }
+        }
         static string sourceKey;                 // which wallpaper file + date the cache was made from
         public static string PreviewWallpaper;   // used only to make screenshots
 
@@ -27,6 +41,7 @@ namespace GlassDesk
             sourceKey = src;
             string key = screen.ToString() + "|" + strength;
             Bitmap b;
+            usedAt[key] = Environment.TickCount;
             if (cache.TryGetValue(key, out b)) return b;
             b = Build(screen.Size, strength);
             cache[key] = b;
@@ -71,15 +86,16 @@ namespace GlassDesk
         public static void Clear()
         {
             foreach (var b in cache.Values) if (b != null) b.Dispose();
-            cache.Clear();
+            cache.Clear(); usedAt.Clear(); sourceKey = null;
         }
 
         /// <summary>True when the wallpaper changed since we last blurred it.</summary>
-        public static bool Changed() { return cache.Count != 0 && SourceKey() != sourceKey; }
+        public static bool Changed() { lastKey = null; return sourceKey != null && SourceKey() != sourceKey; }
 
         static string WallpaperFile()
         {
             if (!string.IsNullOrEmpty(PreviewWallpaper)) return PreviewWallpaper;
+            string own = Poster.OriginalPicture; if (own != null) return own;
             try
             {
                 // Windows keeps the picture it is actually showing here (also for slideshows and Spotlight)
@@ -99,13 +115,23 @@ namespace GlassDesk
             return null;
         }
 
+        // Every panel asks for this on every frame, but a wallpaper changes once in a blue moon: look once a second.
+        static string lastKey, lastFor; static int lastAt;
         static string SourceKey()
+        {
+            int now = Environment.TickCount;
+            if (lastKey != null && lastFor == PreviewWallpaper && unchecked((uint)(now - lastAt)) < 1000) return lastKey;
+            lastKey = ReadSourceKey(); lastFor = PreviewWallpaper; lastAt = now;
+            return lastKey;
+        }
+        static string ReadSourceKey()
         {
             string f = WallpaperFile();
             try { return f == null ? "color" : f + "|" + File.GetLastWriteTimeUtc(f).Ticks + "|" + Style(); } catch { return "color"; }
         }
 
-        static string Style()
+        static string Style() { return string.IsNullOrEmpty(PreviewWallpaper) ? Poster.OriginalStyle ?? WindowsStyle() : WindowsStyle(); }
+        internal static string WindowsStyle()
         {
             try
             {

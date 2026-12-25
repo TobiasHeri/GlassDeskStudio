@@ -25,7 +25,9 @@ namespace GlassDesk
         public float Scale = 1f;        // magnification, animated
         public float Appear = 1f;       // 0 → 1 when the item is added
         public float Pre;               // room opening up in front of it while you drag something in
-        public int BounceUntil;         // tick count: bounces while the app starts
+        public int BounceUntil;         // tick count: bounces while the app starts (0 = not at all)
+        /// <summary>Windows' tick count turns negative after 24.9 days, so it is never compared directly.</summary>
+        public bool Bouncing { get { if (BounceUntil != 0 && unchecked(BounceUntil - Environment.TickCount) <= 0) BounceUntil = 0; return BounceUntil != 0; } }
         public RectangleF Box;          // where it was last drawn (window coordinates, without magnification offset)
         public RectangleF Hit;          // where it can be clicked
         Bitmap icon; bool iconTried; string exeKey;
@@ -218,8 +220,9 @@ namespace GlassDesk
         /// <summary>Every picture in the pack (its sub-folders too), by squashed name. Pictures nearer the top and in a
         /// "macOS 26 style" folder win over older ones with the same name.</summary>
         static readonly Dictionary<string, Dictionary<string, string>> packIndex = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
-        public static void ForgetPacks() { packIndex.Clear(); }
-        static Dictionary<string, string> PackIndex(string folder)
+        public static void ForgetPacks() { lock (packIndex) packIndex.Clear(); }
+        static Dictionary<string, string> PackIndex(string folder) { lock (packIndex) return ReadPack(folder); }
+        static Dictionary<string, string> ReadPack(string folder)
         {
             Dictionary<string, string> idx;
             if (packIndex.TryGetValue(folder, out idx)) return idx;
@@ -269,7 +272,9 @@ namespace GlassDesk
             { "downloads", "desktop" }, { "taskview", "missioncontrol" },
         };
 
-        public void ResetIcon() { if (icon != null) icon.Dispose(); icon = null; iconTried = false; }
+        public void ResetIcon() { if (icon != null) icon.Dispose(); icon = null; iconTried = false; Still.Dispose(); }
+        /// <summary>This item exactly as it was last scaled onto the dock, for as long as it does not move.</summary>
+        internal readonly StillPicture Still = new StillPicture();
         public void SetIcon(Bitmap b) { if (icon != b) ResetIcon(); icon = b; iconTried = true; }
 
         // ---- saving ----
@@ -289,7 +294,49 @@ namespace GlassDesk
             }
         }
 
+        // ---- sign-in: shortcuts and icons are looked up on spare cores while the rest of the program loads ----
+        sealed class Ahead { public string Line; public DockItem Item; public readonly System.Threading.ManualResetEventSlim Ready = new System.Threading.ManualResetEventSlim(); }
+        static readonly Dictionary<string, Ahead> ahead = new Dictionary<string, Ahead>();
+        internal static void LoadAhead(IEnumerable<string> lines, string iconFolder)
+        {
+            IconFolder = iconFolder;
+            var queue = new Queue<Ahead>();
+            foreach (string line in lines) if (!ahead.ContainsKey(line)) { var next = new Ahead { Line = line }; ahead[line] = next; queue.Enqueue(next); }
+            for (int i = Math.Min(queue.Count, Math.Max(1, Math.Min(4, Environment.ProcessorCount - 1))); i > 0; i--)
+            {
+                var worker = new System.Threading.Thread(delegate ()
+                {
+                    while (true)
+                    {
+                        Ahead next;
+                        lock (queue) { if (queue.Count == 0) return; next = queue.Dequeue(); }
+                        try
+                        {
+                            var item = ParseLine(next.Line);
+                            if (item != null) { item.Warm(); if (item.Members != null) foreach (var m in item.Members) m.Warm(); }
+                            next.Item = item;
+                        }
+                        catch (Exception ex) { Program.Log(ex); }
+                        finally { next.Ready.Set(); }
+                    }
+                }) { IsBackground = true };
+                worker.SetApartmentState(System.Threading.ApartmentState.STA);   // the Windows shell expects this
+                worker.Start();
+            }
+        }
+        /// <summary>Once the docks are up: what no dock asked for is not kept.</summary>
+        internal static void DropAhead() { ahead.Clear(); }
+        void Warm() { string key = SameKey; key = ExeKey; var picture = Icon; }
+
         public static DockItem Parse(string line)
+        {
+            Ahead ready;
+            if (!ahead.TryGetValue(line, out ready)) return ParseLine(line);
+            ahead.Remove(line);   // each item belongs to one dock only
+            ready.Ready.Wait();
+            return ready.Item ?? ParseLine(line);
+        }
+        static DockItem ParseLine(string line)
         {
             try
             {
@@ -419,6 +466,46 @@ namespace GlassDesk
             catch { return null; }
         }
 
+    }
+
+    /// <summary>The scaled copy of a picture at one exact place. Scaling is the slow part of drawing an icon, and
+    /// a dock that stands still scales the same pictures to the same pixels every time the glass behind them moves.</summary>
+    internal sealed class StillPicture : IDisposable
+    {
+        Bitmap source, copy; long stamp; RectangleF place; Point origin;
+        /// <summary>Draws the kept copy. False (and nothing drawn) when the picture or its place is new.</summary>
+        public bool Draw(Graphics g, Bitmap from, long version, RectangleF to)
+        {
+            if (from != source || version != stamp || to != place)
+            {
+                Dispose(); source = from; stamp = version; place = to;
+                return false;   // moving items change every frame: keep a copy only from the second time on
+            }
+            if (copy == null)
+            {
+                var box = Rectangle.FromLTRB(Math.Max(0, (int)Math.Floor(to.X) - 1), Math.Max(0, (int)Math.Floor(to.Y) - 1), (int)Math.Ceiling(to.Right) + 1, (int)Math.Ceiling(to.Bottom) + 1);
+                if (box.Width < 1 || box.Height < 1) return false;
+                // Scale at the real coordinates and cut it out: moving it to 0,0 first would round differently.
+                using (var sheet = new Bitmap(box.Right, box.Bottom, System.Drawing.Imaging.PixelFormat.Format32bppPArgb))
+                {
+                    using (var c = Graphics.FromImage(sheet)) { Scaled(c); c.DrawImage(from, to); }
+                    copy = sheet.Clone(box, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+                }
+                origin = box.Location;
+            }
+            var mode = g.InterpolationMode; var offset = g.PixelOffsetMode;
+            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor;
+            g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.Half;
+            g.DrawImage(copy, new Rectangle(origin, copy.Size), 0, 0, copy.Width, copy.Height, GraphicsUnit.Pixel);
+            g.InterpolationMode = mode; g.PixelOffsetMode = offset;
+            return true;
+        }
+        public static void Scaled(Graphics g)
+        {
+            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.Bilinear;
+            g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.Half;
+        }
+        public void Dispose() { if (copy != null) { copy.Dispose(); copy = null; } source = null; }
     }
 
     /// <summary>Keeps the dock's items in step with the windows that are open.</summary>

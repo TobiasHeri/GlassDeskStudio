@@ -1,5 +1,21 @@
 # Änderungen
 
+## GlassDesk Studio 1.9.13
+
+- Schneller nach der Anmeldung: normale statt niedriger Startpriorität, Live-Wallpaper und Dock-Symbole laden parallel als Erstes. Bestehende Autostart-Aufgaben werden angepasst.
+- Anmeldebild: Ein Standbild des Live-Wallpapers ersetzt das Windows-Hintergrundbild, damit beim Anmelden kein anderes Bild erscheint. Das bisherige Bild wird gesichert und beim Beenden, Abschalten oder Deinstallieren wiederhergestellt. Diashow und Spotlight bleiben unverändert.
+- Deutlich weniger Prozessorlast im Leerlauf: Papierkorb, Hintergrund-Apps und Grafikwerte werden nur noch bei Bedarf abgefragt. Glas und Dock zeichnen schneller, bei pixelgleichem Ergebnis.
+- Einstellungen mit neuer Farbgebung, farbigen Kategorien, weichen Schaltern und flüssiger Suche.
+- Weniger belegter Arbeitsspeicher: Was nur beim Start oder für ein offenes Fenster gebraucht wurde, wird danach freigegeben.
+- Speichern scheitert nicht mehr, wenn ein anderes Programm die Einstellungsdatei gerade liest. Ist sie länger gesperrt, läuft das Programm weiter.
+- Das Live-Wallpaper startet von selbst neu, wenn sein Prozess endet, zum Beispiel nach einem Neustart des Grafiktreibers.
+- Launcher und Suche finden auf deutschem Windows wieder alle Apps aus dem Startmenü.
+- Rückgängig behält Notizen und Aufgaben, die seit der Änderung geschrieben wurden.
+- Dock: Ausgeblendete Apps und gerade leere Fences bleiben beim Umsortieren angeheftet. Zuordnungen von Dateien auf abgezogenen Laufwerken bleiben erhalten.
+- Behobene Abstürze: Mausrad über Widget-Popups, ersetzte Symbole in offenen Popups und in der Suche, schließende Fences, Dock-Export auf gesperrte Datenträger, Laufzeiten über 24 Tage.
+- Panels bleiben nach einem Explorer-Neustart hinter anderen Fenstern. Strg+Alt+G blockiert nicht mehr.
+- Dateien, die nicht in den Papierkorb passen, werden erst nach Rückfrage gelöscht.
+
 ## GlassDesk Studio 1.9.11
 
 - Angeheftete Store-Apps bleiben nach App-Updates gültig, und fehlende Dock-Symbole werden wiederhergestellt.

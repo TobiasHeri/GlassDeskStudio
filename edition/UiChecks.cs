@@ -317,7 +317,8 @@ internal static class UiChecks
                     }
                     app.ShowStartSettings();
                     Check("Start page navigation",nav.SelectedIndex==14);
-                    foreach(var target in screens) {
+                    // The placeholders that fill up to three displays are for the settings page only: no window can open on them.
+                    foreach(var target in screens.Where(t=>!t.Key.StartsWith("QA"))) {
                         var dockStart=app.DockFor(target.Key);
                         if(dockStart!=null) typeof(DockWindow).GetMethod("Click",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic,
                             null,new[]{typeof(DockItem),typeof(Point)},null).Invoke(dockStart,new object[]{DockItem.StartButton(),Point.Empty});

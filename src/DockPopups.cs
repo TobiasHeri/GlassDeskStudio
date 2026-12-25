@@ -399,7 +399,8 @@ namespace GlassDesk
     // ==================================================================== a fence, folder or group, opened from the dock
     internal class DockStackForm : DockPopup
     {
-        class Entry { public string Name, Path; public Bitmap Icon; public DockItem Member; public bool Dir; }
+        // A file's picture belongs to the file and is replaced when the desktop changes: ask for it when drawing.
+        class Entry { public DesktopItem File; Bitmap own; public Bitmap Icon { get { return File != null ? File.Icon : own; } set { own = value; } } public string Name, Path; public DockItem Member; public bool Dir; }
         readonly List<Entry> entries = new List<Entry>();
         int cols, rowsShown, scroll, hot = -1; bool hotHead;
         float cell, cellH, pad, head;
@@ -492,7 +493,7 @@ namespace GlassDesk
                 if (list.Count > 80) list.RemoveRange(80, list.Count - 80);
             }
             sub = list.Count == 1 ? Lang.L("1 item") : string.Format(Lang.L("{0} items"), list.Count);
-            foreach (var d in list) entries.Add(new Entry { Name = d.Name, Path = d.Path, Icon = d.Icon, Dir = d.IsDir });
+            foreach (var d in list) entries.Add(new Entry { Name = d.Name, Path = d.Path, File = d, Dir = d.IsDir });
         }
 
         static List<DesktopItem> PreviewFiles()
@@ -541,7 +542,8 @@ namespace GlassDesk
                 if (i == hot) Chip(g, RectangleF.Inflate(r, -3 * k, -3 * k), 10 * k, true);
                 var e = entries[i];
                 var ir = new RectangleF(r.X + r.Width / 2 - 24 * k, r.Y + 8 * k, 48 * k, 48 * k);
-                if (e.Icon != null) { g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.DrawImage(e.Icon, ir); }
+                var icon = e.Icon;
+                if (icon != null) { g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.DrawImage(icon, ir); }
                 else DockTiles.Letter(g, ir, e.Dir ? "" : e.Name, e.Dir ? "folder" : null);
                 using (var b = new SolidBrush(P.Text)) g.DrawString(e.Name, fN, b, new RectangleF(r.X + 4 * k, ir.Bottom + 4 * k, r.Width - 8 * k, 32 * k), sf);
             }
@@ -572,6 +574,7 @@ namespace GlassDesk
         protected override void OnMouseWheel(MouseEventArgs e)
         {
             base.OnMouseWheel(e);
+            if (IsWidget || cols == 0) return;
             int rows = (entries.Count + cols - 1) / cols;
             int n = Math.Max(0, Math.Min(rows - rowsShown, scroll + (e.Delta > 0 ? -1 : 1)));
             if (n != scroll) { scroll = n; Invalidate(); }

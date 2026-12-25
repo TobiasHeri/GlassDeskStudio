@@ -274,7 +274,7 @@ namespace GlassDesk
     {
         bool running, onBreak;
         int left;                                // seconds left
-        int sessions;                            // focus blocks finished today
+        int sessions; DateTime sessionDay;       // focus blocks finished today
         System.Windows.Forms.Timer timer;
 
         protected override Color MacColor { get { return Color.FromArgb(255, 255, 159, 10); } }
@@ -283,7 +283,7 @@ namespace GlassDesk
         protected override Size BaseSize { get { return new Size(320, 150); } }
         int Total { get { return (onBreak ? Math.Max(1, Cfg.BreakMinutes) : Math.Max(1, Cfg.FocusMinutes)) * 60; } }
 
-        public void SetSample() { running = true; left = 14 * 60 + 32; sessions = 3; }
+        public void SetSample() { running = true; left = 14 * 60 + 32; sessions = 3; sessionDay = DateTime.Today; }
 
         protected override void OnHandleCreated(EventArgs e)
         {
@@ -299,7 +299,7 @@ namespace GlassDesk
             left--;
             if (left <= 0)
             {
-                if (!onBreak) sessions++;
+                if (!onBreak) { if (sessionDay != DateTime.Today) sessions = 0; sessionDay = DateTime.Today; sessions++; }
                 onBreak = !onBreak; left = Total; running = false; timer.Stop();
                 try { System.Media.SystemSounds.Asterisk.Play(); } catch { }
                 App.Notify(onBreak ? "Focus done — take a break" : "Break's over", onBreak ? "Nice work! Click the timer to start a " + Cfg.BreakMinutes + "-minute break." : "Click the timer to start the next focus block.", null);
@@ -320,6 +320,7 @@ namespace GlassDesk
         {
             Rectangle r = Inner;
             Title(g, onBreak ? "Break" : "Focus", new Rectangle(r.X, r.Y, r.Width, T.S(20)));
+            if (sessionDay != DateTime.Today) sessions = 0;
             Txt(g, sessions + (sessions == 1 ? " session today" : " sessions today"), Gfx.F(T.FontName, T.Sf(11.5f), FontStyle.Regular), T.SubText, new RectangleF(r.X, r.Y, r.Width, T.Sf(20)), Gfx.Right);
             // progress ring
             float d = T.Sf(84); var ring = new RectangleF(r.X, r.Y + T.Sf(26), d, d);

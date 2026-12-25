@@ -55,6 +55,7 @@ namespace GlassDesk
 
         static Guid ctx = Guid.Empty;
         static IMMDeviceEnumerator en;
+        static void Done(object com) { if (com != null) try { Marshal.ReleaseComObject(com); } catch (ArgumentException) { } }
         /// <summary>The speakers or headphones Windows is using right now (asked again each time, so plugging in headphones just works).</summary>
         static IAudioEndpointVolume Endpoint()
         {
@@ -63,14 +64,14 @@ namespace GlassDesk
             IMMDevice dev;
             if (en.GetDefaultAudioEndpoint(0 /* render */, 1 /* multimedia */, out dev) != 0 || dev == null) return null;
             var iid = typeof(IAudioEndpointVolume).GUID; object o;
-            if (dev.Activate(ref iid, 23 /* CLSCTX_ALL */, IntPtr.Zero, out o) != 0) return null;
+            try { if (dev.Activate(ref iid, 23 /* CLSCTX_ALL */, IntPtr.Zero, out o) != 0) return null; } finally { Done(dev); }
             return o as IAudioEndpointVolume;
         }
         /// <summary>Volume 0..1, or -1 when there is no sound device.</summary>
         public static float Get(out bool muted)
         {
             muted = false;
-            try { var e = Endpoint(); if (e == null) return -1; float v; e.GetMasterVolumeLevelScalar(out v); e.GetMute(out muted); return v; }
+            try { var e = Endpoint(); if (e == null) return -1; try { float v; e.GetMasterVolumeLevelScalar(out v); e.GetMute(out muted); return v; } finally { Done(e); } }
             catch { return -1; }
         }
         public static void Set(float v)
@@ -248,7 +249,7 @@ namespace GlassDesk
             var t = new Thread(delegate () { foreach (var j in jobs.GetConsumingEnumerable()) try { j(); } catch (Exception ex) { Program.Log(ex); } }) { IsBackground = true, Name = name };
             t.Start();
         }
-        public void Do(Action a) { if (jobs.Count < 20) jobs.Add(a); }
+        public bool Do(Action a) { if (jobs.Count >= 20) return false; jobs.Add(a); return true; }
     }
 
     // ======================================================================== the widget
@@ -467,7 +468,7 @@ namespace GlassDesk
             pendingBright = v;
             if (brightBusy) return;
             brightBusy = true;
-            work.Value.Do(delegate
+            if (!work.Value.Do(delegate
             {
                 while (true)
                 {
@@ -476,7 +477,7 @@ namespace GlassDesk
                     if (pendingBright == want) { pendingBright = -1; break; }
                 }
                 brightBusy = false;
-            });
+            })) brightBusy = false;   // a monitor that hangs: the next move of the slider tries again
         }
 
         protected override void OnClickAt(Point p, MouseButtons b)

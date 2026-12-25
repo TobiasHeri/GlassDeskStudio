@@ -151,6 +151,7 @@ namespace GlassDesk
                     BeginInvoke(new Action(delegate
                     {
                         busy = false;
+                        if (city != Cfg.WeatherCity || f != Cfg.WeatherF) { Fetch(); return; }   // changed while this was on its way
                         if (err != null) { status = err; Redraw(); return; }
                         if (wttr != null) { ApplyWttr(wttr, f); return; }
                         if (place != null) { Cfg.WeatherLat = lat; Cfg.WeatherLon = lon; Cfg.WeatherPlace = place; Cfg.Save(); }

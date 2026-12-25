@@ -293,6 +293,50 @@ internal class StudioTests
             string hypothetical = Path.Combine(desk,"Studio-untouched-example.lnk");
             Check("Desktop drag cannot advertise move", (Organizer.ExportEffects(hypothetical) & System.Windows.Forms.DragDropEffects.Move)==0);
         }
+        string still=Path.Combine(StudioStorage.Root,"still-test.jpg");
+        var bottomUp=new int[64*32]; for(int i=0;i<bottomUp.Length;i++) bottomUp[i]=i<64*16?0x0000ff:0xff0000; // OpenGL starts with the bottom row
+        Poster.Save(still,bottomUp,new Size(64,32));
+        using(var shot=new Bitmap(still)) Check("Sign-in picture is upright and in colour",shot.Width==64 && shot.GetPixel(32,4).R>230 && shot.GetPixel(32,4).B<25 && shot.GetPixel(32,27).B>230 && shot.GetPixel(32,27).R<25);
+        Check("Sign-in picture follows monitor and look",Poster.Name("a","x")==Poster.Name("a","x") && Poster.Name("a","x")!=Poster.Name("b","x") && Poster.Name("a","x")!=Poster.Name("a","y"));
+        Poster.Restore();
+        Check("Portable copies never touch the Windows wallpaper",!Poster.Active && !Poster.Possible && Poster.OriginalPicture==null);
+        string themes=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),@"Microsoft\Windows\Themes\TranscodedWallpaper");
+        Check("Windows' own working copy is never taken for the original",Poster.Lasting(themes).EndsWith("original.jpg") && Poster.Lasting(@"C:\Pictures\a.png")==@"C:\Pictures\a.png");
+        var screens2=new Dictionary<string,string>{{"one",@"C:\ours\s.jpg"},{"two",@"C:\new.png"},{"three",@"C:\third.png"}};
+        string renewed=Poster.Renew("style=10\r\nposition=4\r\nmonitor=one|C:\\1.png\r\nmonitor=two|C:\\2.png\r\n",screens2,f=>f.StartsWith(@"C:\ours\"));
+        Check("A picture chosen for one monitor becomes its original",renewed=="style=10\r\nposition=4\r\nmonitor=one|C:\\1.png\r\nmonitor=two|C:\\new.png\r\nmonitor=three|C:\\third.png\r\n");
+        var typed=new Settings { NotesText="old note",TodoText="[ ] a",DockRadius=40 }; string earlier=typed.Serialize();
+        typed.NotesText="line 1\nline 2"; typed.TodoText="[x] a\n[ ] b"; typed.DockRadius=60;
+        string undone=Path.Combine(StudioStorage.Root,"undone.ini"); File.WriteAllText(undone,StudioPanel.KeepWriting(earlier,typed.Serialize()));
+        var back=Settings.Read(undone);
+        Check("Undo keeps notes and to-dos written since",back.DockRadius==40 && back.NotesText==typed.NotesText && back.TodoText==typed.TodoText);
+        DockItem ia=DockItem.App(@"C:\a.exe"),ib=DockItem.App(@"C:\b.exe"),ic=DockItem.App(@"C:\c.exe"),id=DockItem.App(@"C:\d.exe");
+        var kept=DockWindow.KeepUnseen(new List<DockItem>{id,ia,ic},new List<DockItem>{ia,ib,ic,id},id);
+        Check("Reordering keeps pins that are not on the dock right now",kept.Count==4 && kept[0]==id && kept[1]==ia && kept[2]==ib && kept[3]==ic);
+        ia.BounceUntil=unchecked(Environment.TickCount+500); ib.BounceUntil=unchecked(Environment.TickCount-500);
+        Check("Dock bounce ends by itself",ia.Bouncing && !ib.Bouncing && !ic.Bouncing && ib.BounceUntil==0);
+        string tree=Path.Combine(StudioStorage.Root,"tree"),locked=Path.Combine(tree,"a-locked"); Directory.CreateDirectory(Path.Combine(tree,"b-open")); Directory.CreateDirectory(locked);
+        File.WriteAllText(Path.Combine(tree,"b-open","App.lnk"),"");
+        var deny=new System.Security.AccessControl.FileSystemAccessRule(System.Security.Principal.WindowsIdentity.GetCurrent().User,System.Security.AccessControl.FileSystemRights.ListDirectory,System.Security.AccessControl.AccessControlType.Deny);
+        var acl=Directory.GetAccessControl(locked); acl.AddAccessRule(deny); Directory.SetAccessControl(locked,acl);
+        try { Check("One locked folder does not hide the installed apps",System.Linq.Enumerable.Single(App.FilesBelow(tree)).EndsWith("App.lnk")); }
+        finally { acl.RemoveAccessRule(deny); Directory.SetAccessControl(locked,acl); }
+        Check("Only files that are really gone lose their fence",Organizer.Gone(Path.Combine(tree,"no.txt")) && !Organizer.Gone(tree) && !Organizer.Gone(Path.Combine(tree,"unplugged","x.txt")));
+        var stuck=new Settings(); using(new FileStream(Settings.FilePath,FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None)) {
+            stuck.Save(); bool told=false; try { stuck.SaveOrThrow(); } catch(IOException) { told=true; }
+            Check("A locked settings file does not end the program",told);
+        }
+        File.Delete(Settings.FilePath);
+        string busy=Path.Combine(StudioStorage.Root,"busy.ini"); File.WriteAllText(busy,"old");
+        var reader=new FileStream(busy,FileMode.Open,FileAccess.Read,FileShare.Read);
+        var release=System.Threading.Tasks.Task.Delay(120).ContinueWith(done=>reader.Dispose());
+        StudioStorage.Replace(busy,"new",true); release.Wait();
+        Check("Saving waits for another reader",File.ReadAllText(busy)=="new" && File.ReadAllText(busy+".bak")=="old");
+        using(var lines=StudioStorage.Lines(busy).GetEnumerator()) { lines.MoveNext(); StudioStorage.Replace(busy,"newer",true); Check("Reading does not block a save",File.ReadAllText(busy)=="newer"); }
+        using(var self=System.Diagnostics.Process.GetCurrentProcess()) {
+            string found; var names=TrayApps.ProcessNames(self.SessionId);
+            Check("Running programs are named like Windows names them",names.TryGetValue(self.Id,out found) && found==self.ProcessName && TrayApps.ProcessNames(self.SessionId).ContainsKey(self.Id));
+        }
         string folder = Path.Combine(StudioStorage.Root,"pack");
         Directory.CreateDirectory(folder);
         using (var pic=new Bitmap(16,16)) { pic.SetPixel(8,8,Color.Magenta); pic.Save(Path.Combine(folder,"Example.png")); }

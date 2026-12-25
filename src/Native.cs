@@ -254,7 +254,7 @@ namespace GlassDesk
         }
         [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
         static extern IntPtr SHGetFileInfo(string path, uint attr, ref SHFILEINFO info, uint size, uint flags);
-        [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr h);
+        [DllImport("user32.dll")] internal static extern bool DestroyIcon(IntPtr h);
 
         [ComImport, Guid("46EB5926-582E-4017-9FDF-E8998DAA0950"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
         interface IImageList
@@ -345,7 +345,7 @@ namespace GlassDesk
             try
             {
                 if (Organizer.ProtectedDesktopPath(path)) return false;
-                var op = new SHFILEOPSTRUCT { wFunc = 3 /*FO_DELETE*/, pFrom = path + "\0\0", fFlags = 0x40 | 0x10 | 0x4 /*ALLOWUNDO|NOCONFIRMATION|SILENT*/ };
+                var op = new SHFILEOPSTRUCT { wFunc = 3 /*FO_DELETE*/, pFrom = path + "\0\0", fFlags = 0x40 | 0x10 | 0x4 | 0x4000 /*ALLOWUNDO|NOCONFIRMATION|SILENT|WANTNUKEWARNING: ask before anything the bin cannot hold is gone for good*/ };
                 return SHFileOperation(ref op) == 0 && !op.fAnyOperationsAborted;
             }
             catch { return false; }

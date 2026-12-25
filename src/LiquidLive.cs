@@ -49,10 +49,23 @@ namespace GlassDesk
             return b;
         }
 
+        readonly ScreenGrab grab = new ScreenGrab();
+        long grabHash; int grabPushed; Size grabSize;
+        /// <summary>Like Capture, into a surface this glass keeps and reuses. The caller must not dispose it.
+        /// same: the screen and the window over it are exactly as last time, so the glass would come out the same.</summary>
+        public Bitmap Grab(Rectangle r, int pushedAt, out bool same)
+        {
+            long hash;
+            var b = grab.Take(r, out hash);
+            same = Image != null && hash == grabHash && pushedAt == grabPushed && b.Size == grabSize;
+            grabHash = hash; grabPushed = pushedAt; grabSize = b.Size;
+            return b;
+        }
+
         /// <summary>Makes the glass for a shape of size sw x sh (screen pixels) from a picture of what's behind it.
         /// back covers the shape plus margin pixels on every side (the rim borrows from just outside).
         /// clear: 0 = frosted (regular), 1 = clear glass.</summary>
-        public bool Update(Bitmap back, int margin, int sw, int sh, float rad, float clear)
+        public unsafe bool Update(Bitmap back, int margin, int sw, int sh, float rad, float clear)
         {
             // half resolution: four times less work, and the blur hides it
             int W = Math.Max(2, sw / 2), H = Math.Max(2, sh / 2), M = margin / 2;
@@ -63,37 +76,35 @@ namespace GlassDesk
             if (sampling == null || sampling.Width != BW || sampling.Height != BH) {
                 if (sampling != null) sampling.Dispose();
                 sampling = new Bitmap(BW, BH, PixelFormat.Format32bppRgb);
-                input = new int[BW * BH]; scratch = new int[BW * BH];
+                input = new int[BW * BH]; scratch = new ulong[BW * BH]; wide = new ulong[BW * BH]; columns = new ulong[BW];
             }
             var small = sampling;
             {
+                int[] px = input;
                 using (var g = Graphics.FromImage(small)) { g.InterpolationMode = InterpolationMode.Bilinear; g.DrawImage(back, new Rectangle(0, 0, BW, BH)); }
-                int[] px = input; Read(small, px);
+                Read(small, px);
                 // nothing behind changed: keep the glass as it is (saves the work and a redraw)
                 long sum = 0; for (int i = 0; i < px.Length; i += 7) sum = sum * 31 + px[i];
                 if (!fresh && sum == lastSum && Image != null && lastSaturation == Saturation && lastExposure == Exposure) return false;
                 lastSaturation = Saturation; lastExposure = Exposure;
                 lastSum = sum;
                 int blur = (int)Math.Round((1f - clear) * 9f + 3f);   // ~ 6 to 24 px at full size
-                BoxBlur(px, scratch, BW, BH, blur); BoxBlur(px, scratch, BW, BH, blur);
+                Blur(px, BW, BH, blur);
                 long lum = 0;
                 if (output == null || output.Length != W * H) output = new int[W * H];
-                var outp = output;
-                for (int y = 0; y < H; y++)
-                    for (int x = 0; x < W; x++)
+                float saturation = Saturation, exposure = Exposure;
+                int count = W * H;
+                fixed (int* outp = output, iR = mapR, iG = mapG, iB = mapB) fixed (byte* alpha = mapA) fixed (float* light = mapL) fixed (ulong* soft = wide)
+                    for (int i = 0; i < count; i++)
                     {
-                        int i = y * W + x;
-                        byte a = mapA[i];
+                        byte a = alpha[i];
                         if (a == 0) { outp[i] = 0; continue; }
-                        int cR = px[mapR[i]] >> 16 & 255;
-                        int cg = px[mapG[i]];
-                        int cB = px[mapB[i]] & 255;
-                        float r = cR, gg = cg >> 8 & 255, b = cB;
+                        float r = (int)(soft[iR[i]] >> 42), gg = (int)(soft[iG[i]] >> 21) & 255, b = (int)soft[iB[i]] & 255;
                         // richer colors (saturation 1.4)
                         float l = 0.299f * r + 0.587f * gg + 0.114f * b;
-                        r = (l + (r - l) * Saturation) * Exposure; gg = (l + (gg - l) * Saturation) * Exposure; b = (l + (b - l) * Saturation) * Exposure;
+                        r = (l + (r - l) * saturation) * exposure; gg = (l + (gg - l) * saturation) * exposure; b = (l + (b - l) * saturation) * exposure;
                         // light gathers in the curved rim
-                        float lift = mapL[i];
+                        float lift = light[i];
                         r += (255 - r) * lift; gg += (255 - gg) * lift; b += (255 - b) * lift;
                         lum += (long)l;
                         outp[i] = (a << 24) | (Clamp(r * a / 255f) << 16) | (Clamp(gg * a / 255f) << 8) | Clamp(b * a / 255f);
@@ -101,14 +112,15 @@ namespace GlassDesk
                 Brightness = lum / (float)Math.Max(1, W * H) / 255f;
                 if (Image == null || Image.Width != W || Image.Height != H) { if (Image != null) Image.Dispose(); Image = new Bitmap(W, H, PixelFormat.Format32bppPArgb); }
                 var bd = Image.LockBits(new Rectangle(0, 0, W, H), ImageLockMode.WriteOnly, PixelFormat.Format32bppPArgb);
-                try { if(bd.Stride==W*4) Marshal.Copy(outp,0,bd.Scan0,W*H); else for (int y = 0; y < H; y++) Marshal.Copy(outp, y * W, bd.Scan0 + y * bd.Stride, W); }
+                try { if(bd.Stride==W*4) Marshal.Copy(output,0,bd.Scan0,W*H); else for (int y = 0; y < H; y++) Marshal.Copy(output, y * W, bd.Scan0 + y * bd.Stride, W); }
                 finally { Image.UnlockBits(bd); }
             }
             return true;
         }
         // These buffers belong to this surface and are only accessed by its UI thread.
         Bitmap sampling;
-        int[] input, scratch, output;
+        int[] input, output;
+        ulong[] scratch, wide, columns; byte[] shares; int sharesFor;
         long lastSum; int margin2 = -1; float clear2 = -1;
 
         static int Clamp(float v) { return v < 0 ? 0 : v > 255 ? 255 : (int)v; }
@@ -129,34 +141,50 @@ namespace GlassDesk
             return iy * w + ix;
         }
 
-        /// <summary>A fast blur (running sums), horizontal then vertical.</summary>
-        static void BoxBlur(int[] px, int[] tmp, int w, int h, int r)
-        {
-            if (r < 1) return;
+        // Three color sums travel in one 64-bit number (21 bits each, no field can overflow or borrow).
+        const ulong Field = (1UL << 21) - 1;
 
-            int div = 2 * r + 1;
-            for (int y = 0; y < h; y++)
+        /// <summary>Two box blurs (running sums), each horizontal then vertical, from px into wide.</summary>
+        unsafe void Blur(int[] source, int w, int h, int r)
+        {
+            int n = w * h, div = 2 * r + 1;
+            if (r > 0 && sharesFor != div)
             {
-                int row = y * w, sr = 0, sg = 0, sb = 0;
-                for (int i = -r; i <= r; i++) { int c = px[row + Math.Min(w - 1, Math.Max(0, i))]; sr += c >> 16 & 255; sg += c >> 8 & 255; sb += c & 255; }
-                for (int x = 0; x < w; x++)
-                {
-                    tmp[row + x] = (sr / div) << 16 | (sg / div) << 8 | (sb / div);
-                    int a = px[row + Math.Min(w - 1, x + r + 1)], b = px[row + Math.Max(0, x - r)];
-                    sr += (a >> 16 & 255) - (b >> 16 & 255); sg += (a >> 8 & 255) - (b >> 8 & 255); sb += (a & 255) - (b & 255);
-                }
+                shares = new byte[255 * div + 1]; sharesFor = div;
+                for (int i = 0; i < shares.Length; i++) shares[i] = (byte)(i / div);
             }
-            for (int x = 0; x < w; x++)
-            {
-                int sr = 0, sg = 0, sb = 0;
-                for (int i = -r; i <= r; i++) { int c = tmp[Math.Min(h - 1, Math.Max(0, i)) * w + x]; sr += c >> 16 & 255; sg += c >> 8 & 255; sb += c & 255; }
-                for (int y = 0; y < h; y++)
+            fixed (int* from = source) fixed (ulong* px = wide)
+                for (int i = 0; i < n; i++) { uint c = (uint)from[i]; px[i] = (ulong)(c >> 16 & 255) << 42 | (ulong)(c >> 8 & 255) << 21 | (c & 255); }
+            if (r < 1) return;
+            fixed (ulong* px = wide, tmp = scratch, sums = columns) fixed (byte* share = shares)
+                for (int pass = 0; pass < 2; pass++)
                 {
-                    px[y * w + x] = (sr / div) << 16 | (sg / div) << 8 | (sb / div);
-                    int a = tmp[Math.Min(h - 1, y + r + 1) * w + x], b = tmp[Math.Max(0, y - r) * w + x];
-                    sr += (a >> 16 & 255) - (b >> 16 & 255); sg += (a >> 8 & 255) - (b >> 8 & 255); sb += (a & 255) - (b & 255);
+                    for (int y = 0; y < h; y++)
+                    {
+                        ulong* row = px + y * w; ulong* dst = tmp + y * w;
+                        ulong sum = 0;
+                        for (int i = -r; i <= r; i++) sum += row[Math.Min(w - 1, Math.Max(0, i))];
+                        for (int x = 0; x < w; x++)
+                        {
+                            dst[x] = (ulong)share[sum >> 42] << 42 | (ulong)share[sum >> 21 & Field] << 21 | share[sum & Field];
+                            int add = x + r + 1, sub = x - r;
+                            sum += row[add < w ? add : w - 1]; sum -= row[sub > 0 ? sub : 0];
+                        }
+                    }
+                    // All columns at once, row by row: the same sums, read in the order memory likes.
+                    for (int x = 0; x < w; x++) sums[x] = 0;
+                    for (int i = -r; i <= r; i++) { ulong* row = tmp + Math.Min(h - 1, Math.Max(0, i)) * w; for (int x = 0; x < w; x++) sums[x] += row[x]; }
+                    for (int y = 0; y < h; y++)
+                    {
+                        ulong* dst = px + y * w; ulong* add = tmp + Math.Min(h - 1, y + r + 1) * w; ulong* sub = tmp + Math.Max(0, y - r) * w;
+                        for (int x = 0; x < w; x++)
+                        {
+                            ulong sum = sums[x];
+                            dst[x] = (ulong)share[sum >> 42] << 42 | (ulong)share[sum >> 21 & Field] << 21 | share[sum & Field];
+                            sums[x] = sum + add[x] - sub[x];
+                        }
+                    }
                 }
-            }
         }
 
         /// <summary>The lens: for each pixel of the rounded shape, where it looks. Near the rim it looks outward
@@ -275,9 +303,38 @@ namespace GlassDesk
         public void Dispose() {
             if (Image != null) { Image.Dispose(); Image = null; }
             if (sampling != null) { sampling.Dispose(); sampling = null; }
-            input = scratch = output = null;
+            input = output = null; scratch = wide = columns = null;
+            grab.Dispose(); grabHash = 0;
             mapG=mapR=mapB=null; mapA=null; mapL=null; w=h=0;
         }
+    }
+
+    /// <summary>A copy of part of the screen in memory that is kept between copies.</summary>
+    internal sealed class ScreenGrab : IDisposable
+    {
+        [DllImport("gdi32.dll")] static extern bool BitBlt(IntPtr dst, int x, int y, int w, int hh, IntPtr src, int sx, int sy, int rop);
+        readonly LayeredCanvas surface = new LayeredCanvas();
+        Bitmap view;
+        public unsafe Bitmap Take(Rectangle r, out long hash)
+        {
+            int w = Math.Max(1, r.Width), h = Math.Max(1, r.Height);
+            if (view == null || view.Width != w || view.Height != h)
+            {
+                Dispose();
+                surface.Ensure(w, h);
+                view = new Bitmap(w, h, w * 4, PixelFormat.Format32bppRgb, surface.Bits);
+            }
+            IntPtr screen = Native.GetDC(IntPtr.Zero);
+            try { BitBlt(surface.Dc, 0, 0, r.Width, r.Height, screen, r.X, r.Y, 0x00CC0020 /*SRCCOPY, no CAPTUREBLT*/); GdiFlush(); }
+            finally { Native.ReleaseDC(IntPtr.Zero, screen); }
+            ulong sum = 14695981039346656037UL; int n = w * h;
+            uint* p = (uint*)surface.Bits;
+            for (int i = 0; i < n; i++) sum = (sum ^ (p[i] & 0xffffff)) * 1099511628211UL;
+            hash = (long)sum;
+            return view;
+        }
+        [DllImport("gdi32.dll")] static extern bool GdiFlush();
+        public void Dispose() { if (view != null) { view.Dispose(); view = null; } surface.Dispose(); }
     }
 
     /// <summary>A drawing surface that Windows shows directly as a layered window: drawn into once, no copies.</summary>
@@ -288,6 +345,8 @@ namespace GlassDesk
         IntPtr mem, hbmp, old, bits;
         public Bitmap Bmp;
         public int Width, Height;
+        internal IntPtr Bits { get { return bits; } }
+        internal IntPtr Dc { get { return mem; } }
 
         /// <summary>A canvas of this size (made again only when the size changes).</summary>
         public Bitmap Ensure(int w, int h)
@@ -314,14 +373,14 @@ namespace GlassDesk
         public int PushedAt; public Point PushedTo; public byte PushedAlpha = 255;
         bool? inCapture;           // does a screen copy include this window? (it depends on the Windows version)
         bool[] known;
-        int[] px, mine; float[] sr, sg, sb, sw, tmp;
+        int[] mine, near; float[] sr, sg, sb, sw, tmp, share; readonly float[] seen = new float[256];
 
         /// <summary>A copy of the screen around this window may contain the window itself (newer Windows copies
         /// layered windows too). Then the glass would blur its own icons, again and again: smears of the apps
         /// inside the dock. This takes the window's last picture back out: where it was see-through, what was
         /// behind is worked out exactly; where it was solid (icons, the glass), it is filled in from around it,
         /// which the blur that follows makes look the same. Parts of the copy that are off the screen are filled too.</summary>
-        public void Clean(Bitmap cap, Rectangle capRect, Rectangle screen)
+        public unsafe void Clean(Bitmap cap, Rectangle capRect, Rectangle screen)
         {
             if (cap == null || Bmp == null) return;
             int W = cap.Width, H = cap.Height;
@@ -333,8 +392,7 @@ namespace GlassDesk
             try
             {
                 int stride = bd.Stride / 4;
-                if (px == null || px.Length < stride * H) px = new int[stride * H];
-                Marshal.Copy(bd.Scan0, px, 0, stride * H);
+                int* px = (int*)bd.Scan0;
                 float ga = PushedAlpha / 255f;
                 bool un = false;
                 if (ow > 0 && oh > 0)
@@ -359,57 +417,83 @@ namespace GlassDesk
                 if (sr == null || sr.Length < gn) { sr = new float[gn]; sg = new float[gn]; sb = new float[gn]; sw = new float[gn]; tmp = new float[gn]; }
                 Array.Clear(sr, 0, gn); Array.Clear(sg, 0, gn); Array.Clear(sb, 0, gn); Array.Clear(sw, 0, gn);
                 if(known==null || known.Length<W*H) known=new bool[W*H]; else Array.Clear(known,0,W*H);
-                for (int y = 0; y < H; y++)
+                if (tmp.Length < Math.Max(gn, gw)) tmp = new float[Math.Max(gn, gw)];
+                if (share == null || share.Length < Math.Max(W, gw)) { share = new float[Math.Max(W, gw)]; near = new int[Math.Max(W, gw)]; }
+                for (int i = 0; i < 256; i++) seen[i] = i * ga / 255f;
+                // the part of the copy that is on the screen, and the part of that under the window
+                int left = Math.Max(0, screen.X - capRect.X), right = Math.Min(W, screen.Right - capRect.X);
+                int first = Math.Max(0, screen.Y - capRect.Y), last = Math.Min(H, screen.Bottom - capRect.Y);
+                int oy = o.Y - capRect.Y, ox = o.X - capRect.X;
+                fixed (float* fr = sr, fg = sg, fb = sb, fw = sw, see = seen) fixed (bool* know = known) fixed (int* own = mine)
                 {
-                    int sy = capRect.Y + y;
-                    for (int x = 0; x < W; x++)
+                    for (int y = first; y < last; y++)
                     {
-                        int sx = capRect.X + x, i = y * stride + x;
-                        if (!screen.Contains(sx, sy)) continue;
-                        int c = px[i];
-                        float r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
-                        if (un && o.Contains(sx, sy))
+                        int* line = px + y * stride; bool* knows = know + y * W;
+                        int grid = (y / q) * gw;
+                        bool under = un && y >= oy && y < oy + oh;
+                        int* window = under ? own + (y - oy) * ow - ox : null;
+                        for (int x = left; x < right; )
                         {
-                            int m = mine[(sy - o.Y) * ow + (sx - o.X)];
-                            float a = ((m >> 24) & 255) * ga / 255f;
-                            if (a > 0.82f) continue;
-                            if (a > 0.004f)
+                            int gi = grid + x / q, end = Math.Min(right, (x / q + 1) * q);
+                            float cr = fr[gi], cg = fg[gi], cb = fb[gi], cw = fw[gi];
+                            for (; x < end; x++)
                             {
-                                float inv = 1f / (1f - a);
-                                r = Clamp((r - ((m >> 16) & 255) * ga) * inv); g = Clamp((g - ((m >> 8) & 255) * ga) * inv); b = Clamp((b - (m & 255) * ga) * inv);
-                                px[i] = (255 << 24) | ((int)r << 16) | ((int)g << 8) | (int)b;
+                                int c = line[x];
+                                float r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+                                if (under && x >= ox && x < ox + ow)
+                                {
+                                    int m = window[x];
+                                    float a = see[(m >> 24) & 255];
+                                    if (a > 0.82f) continue;
+                                    if (a > 0.004f)
+                                    {
+                                        float inv = 1f / (1f - a);
+                                        r = Clamp((r - ((m >> 16) & 255) * ga) * inv); g = Clamp((g - ((m >> 8) & 255) * ga) * inv); b = Clamp((b - (m & 255) * ga) * inv);
+                                        line[x] = (255 << 24) | ((int)r << 16) | ((int)g << 8) | (int)b;
+                                    }
+                                }
+                                knows[x] = true;
+                                cr += r; cg += g; cb += b; cw += 1;
                             }
+                            fr[gi] = cr; fg[gi] = cg; fb[gi] = cb; fw[gi] = cw;
                         }
-                        known[y * W + x] = true;
-                        int gi = (y / q) * gw + x / q;
-                        sr[gi] += r; sg[gi] += g; sb[gi] += b; sw[gi] += 1;
                     }
                 }
                 // spread what we know over the gaps (a wide blur that only counts known pixels), twice
                 int rad = Math.Max(3, Math.Min(gw, gh) / 2);
                 for (int pass = 0; pass < 2; pass++)
-                    foreach (var a in new[] { sr, sg, sb, sw }) { BoxH(a, gw, gh, rad); BoxV(a, gw, gh, rad); }
-                for (int y = 0; y < H; y++)
-                    for (int x = 0; x < W; x++)
+                { Spread(sr, gw, gh, rad); Spread(sg, gw, gh, rad); Spread(sb, gw, gh, rad); Spread(sw, gw, gh, rad); }
+                for (int x = 0; x < W; x++)
+                {
+                    float fx = Math.Max(0, Math.Min(gw - 1.001f, (x + 0.5f) / q - 0.5f));
+                    near[x] = (int)fx; share[x] = fx - near[x];
+                }
+                fixed (float* fr = sr, fg = sg, fb = sb, fw = sw, along = share) fixed (bool* know = known) fixed (int* cell = near)
+                    for (int y = 0; y < H; y++)
                     {
-                        if (known[y * W + x]) continue;
-                        // bilinear from the grid
-                        float fx = Math.Max(0, Math.Min(gw - 1.001f, (x + 0.5f) / q - 0.5f)), fy = Math.Max(0, Math.Min(gh - 1.001f, (y + 0.5f) / q - 0.5f));
-                        int x0 = (int)fx, y0 = (int)fy, x1 = Math.Min(gw - 1, x0 + 1), y1 = Math.Min(gh - 1, y0 + 1);
-                        float tx = fx - x0, ty = fy - y0;
-                        float r = 0, g = 0, b = 0, w = 0;
-                        Acc(y0 * gw + x0, (1 - tx) * (1 - ty), ref r, ref g, ref b, ref w);
-                        Acc(y0 * gw + x1, tx * (1 - ty), ref r, ref g, ref b, ref w);
-                        Acc(y1 * gw + x0, (1 - tx) * ty, ref r, ref g, ref b, ref w);
-                        Acc(y1 * gw + x1, tx * ty, ref r, ref g, ref b, ref w);
-                        if (w > 1e-4f) { r /= w; g /= w; b /= w; } else { r = g = b = 40; }
-                        px[y * stride + x] = (255 << 24) | ((int)Clamp(r) << 16) | ((int)Clamp(g) << 8) | (int)Clamp(b);
+                        int* line = px + y * stride; bool* knows = know + y * W;
+                        float fy = Math.Max(0, Math.Min(gh - 1.001f, (y + 0.5f) / q - 0.5f));
+                        int y0 = (int)fy, y1 = Math.Min(gh - 1, y0 + 1);
+                        float ty = fy - y0;
+                        for (int x = 0; x < W; x++)
+                        {
+                            if (knows[x]) continue;
+                            // bilinear from the grid
+                            int x0 = cell[x], x1 = Math.Min(gw - 1, x0 + 1);
+                            float tx = along[x];
+                            int p0 = y0 * gw + x0, p1 = y0 * gw + x1, p2 = y1 * gw + x0, p3 = y1 * gw + x1;
+                            float f0 = (1 - tx) * (1 - ty), f1 = tx * (1 - ty), f2 = (1 - tx) * ty, f3 = tx * ty;
+                            float r = fr[p0] * f0 + fr[p1] * f1 + fr[p2] * f2 + fr[p3] * f3;
+                            float g = fg[p0] * f0 + fg[p1] * f1 + fg[p2] * f2 + fg[p3] * f3;
+                            float b = fb[p0] * f0 + fb[p1] * f1 + fb[p2] * f2 + fb[p3] * f3;
+                            float w = fw[p0] * f0 + fw[p1] * f1 + fw[p2] * f2 + fw[p3] * f3;
+                            if (w > 1e-4f) { r /= w; g /= w; b /= w; } else { r = g = b = 40; }
+                            line[x] = (255 << 24) | ((int)Clamp(r) << 16) | ((int)Clamp(g) << 8) | (int)Clamp(b);
+                        }
                     }
-                Marshal.Copy(px, 0, bd.Scan0, stride * H);
             }
             finally { cap.UnlockBits(bd); }
         }
-        void Acc(int i, float f, ref float r, ref float g, ref float b, ref float w) { r += sr[i] * f; g += sg[i] * f; b += sb[i] * f; w += sw[i] * f; }
         static float Clamp(float v) { return v < 0 ? 0 : v > 255 ? 255 : v; }
 
         void ReadMine(Rectangle o, int ow, int oh)
@@ -426,33 +510,25 @@ namespace GlassDesk
             finally { Bmp.UnlockBits(bd); }
         }
 
-        void BoxH(float[] a, int w, int h, int r)
+        // One wide box blur of the small grid: rows, then all columns side by side.
+        unsafe void Spread(float[] data, int w, int h, int r)
         {
-            for (int y = 0; y < h; y++)
+            fixed (float* a = data, t = tmp, sums = share)
             {
-                int o = y * w; float sum = 0;
-                for (int x = -r; x <= r; x++) sum += a[o + Math.Max(0, Math.Min(w - 1, x))];
-                for (int x = 0; x < w; x++)
-                {
-                    tmp[o + x] = sum;
-                    sum += a[o + Math.Min(w - 1, x + r + 1)] - a[o + Math.Max(0, x - r)];
-                }
-            }
-            Array.Copy(tmp, a, w * h);
-        }
-        void BoxV(float[] a, int w, int h, int r)
-        {
-            for (int x = 0; x < w; x++)
-            {
-                float sum = 0;
-                for (int y = -r; y <= r; y++) sum += a[Math.Max(0, Math.Min(h - 1, y)) * w + x];
                 for (int y = 0; y < h; y++)
                 {
-                    tmp[y * w + x] = sum;
-                    sum += a[Math.Min(h - 1, y + r + 1) * w + x] - a[Math.Max(0, y - r) * w + x];
+                    float* row = a + y * w; float* dst = t + y * w; float sum = 0;
+                    for (int x = -r; x <= r; x++) sum += row[Math.Max(0, Math.Min(w - 1, x))];
+                    for (int x = 0; x < w; x++) { dst[x] = sum; sum += row[Math.Min(w - 1, x + r + 1)] - row[Math.Max(0, x - r)]; }
+                }
+                for (int x = 0; x < w; x++) sums[x] = 0;
+                for (int y = -r; y <= r; y++) { float* row = t + Math.Max(0, Math.Min(h - 1, y)) * w; for (int x = 0; x < w; x++) sums[x] += row[x]; }
+                for (int y = 0; y < h; y++)
+                {
+                    float* dst = a + y * w; float* add = t + Math.Min(h - 1, y + r + 1) * w; float* sub = t + Math.Max(0, y - r) * w;
+                    for (int x = 0; x < w; x++) { dst[x] = sums[x]; sums[x] += add[x] - sub[x]; }
                 }
             }
-            Array.Copy(tmp, a, w * h);
         }
 
         public bool Push(IntPtr window, int x, int y, byte alpha)

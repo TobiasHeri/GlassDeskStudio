@@ -211,10 +211,11 @@ namespace GlassDesk
             {
                 int m = Height / 2;
                 var src = new Rectangle(Left - m, Top - m, Width + 2 * m, Height + 2 * m);
-                Bitmap back;
+                Bitmap back; bool same = false;
                 if (app.Preview) { back = new Bitmap(src.Width, src.Height); using (var g = Graphics.FromImage(back)) g.DrawImage(Backdrop.For(new Rectangle(0, 0, 1920, 1080), -1), new Rectangle(0, 0, src.Width, src.Height), src, GraphicsUnit.Pixel); }
-                else { back = LiquidSurface.Capture(src); canvas.Clean(back, src, Screen.FromHandle(Handle).Bounds); }
-                using (back) liquid.Update(back, m, Width, Height, 0, 0.4f);
+                else { back = liquid.Grab(src, canvas.PushedAt, out same); if (!same) canvas.Clean(back, src, Screen.FromHandle(Handle).Bounds); }
+                if (!same) liquid.Update(back, m, Width, Height, 0, 0.4f);
+                if (app.Preview) back.Dispose();
             }
             catch (Exception ex) { Program.Log(ex); }
         }

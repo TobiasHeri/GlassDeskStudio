@@ -347,7 +347,7 @@ namespace GlassDesk
         {
             if (!Native.IsWindows) return "";
             string s;
-            if (argsCache.TryGetValue(lnk, out s)) return s;
+            lock (argsCache) if (argsCache.TryGetValue(lnk, out s)) return s;
             s = "";
             object o = null;
             try
@@ -360,7 +360,7 @@ namespace GlassDesk
             }
             catch { }
             finally { if (o != null) try { Marshal.ReleaseComObject(o); } catch { } }
-            argsCache[lnk] = s;
+            lock (argsCache) argsCache[lnk] = s;
             return s;
         }
         /// <summary>The program a .lnk shortcut starts, or "" (for shortcuts to Store apps or web pages).</summary>
@@ -368,7 +368,7 @@ namespace GlassDesk
         {
             if (!Native.IsWindows) return "";
             string s;
-            if (linkCache.TryGetValue(lnk, out s)) return s;
+            lock (linkCache) if (linkCache.TryGetValue(lnk, out s)) return s;
             s = "";
             object o = null;
             try
@@ -381,7 +381,7 @@ namespace GlassDesk
             }
             catch { }
             finally { if (o != null) try { Marshal.ReleaseComObject(o); } catch { } }
-            linkCache[lnk] = s;
+            lock (linkCache) linkCache[lnk] = s;
             return s;
         }
     }

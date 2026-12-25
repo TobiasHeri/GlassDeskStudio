@@ -168,6 +168,16 @@ namespace GlassDesk
             return child.StartsWith(f, StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>Really deleted: its folder is there and the file is not. A USB stick that is unplugged or a network
+        /// drive that sleeps does not count, its files keep their place.</summary>
+        internal static bool Gone(string path)
+        {
+            if (File.Exists(path) || Directory.Exists(path)) return false;
+            try { string dir = Path.GetDirectoryName(path); return string.IsNullOrEmpty(dir) || Directory.Exists(dir); }
+            catch (ArgumentException) { return true; }
+            catch (PathTooLongException) { return true; }
+        }
+
         public static List<DesktopItem> List(string folder)
         {
             var items = new List<DesktopItem>();

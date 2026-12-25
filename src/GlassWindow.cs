@@ -503,19 +503,19 @@ namespace GlassDesk
         // ================= liquid glass, the Apple ideas =================
 
         // ---- 2. press: the glass squishes a little, springs back, and a shimmer sweeps across ----
-        int pressStart = -100000;
+        int pressStart; bool pressed;
         System.Windows.Forms.Timer pressTimer;
         const int PressMs = 650;
         float PressT { get { return (Environment.TickCount - pressStart) / 1000f; } }
-        bool Pressing { get { return Environment.TickCount - pressStart < PressMs; } }
+        bool Pressing { get { return pressed && unchecked((uint)(Environment.TickCount - pressStart)) < PressMs; } }
         void StartPress()
         {
             if (!LiquidOn || !Smooth) return;
-            pressStart = Environment.TickCount;
+            pressStart = Environment.TickCount; pressed = true;
             if (pressTimer == null)
             {
                 pressTimer = new System.Windows.Forms.Timer { Interval = 15 };
-                pressTimer.Tick += delegate { if (!Pressing) pressTimer.Stop(); Redraw(); };
+                pressTimer.Tick += delegate { if (!Pressing) { pressed = false; pressTimer.Stop(); } Redraw(); };
             }
             pressTimer.Start();
         }
@@ -701,14 +701,21 @@ namespace GlassDesk
         int fadeStart, fadeMs; float fadeFrom, fadeTo; Action fadeDone;
         bool Smooth { get { return !Cfg.LowPower && !App.Preview; } }
 
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) foreach (var t in new[] { fadeTimer, hoverTimer, pressTimer, animTimer }) if (t != null) t.Dispose();
+            base.Dispose(disposing);
+        }
+
         public void FadeTo(float target, int ms, Action done)
         {
-            if (!IsHandleCreated || !Smooth) { fadeAlpha = (byte)(target * 255); if (IsHandleCreated) Native.SetLayeredAlpha(Handle, fadeAlpha); if (done != null) done(); return; }
+            if (!IsHandleCreated || !Smooth) { if (fadeTimer != null) fadeTimer.Stop(); fadeAlpha = (byte)(target * 255); if (IsHandleCreated) Native.SetLayeredAlpha(Handle, fadeAlpha); if (done != null) done(); return; }
             if (fadeTimer == null)
             {
                 fadeTimer = new System.Windows.Forms.Timer { Interval = 15 };
                 fadeTimer.Tick += delegate
                 {
+                    if (IsDisposed || !IsHandleCreated) { fadeTimer.Stop(); return; }
                     float t = Math.Min(1f, (Environment.TickCount - fadeStart) / (float)Math.Max(1, fadeMs));
                     float e = fadeTo > fadeFrom ? Ease(t) : t * t;   // ease out when appearing, ease in when leaving
                     fadeAlpha = (byte)Math.Round(255 * (fadeFrom + (fadeTo - fadeFrom) * e));
@@ -735,7 +742,7 @@ namespace GlassDesk
                 // a small delay per panel so they appear one after another, not all at once
                 int delay = Math.Min(160, (Math.Abs(Id.GetHashCode()) % 6) * 30);
                 var t0 = new System.Windows.Forms.Timer { Interval = Math.Max(1, delay) };
-                t0.Tick += delegate { t0.Stop(); t0.Dispose(); if (fadeAlpha < 255 && Visible) FadeTo(1f, 260, null); };
+                t0.Tick += delegate { t0.Stop(); t0.Dispose(); if (IsDisposed || fadeTimer != null && fadeTimer.Enabled && fadeTo < 1f) return; if (fadeAlpha < 255 && Visible) FadeTo(1f, 260, null); };
                 t0.Start();
             }
             base.OnVisibleChanged(e);
@@ -871,7 +878,7 @@ namespace GlassDesk
                 r = Snap(r);
                 Location = new Point(r.X - pad, r.Y - pad);
                 // the blurred wallpaper behind the panel has to follow it while it moves
-                if ((UsesBackdrop || LiquidOn) && Environment.TickCount - lastMoveDraw > 30) { lastMoveDraw = Environment.TickCount; Redraw(); }
+                if ((UsesBackdrop || LiquidOn) && unchecked((uint)(Environment.TickCount - lastMoveDraw)) > 30) { lastMoveDraw = Environment.TickCount; Redraw(); }
                 return;
             }
             int zn = Cfg.LockPositions ? 0 : ResizeZone(e.Location);
@@ -939,6 +946,9 @@ namespace GlassDesk
         const int WM_WINDOWPOSCHANGING = 0x46, WM_MOUSEACTIVATE = 0x21;
         protected override void WndProc(ref Message m)
         {
+            // Explorer restarted: the desktop this panel belongs behind everything to is a new one
+            if (DockNative.ShellRestarted != 0 && m.Msg == DockNative.ShellRestarted && !Disposing && !IsDisposed && IsHandleCreated)
+                BeginInvoke(new Action(delegate { if (!IsDisposed) App.Safe("panel after Explorer restart", ApplyStyle); }));
             if (m.Msg == WM_MOUSEACTIVATE) { m.Result = new IntPtr(3); return; } // MA_NOACTIVATE
             if (m.Msg == WM_WINDOWPOSCHANGING && Cfg.KeepBehindWindows && Native.IsWindows && !App.Peeking)
             {

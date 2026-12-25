@@ -113,8 +113,11 @@ namespace GlassDesk
         static void Hide(IntPtr window)
         {
             bool visible = Native.IsWindowVisible(window);
+            // While Explorer starts, its main taskbar exists for a moment before it is shown. That is not "hidden by
+            // the user": remembering it like that would leave Windows without a taskbar after Studio closes.
+            bool before = visible || window == DockNative.Taskbar();
             if (GetProp(window, Original) == IntPtr.Zero &&
-                !SetProp(window, Original, visible ? Visible : Hidden)) {
+                !SetProp(window, Original, before ? Visible : Hidden)) {
                 if (DockNative.IsWindow(window)) throw new Win32Exception(Marshal.GetLastWin32Error());
                 return;
             }

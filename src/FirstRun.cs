@@ -142,7 +142,7 @@ namespace GlassDesk
                 SetPins(s,selected);
                 for(int i=0;i<monitors.Count;i++) s.Display(monitors[i].Key).Enabled=displays.GetItemChecked(i);
                 if(Needed(Settings.FilePath)) {
-                    s.Save();
+                    s.SaveOrThrow();
                     if(StudioStorage.Portable && s.StartWithWindows) {
                         try { StudioLogin.Set(true); }
                         catch(Exception ex) { s.StartWithWindows=false; s.Save(); Program.Log(ex); MessageBox.Show(this,ex.Message,Text); }

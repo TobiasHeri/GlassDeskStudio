@@ -14,7 +14,7 @@ namespace GlassDesk
 {
     internal class SpotlightForm : Form
     {
-        class Hit { public string Title, Sub, Kind, Path; public Bitmap Icon; public string Glyph; public Action Run; public float Score; }
+        class Hit { public string Title, Sub, Kind, Path; public DesktopItem File; Bitmap own; public Bitmap Icon { get { return File != null ? File.Icon : own; } set { own = value; } } public string Glyph; public Action Run; public float Score; }
 
         readonly App app;
         float k;
@@ -115,12 +115,12 @@ namespace GlassDesk
             if (filter == "" || filter == "apps")
             {
                 if (apps == null) apps = app.InstalledApps();
-                foreach (var a in apps) { float s = Score(a.Name, ql); if (s > 0) { var a2 = a; hits.Add(new Hit { Title = a.Name, Sub = Lang.L("App"), Icon = a.Icon, Path = a.Path, Kind = "app", Score = s + 3, Run = delegate { Start(a2.Path); } }); } }
+                foreach (var a in apps) { float s = Score(a.Name, ql); if (s > 0) { var a2 = a; hits.Add(new Hit { Title = a.Name, Sub = Lang.L("App"), File = a, Path = a.Path, Kind = "app", Score = s + 3, Run = delegate { Start(a2.Path); } }); } }
             }
             if (filter == "" || filter == "files")
             {
                 if (files == null) files = Files();
-                foreach (var f in files) { float s = Score(f.Name, ql); if (s > 0) { var f2 = f; hits.Add(new Hit { Title = f.Name, Sub = ShortDir(f.Path), Icon = f.Icon, Path = f.Path, Kind = f.IsDir ? "folder" : "file", Score = s + 1, Run = delegate { Start(f2.Path); } }); } }
+                foreach (var f in files) { float s = Score(f.Name, ql); if (s > 0) { var f2 = f; hits.Add(new Hit { Title = f.Name, Sub = ShortDir(f.Path), File = f, Path = f.Path, Kind = f.IsDir ? "folder" : "file", Score = s + 1, Run = delegate { Start(f2.Path); } }); } }
             }
             if (filter == "" || filter == "actions")
                 foreach (var a in Actions()) { float s = Score(a.Title, ql); if (s > 0 || (filter == "actions" && ql.Length == 0)) { a.Score = s + 2; hits.Add(a); } }

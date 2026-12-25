@@ -118,6 +118,18 @@ namespace GlassDesk
         // ---- one finished picture per icon and look ----
         static readonly Dictionary<string, Bitmap> cache = new Dictionary<string, Bitmap>();
         static readonly Dictionary<string, long> stamps = new Dictionary<string, long>();
+        static readonly Dictionary<string, int> usedAt = new Dictionary<string, int>();
+        /// <summary>Lets go of pictures of apps that closed or of sizes and looks no longer in use.</summary>
+        internal static void Trim(int idleMs)
+        {
+            int now = Environment.TickCount;
+            foreach (string key in new List<string>(cache.Keys))
+            {
+                int at;
+                if (usedAt.TryGetValue(key, out at) && unchecked((uint)(now - at)) < idleMs) continue;
+                cache[key].Dispose(); cache.Remove(key); stamps.Remove(key); usedAt.Remove(key);
+            }
+        }
         /// <summary>The icon drawn once in the look and kept. Live tiles (widgets) pass a stamp that changes when
         /// what they show changes (every second for a clock); then the picture is made again in the same place.
         /// aspect: width / height (wide widgets are 2 wide).</summary>
@@ -127,6 +139,7 @@ namespace GlassDesk
         {
             Bitmap b; long old;
             key = key + "|" + unit + (shadow ? "s" : "");
+            usedAt[key] = Environment.TickCount;
             if (cache.TryGetValue(key, out b) && stamps.TryGetValue(key, out old) && old == stamp) return b;
             if (b == null && cache.Count > 900) Clear();
             float f = unit / 128f;
@@ -153,6 +166,6 @@ namespace GlassDesk
             cache[key] = b; stamps[key] = stamp;
             return b;
         }
-        public static void Clear() { foreach (var v in cache.Values) v.Dispose(); cache.Clear(); stamps.Clear(); }
+        public static void Clear() { foreach (var v in cache.Values) v.Dispose(); cache.Clear(); stamps.Clear(); usedAt.Clear(); }
     }
 }

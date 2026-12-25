@@ -49,9 +49,38 @@ namespace GlassDesk
                 using (var writer = new StreamWriter(stream, new UTF8Encoding(false))) {
                     writer.Write(content); writer.Flush(); stream.Flush(true);
                 }
-                if (File.Exists(path)) File.Replace(tmp, path, backup ? path + ".bak" : null);
-                else File.Move(tmp, path);
+                // The wallpaper process, a virus scanner or a backup may be reading the file at this very moment.
+                for (int attempt = 0; ; attempt++) {
+                    try {
+                        if (File.Exists(path)) File.Replace(tmp, path, backup ? path + ".bak" : null);
+                        else File.Move(tmp, path);
+                        break;
+                    } catch (Exception ex) {
+                        // sharing or lock violation, or one of the three ways replacing a file can stop half way
+                        int code = ex.HResult & 0xffff;
+                        bool busy = ex is UnauthorizedAccessException || ex is IOException && (code == 32 || code == 33 || code >= 1175 && code <= 1177);
+                        if (attempt >= 20 || !busy || !File.Exists(tmp)) throw;
+                        System.Threading.Thread.Sleep(20);
+                    }
+                }
             } finally { if (File.Exists(tmp)) File.Delete(tmp); }
+        }
+
+        // Where the time between sign-in and the finished desktop goes. One line per start.
+        static readonly System.Text.StringBuilder steps = new System.Text.StringBuilder();
+        internal static void Step(string name)
+        {
+            if (steps.Length > 0) steps.Append(", ");
+            using (var self = Process.GetCurrentProcess()) steps.Append(name).Append(' ').Append((int)(DateTime.Now - self.StartTime).TotalMilliseconds);
+        }
+        internal static void LogSteps() { Log("Start (ms since the process began): " + steps); steps.Length = 0; }
+
+        /// <summary>Reads line by line without standing in the way of a save.</summary>
+        internal static System.Collections.Generic.IEnumerable<string> Lines(string path)
+        {
+            using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            using (var reader = new StreamReader(stream, new UTF8Encoding(false, true)))
+                for (string line; (line = reader.ReadLine()) != null; ) yield return line;
         }
 
         static readonly object gate = new object();

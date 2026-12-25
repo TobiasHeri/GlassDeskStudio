@@ -20,6 +20,7 @@ namespace GlassDesk
                 }
             }
         }
+        internal static bool MainDesktop { get { return desktopName.Value == "DEFAULT"; } }
         [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
         [DllImport("user32.dll")] static extern IntPtr GetThreadDesktop(uint thread);
         [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
@@ -52,9 +53,13 @@ namespace GlassDesk
             StudioStorage.Log("Invalid shell recovery record archived at " + saved);
         }
         static Process guard;
+        static readonly object arming = new object();
+        /// <summary>Starts the waiter while the rest of the program loads, so the first change need not wait for it.</summary>
+        internal static void ArmAsync() { ThreadPool.QueueUserWorkItem(delegate { App.Safe("recovery process", Arm); }); }
 
         // Start the independent waiter before the first change to Explorer in this session.
-        static void Arm()
+        static void Arm() { lock (arming) StartGuard(); }
+        static void StartGuard()
         {
             if (guard != null && !guard.HasExited) return;
             if (guard != null) guard.Dispose();
@@ -63,7 +68,7 @@ namespace GlassDesk
             using (var self = Process.GetCurrentProcess()) {
                 var args = "--watch " + self.Id + " " + self.StartTime.ToUniversalTime().Ticks + " " + name;
                 guard = Process.Start(new ProcessStartInfo(Application.ExecutablePath, args) { UseShellExecute = false, CreateNoWindow = true });
-                if (!ready.WaitOne(3000)) {
+                if (!ready.WaitOne(8000)) {
                     guard.Dispose(); guard = null;
                     throw new IOException("Shell recovery process did not acknowledge startup.");
                 }
@@ -76,7 +81,9 @@ namespace GlassDesk
                 using (var ready = EventWaitHandle.OpenExisting(args[3])) {
                     if (parent.StartTime.ToUniversalTime().Ticks != long.Parse(args[2], CultureInfo.InvariantCulture)) return 2;
                     var handle = parent.Handle;
-                    ready.Set(); parent.WaitForExit();
+                    ready.Set();
+                    // From here on it only waits, for days: keep nothing in memory for that.
+                    if (!parent.WaitForExit(4000)) { App.Safe("memory", Memory.Release); parent.WaitForExit(); }
                 }
                 // A new owner always recovers pending records before changing the shell.
                 using (var mutex = new Mutex(false, Instance)) {

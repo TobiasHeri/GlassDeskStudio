@@ -73,6 +73,7 @@ namespace GlassDesk
         }
         internal static void Swap(string current,string staged,string backup)
         {
+            if(File.Exists(backup)) File.Delete(backup);   // left from an earlier update of the same version
             File.Move(current,backup);
             try { File.Move(staged,current); }
             catch { File.Move(backup,current); throw; }
@@ -184,7 +185,7 @@ namespace GlassDesk
                 string directory=release.Installer?Path.Combine(StudioStorage.Root,"Updates"):Path.GetDirectoryName(current);
                 path=await Task.Run(()=>release.Download(directory));
                 if(disposed || dialog!=owner) return;
-                app.Settings.Save();
+                app.Settings.SaveOrThrow();
                 if(release.Installer) {
                     Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,"msiexec.exe"),"/i \""+path+"\"") { UseShellExecute=false });
                 } else {

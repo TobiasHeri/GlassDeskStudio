@@ -56,17 +56,21 @@ namespace GlassDesk {
                     Marshal.ReleaseComObject(devices);
                 }
             }
+            double heard;
             internal void Update(bool needed,double now){
                 if(!needed){if(client!=null) Dispose();return;}
                 if(now<next)return;
                 next=now+.032;
                 try{
-                    if(client==null) Open();
+                    // Silence also looks like this, but so does a switch to other speakers: ask for the current ones again.
+                    if(client!=null && now-heard>10) Dispose();
+                    if(client==null) { Open(); heard=now; }
                     float lo=0,center=0,hi=0;
                     for(int packet=0;packet<32;packet++){
                         int count,flags; IntPtr data;
                         packets.GetNextPacketSize(out count);
                         if(count==0)break;
+                        heard=now;
                         packets.GetBuffer(out data,out count,out flags,IntPtr.Zero,IntPtr.Zero);
                         try {
                             if((flags&2)!=0)continue;

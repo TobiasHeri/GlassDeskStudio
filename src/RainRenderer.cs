@@ -28,6 +28,13 @@ namespace GlassDesk
         [DllImport(GL)] static extern void glClearColor(float r,float g,float b,float a);
         [DllImport(GL)] static extern void glClear(int mask);
         [DllImport(GL)] static extern void glInterleavedArrays(int format,int stride,IntPtr ptr);
+        [DllImport(GL)] static extern void glReadPixels(int x,int y,int w,int h,int format,int type,[Out] int[] data);
+        /// <summary>The finished frame, bottom row first. Only valid from Frame's beforeSwap.</summary>
+        internal static int[] Pixels(Size size) {
+            var data=new int[size.Width*size.Height];
+            glReadPixels(0,0,size.Width,size.Height,0x80E1,5121,data);
+            return data;
+        }
         [DllImport(GL)] static extern void glDrawArrays(int mode,int first,int count);
 
         struct Vertex { public float U,V; public uint Color; public float X,Y,Z; }

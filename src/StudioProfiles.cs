@@ -31,7 +31,7 @@ namespace GlassDesk
         internal static Settings Activate(Settings previous, string name)
         {
             string next = PathFor(name);
-            previous.Save();
+            previous.SaveOrThrow();
             string current = Path.Combine(StudioStorage.Root, "settings.ini");
             StudioStorage.Replace(PathFor(previous.ProfileName), File.ReadAllText(current), true);
             Settings result;
@@ -45,7 +45,7 @@ namespace GlassDesk
                 if (name == "School") { result.ShowNotes = true; result.ShowFocus = true; result.ShowCalendar = true; }
             }
             result.StartWithWindows=previous.StartWithWindows;
-            result.ProfileName = name; result.Save(); return result;
+            result.ProfileName = name; result.SaveOrThrow(); return result;
         }
     }
 }

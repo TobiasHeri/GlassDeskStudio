@@ -59,15 +59,10 @@ namespace GlassDesk
             var resolved = new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
             int session;
             using(var own=Process.GetCurrentProcess()) session=own.SessionId;
-            foreach (var p in Process.GetProcesses()) using(p) {
-                try {
-                    if(p.SessionId!=session) continue;
-                    List<int> ids;
-                    if(!running.TryGetValue(p.ProcessName,out ids)) running[p.ProcessName]=ids=new List<int>();
-                    ids.Add(p.Id);
-                }
-                catch(InvalidOperationException) { continue; }
-                catch(System.ComponentModel.Win32Exception) { continue; }
+            foreach (var p in ProcessNames(session)) {
+                List<int> ids;
+                if(!running.TryGetValue(p.Value,out ids)) running[p.Value]=ids=new List<int>();
+                ids.Add(p.Key);
             }
             var hidden = new HashSet<string>(hiddenNames.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries), StringComparer.OrdinalIgnoreCase);
             string self = Path.GetFileNameWithoutExtension(System.Windows.Forms.Application.ExecutablePath);
@@ -104,23 +99,84 @@ namespace GlassDesk
                 found.Add(e);
             };
             // Windows 11
-            using (var k = Registry.CurrentUser.OpenSubKey(@"Control Panel\NotifyIconSettings"))
-                if (k != null)
-                    foreach (string sub in k.GetSubKeyNames())
-                        using (var s = k.OpenSubKey(sub))
-                        {
-                            if (s == null) continue;
-                            string exe = s.GetValue("ExecutablePath") as string ?? "";
-                            byte[] png = s.GetValue("IconSnapshot") as byte[];
-                            string tip = s.GetValue("InitialTooltip") as string ?? "";
-                            object pr = s.GetValue("IsPromoted");
-                            add(exe, png, tip, pr is int && (int)pr != 0);
-                        }
+            foreach (var r in Records()) add(r.Exe, r.Png, r.Tip, r.Promoted);
             // Windows 10
             if (found.Count == 0)
                 foreach (string exe in Win10List()) add(exe, null, "", false);
             found.Sort((a, b) => a.Promoted != b.Promoted ? (a.Promoted ? -1 : 1) : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase));
             return found;
+        }
+
+        // ---- the two expensive questions, asked again only when the answer can have changed ----
+        // Both run on the one scanner at a time.
+        [DllImport("psapi.dll", SetLastError = true)] static extern bool EnumProcesses([Out] int[] ids, int size, out int used);
+        [DllImport("kernel32.dll")] static extern bool ProcessIdToSessionId(int id, out int session);
+        static Dictionary<int, string> known = new Dictionary<int, string>(); static int knownAt;
+        /// <summary>Every program of this sign-in with its name. Only programs that are new since the last look are opened.</summary>
+        internal static Dictionary<int, string> ProcessNames(int session)
+        {
+            var ids = new int[1024]; int used;
+            while (true)
+            {
+                if (!EnumProcesses(ids, ids.Length * 4, out used)) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+                if (used < ids.Length * 4) break;
+                ids = new int[ids.Length * 2];
+            }
+            // Windows gives numbers of closed programs to new ones, so look at all of them afresh now and then
+            if (unchecked((uint)(Environment.TickCount - knownAt)) > 60000) { known.Clear(); knownAt = Environment.TickCount; }
+            var now = new Dictionary<int, string>();
+            for (int i = 0; i < used / 4; i++)
+            {
+                int id = ids[i], belongs; string name;
+                if (id == 0 || !ProcessIdToSessionId(id, out belongs) || belongs != session) continue;
+                if (!known.TryGetValue(id, out name))
+                {
+                    string model;
+                    name = Path.GetFileName(Identity(id, out model));
+                    if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) name = name.Substring(0, name.Length - 4);
+                    if (name.Length == 0)
+                        try { using (var p = Process.GetProcessById(id)) name = p.ProcessName; }
+                        catch (ArgumentException) { continue; }
+                        catch (InvalidOperationException) { continue; }
+                        catch (System.ComponentModel.Win32Exception) { continue; }
+                }
+                now[id] = name;
+            }
+            known = now;
+            return now;
+        }
+
+        sealed class Record { public string Exe, Tip; public byte[] Png; public bool Promoted; }
+        [DllImport("advapi32.dll")]
+        static extern int RegNotifyChangeKeyValue(Microsoft.Win32.SafeHandles.SafeRegistryHandle key, bool subtree, int filter, Microsoft.Win32.SafeHandles.SafeWaitHandle signal, bool asynchronous);
+        static RegistryKey watched; static System.Threading.ManualResetEvent changed; static List<Record> records;
+        /// <summary>Windows 11's list. Windows says when something in it changes; until then the last copy is right.</summary>
+        static List<Record> Records()
+        {
+            if (records != null && changed != null && !changed.WaitOne(0)) return records;
+            records = null;   // whatever goes wrong below, the old list is not passed off as the new one
+            try { return ReadRecords(); }
+            catch { if (watched != null) { watched.Dispose(); watched = null; } throw; }   // the key was deleted: open the new one next time
+        }
+        static List<Record> ReadRecords()
+        {
+            var next = new List<Record>();
+            if (watched == null) watched = Registry.CurrentUser.OpenSubKey(@"Control Panel\NotifyIconSettings");
+            if (watched == null) return next;
+            if (changed == null) changed = new System.Threading.ManualResetEvent(false);
+            changed.Reset();
+            // ask before reading, so a change while reading is not missed; without an answer the list is read every time
+            bool told = RegNotifyChangeKeyValue(watched.Handle, true, 0x1 | 0x4 | 0x10000000 /*thread agnostic*/, changed.SafeWaitHandle, true) == 0;
+            foreach (string sub in watched.GetSubKeyNames())
+                using (var s = watched.OpenSubKey(sub))
+                {
+                    if (s == null) continue;
+                    object pr = s.GetValue("IsPromoted");
+                    next.Add(new Record { Exe = s.GetValue("ExecutablePath") as string ?? "", Png = s.GetValue("IconSnapshot") as byte[],
+                        Tip = s.GetValue("InitialTooltip") as string ?? "", Promoted = pr is int && (int)pr != 0 });
+                }
+            if (told) records = next; else { watched.Dispose(); watched = null; }
+            return next;
         }
 
         static Bitmap IconFor(string exe, byte[] png)

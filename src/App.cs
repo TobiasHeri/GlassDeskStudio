@@ -86,8 +86,44 @@ namespace GlassDesk
         WeatherWidget weather; TodoWidget todo; PhotoWidget photos;
         CountdownWidget countdown; QuoteWidget quote; GitHubWidget github; NetworkWidget network; FocusWidget focus; MusicWidget music; DayWidget day; ClipWidget clip; QuickWidget quick; GameWidget game;
         internal GitHubWidget GitHubW { get { return github; } } internal FocusWidget FocusW { get { return focus; } }
-        readonly RainController rain = new RainController();
-        public void ApplyRain() { if(!Preview) Safe("GlassWallpaper", delegate { rain.Apply(Settings); }); }
+        static RainController early;
+        /// <summary>At sign-in: the live wallpaper and the recovery process start before anything else is loaded.</summary>
+        internal static void StartEarly()
+        {
+            var saved = Settings.Load();
+            var first = new RainController();
+            first.Apply(saved); early = first;
+            if (saved.DockOn) Safe("dock icons", delegate { DockItem.LoadAhead(saved.DockItems, DockWindow.PackFolder(saved)); });
+            if (saved.HideDesktopIcons || saved.HideWindowsTaskbar && saved.DockOn) ShellRecovery.ArmAsync();
+            StudioStorage.Step("wallpaper requested");
+        }
+        readonly RainController rain = early ?? new RainController();
+        public void ApplyRain()
+        {
+            if (Preview) return;
+            Safe("GlassWallpaper", delegate { rain.Apply(Settings); });
+            var off = Settings.Rain.Off;
+            if (!Settings.Rain.Enabled || off.Count > 0 && MonitorTarget.Inventory().TrueForAll(t => off.Contains(t.Key))) Safe("Windows wallpaper", Poster.Restore);
+            else if (off.Count > 0) Poster.RestoreAsync(new List<string>(off));
+        }
+        int wallpaperDied, wallpaperBack; DateTime wallpaperSeen = DateTime.UtcNow;
+        static readonly int[] Patience = { 5, 30, 120, 600 };   // seconds
+        /// <summary>Brings the live wallpaper back when its process has gone, with growing pauses if it keeps failing.</summary>
+        void WatchWallpaper()
+        {
+            if (Preview || exiting || DisplayPending || !Settings.Rain.Enabled) return;
+            var now = DateTime.UtcNow;
+            if (!rain.Died)
+            {
+                if (wallpaperDied > 0 && (now - wallpaperSeen).TotalMinutes > 5) wallpaperDied = 0;
+                wallpaperBack = 0; return;
+            }
+            if (wallpaperBack == 0) { wallpaperBack = 1; wallpaperSeen = now; }
+            if ((now - wallpaperSeen).TotalSeconds < Patience[Math.Min(wallpaperDied, Patience.Length - 1)]) return;
+            wallpaperDied++; wallpaperBack = 0; wallpaperSeen = now;
+            StudioStorage.Log("GlassWallpaper had ended, starting it again");
+            ApplyRain();
+        }
         public WallpaperChanger Wallpaper;
         readonly Dictionary<string, FenceWindow> fences = new Dictionary<string, FenceWindow>();
         NotifyIcon tray;
@@ -163,29 +199,29 @@ namespace GlassDesk
 
             invoker = new Control(); invoker.CreateControl();
 
-            tray = new NotifyIcon { Icon = AppIcon, Text = "GlassDesk Studio", Visible = true };
-            tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) ShowSettings(); };
-            tray.BalloonTipClicked += delegate { var a = balloonClick; balloonClick = null; if (a != null) a(); };
-            tray.BalloonTipClosed += delegate { balloonClick = null; };
-            BuildTrayMenu();
+            StudioStorage.Step("settings and theme");
+            if (!login) CreateTray();
 
             // Start desktop binding in parallel with shell and dock setup.
             if(login) ApplyRain();
             CreateWidgets();
+            StudioStorage.Step("widgets");
             if (!login) Safe("layout", Rebuild);
-
             clockTimer = new Timer(); clockTimer.Tick += delegate { ClockTick(); }; ScheduleClock(); clockTimer.Start();
             statsTimer = new Timer(); statsTimer.Tick += delegate { StatsTick(); }; statsTimer.Interval = Settings.LowPower ? 5000 : 2000; statsTimer.Start();
-            trimTimer = new Timer { Interval = 15000 }; trimTimer.Tick += delegate { trimTimer.Interval = 300000; if (Settings.TrimMemory && !hiddenByUser) Native.TrimMemory(); }; trimTimer.Start();
+            trimTimer = new Timer { Interval = 15000 }; trimTimer.Tick += delegate { Safe("memory", TidyUp); }; trimTimer.Start();
             rescanTimer = new Timer { Interval = 700 }; rescanTimer.Tick += delegate { rescanTimer.Stop(); Rebuild(); };
             lastDay = Now.Date;
 
-            Safe("system settings", ApplySystemSettings);
             startingAtLogin=login;
+            if(!login) Safe("system settings", ApplySystemSettings);
             Safe("dock", ApplyDock);
+            StudioStorage.Step("dock and bar");
+            if(login) { Safe("system settings", ApplySystemSettings); Safe("tray icon", CreateTray); StudioStorage.Step("icons, keys and tray"); }
             startingAtLogin=false;
             if(!login) ApplyRain();
             if(login) StudioStorage.Log("Login: dock rendered="+(Dock!=null && Dock.RenderReady)+", wallpaper requested="+Settings.Rain.Enabled);
+            StudioStorage.LogSteps();
             ScheduleStartupChecks();
             SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
             SystemEvents.PowerModeChanged += OnPowerChanged;
@@ -193,9 +229,13 @@ namespace GlassDesk
 
             Wallpaper = new WallpaperChanger(this);
             Cleanup = new CleanupWatch(this);
-            startupWork = new Timer { Interval = login ? 6000 : 1000 };
+            startupWork = new Timer { Interval = login ? 1500 : 1000 };
+            int waited = 0;
             startupWork.Tick += delegate {
+                // The fences need Explorer's desktop for their icons. Usually it is there by now.
+                if (login && ++waited < 5 && !Native.DesktopVisibility().HasValue) return;
                 startupWork.Stop(); startupWork.Dispose(); startupWork = null;
+                DockItem.DropAhead();
                 if (login) Safe("layout", delegate {
                     Rebuild();
                     if (Settings.DockFences.Count>0) UpdateMonitorWindows();
@@ -210,6 +250,28 @@ namespace GlassDesk
             if(!Preview && !StudioStorage.Portable && Settings.StartWithWindows)
                 StudioLogin.EnsureAsync();
 
+        }
+
+        int tidied; bool settingsWereOpen;
+        void TidyUp()
+        {
+            trimTimer.Interval = 60000;
+            Backdrop.Trim(150000)   /* longer than the minute between two looks of a clock */; IconLook.Trim(180000);
+            bool open = studio != null && studio.Visible || settingsForm != null && settingsForm.Visible;
+            // once after the start, once after the settings were closed, and regularly if the user asked for it
+            if (tidied++ == 0 || settingsWereOpen && !open || Settings.TrimMemory && !hiddenByUser && tidied % 5 == 0) Memory.Release();
+            else Memory.Tidy();
+            settingsWereOpen = open;
+        }
+
+        // Explorer answers this one, and right after sign-in it can take its time: the dock comes first.
+        void CreateTray()
+        {
+            tray = new NotifyIcon { Icon = AppIcon, Text = "GlassDesk Studio", Visible = true };
+            tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) ShowSettings(); };
+            tray.BalloonTipClicked += delegate { var a = balloonClick; balloonClick = null; if (a != null) a(); };
+            tray.BalloonTipClosed += delegate { balloonClick = null; };
+            BuildTrayMenu();
         }
 
         /// <summary>Runs one start-up step; a failure is logged instead of closing the app.</summary>
@@ -424,6 +486,7 @@ namespace GlassDesk
         public void Notify(string title, string text, Action onClick)
         {
             balloonClick = onClick;
+            if (tray == null) return;
             tray.ShowBalloonTip(8000, title, text, ToolTipIcon.Info);
         }
 
@@ -491,6 +554,25 @@ namespace GlassDesk
             return new LauncherForm(this, items);
         }
 
+        /// <summary>Every file below a folder. German Windows (and every other translated one) keeps locked signposts such as
+        /// "Startmen\u00FC\Programme" next to the real folders; one of those must not end the whole search.</summary>
+        internal static IEnumerable<string> FilesBelow(string root)
+        {
+            var folders = new Stack<string>(); folders.Push(root);
+            while (folders.Count > 0)
+            {
+                string dir = folders.Pop(); string[] files;
+                try
+                {
+                    files = Directory.GetFiles(dir);
+                    foreach (var d in new DirectoryInfo(dir).GetDirectories()) if ((d.Attributes & FileAttributes.ReparsePoint) == 0) folders.Push(d.FullName);
+                }
+                catch (IOException) { continue; }
+                catch (UnauthorizedAccessException) { continue; }
+                foreach (string f in files) yield return f;
+            }
+        }
+
         List<DesktopItem> appCache; DateTime appCacheAt;
         /// <summary>The apps in the Start menu (for everyone and for you), without uninstallers and help files.</summary>
         internal List<DesktopItem> InstalledApps()
@@ -510,7 +592,7 @@ namespace GlassDesk
                 if (string.IsNullOrEmpty(root) || !Directory.Exists(root)) continue;
                 try
                 {
-                    foreach (string f in Directory.GetFiles(root, "*.*", SearchOption.AllDirectories))
+                    foreach (string f in FilesBelow(root))
                     {
                         string ext = Path.GetExtension(f).ToLowerInvariant();
                         if (ext != ".lnk" && ext != ".url" && ext != ".appref-ms") continue;
@@ -668,7 +750,7 @@ namespace GlassDesk
             {
                 bool pruned = false;
                 foreach (string path in new List<string>(Settings.Pins.Keys))
-                    if (!present.Contains(path)) { Settings.Pins.Remove(path); pruned = true; }
+                    if (!present.Contains(path) && Organizer.Gone(path)) { Settings.Pins.Remove(path); pruned = true; }
                 if (pruned) Settings.Save();
             }
 
@@ -1002,7 +1084,7 @@ namespace GlassDesk
             if (oldScale != Theme.Scale) Gfx.ClearFonts();
             if (oldAccent.ToArgb() != Theme.Accent.ToArgb())
             {
-                var old = AppIcon; AppIcon = MakeIcon(Theme.Accent); tray.Icon = AppIcon;
+                var old = AppIcon; AppIcon = MakeIcon(Theme.Accent); if (tray != null) tray.Icon = AppIcon;
                 if (settingsForm != null) settingsForm.Icon = AppIcon;
                 if (old != null) old.Dispose();
             }
@@ -1142,8 +1224,20 @@ namespace GlassDesk
 
         void CheckRecycleBin(bool force = false)
         {
-            if (!force && ++binTick % 2 != 0 && binFull.HasValue) return;
-            bool full = Native.RecycleBinFull();
+            // Windows reports changes in the bin folders right away; asking is only for drives that came later.
+            if (!force && ++binTick % (binWatchers.Count > 0 ? 30 : 2) != 0 && binFull.HasValue) return;
+            if (binBusy) { binAgain |= force; return; }
+            binBusy = true;
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate {
+                bool full = Native.RecycleBinFull();
+                try { BeginInvokeUi(delegate { binBusy = false; ShowRecycleBin(full); if (binAgain) { binAgain = false; CheckRecycleBin(true); } }); }
+                catch (InvalidOperationException) { }   // closing
+            });
+        }
+        bool binBusy, binAgain;
+        void ShowRecycleBin(bool full)
+        {
+            if (exiting) return;
             if (binFull.HasValue && binFull.Value == full) return;
             binFull = full;
             foreach (var f in fences.Values)
@@ -1157,6 +1251,7 @@ namespace GlassDesk
 
         void StatsTick()
         {
+            WatchWallpaper();
             CheckPause();
             if (!Paused && !hiddenByUser && NeedsBin) CheckRecycleBin();
             bool dockStats = System.Linq.Enumerable.Any(docks.Values, d => d.WantsStats);
@@ -1235,8 +1330,11 @@ namespace GlassDesk
                 if (vis.Count > 0)
                 {
                     fadingOut = true;
-                    int left = vis.Count;
-                    foreach (var w in vis) w.FadeTo(0f, 170, delegate { if (--left == 0) { fadingOut = false; FinishToggle(); } });
+                    foreach (var w in vis) w.FadeTo(0f, 170, null);
+                    // one clock for all of them: a panel that closes or fades in again meanwhile cannot block this for good
+                    var end = new Timer { Interval = 190 };
+                    end.Tick += delegate { end.Dispose(); fadingOut = false; if (!exiting) Safe("hide panels", FinishToggle); };
+                    end.Start();
                     return;
                 }
             }
@@ -1718,7 +1816,8 @@ namespace GlassDesk
                 foreach (var w in watchers) w.Dispose();
                 foreach (var w in binWatchers) w.Dispose();
                 foreach (var timer in new[] { clockTimer, statsTimer, trimTimer, rescanTimer }) if (timer != null) timer.Dispose();
-                tray.Visible = false; tray.Dispose();
+                if (tray != null) { tray.Visible = false; tray.Dispose(); }
+                Safe("Windows wallpaper", Poster.Restore);
                 if (studio != null) studio.Close();
                 if (settingsForm != null) settingsForm.Close();
                 foreach (var w in Windows.ToArray()) w.Close();
@@ -1762,7 +1861,12 @@ namespace GlassDesk
         {
             try
             {
-                using (var b = LogoBitmap(32, accent)) return Icon.FromHandle(b.GetHicon());
+                using (var b = LogoBitmap(32, accent))
+                {
+                    IntPtr h = b.GetHicon();   // ours to free; the copy frees itself
+                    try { using (var borrowed = Icon.FromHandle(h)) return (Icon)borrowed.Clone(); }
+                    finally { Native.DestroyIcon(h); }
+                }
             }
             catch { return SystemIcons.Application; }
         }
@@ -1795,7 +1899,7 @@ namespace GlassDesk
                 if (m.Msg == 0x312 && m.WParam.ToInt32() == 6) app.OnEscape();
                 if (m.Msg == 0x312 && m.WParam.ToInt32() == 7) app.ShowSpotlight();
                 if (m.Msg == 0x312 && m.WParam.ToInt32() == 9) app.ToggleStart(null);
-                if (m.Msg == 0x312 && m.WParam.ToInt32() == 8) app.NextProfile();
+                if (m.Msg == 0x312 && m.WParam.ToInt32() == 8) Safe("next profile", app.NextProfile);
                 base.WndProc(ref m);
             }
         }

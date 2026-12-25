@@ -13,8 +13,8 @@ namespace GlassDesk
         Settings S { get { return app.Settings; } }
         bool German { get { return S.Language == "de" || S.Language == "auto" && System.Globalization.CultureInfo.InstalledUICulture.TwoLetterISOLanguageName == "de"; } }
         string L(string en, string de) { return German ? de : en; }
-        static readonly Color bg = Color.FromArgb(13,17,26), rail = Color.FromArgb(18,23,34), card = Color.FromArgb(27,34,48),
-            ink = Color.FromArgb(239,245,250), mint = Color.FromArgb(106,230,203), muted = Color.FromArgb(164,180,201);
+        static readonly Color bg = Color.FromArgb(16,18,24), rail = Color.FromArgb(22,24,32), card = Color.FromArgb(30,33,43),
+            ink = Color.FromArgb(241,243,248), mint = Color.FromArgb(94,224,196), muted = Color.FromArgb(158,167,184);
         static readonly string[] pages = { "General","Appearance","Dock","Top Bar","Desktop","Monitors","Widgets","Animations","Performance","Shortcuts","Profiles","Advanced","Diagnostics","Wallpaper","Start menu" };
         static readonly string[] dePages = { "Übersicht","Darstellung","Dock","Obere Leiste","Desktop","Monitore","Widgets","Animationen","Leistung","Tastenkürzel","Profile","Erweitert","Diagnose","Wallpaper","Startmenü" };
         string PageName(int i) { return German ? dePages[i] : pages[i]; }
@@ -25,7 +25,7 @@ namespace GlassDesk
         readonly Panel scroll = new Panel();
         readonly TableLayoutPanel rows = new TableLayoutPanel();
         readonly List<string> history = new List<string>();
-        readonly Font body = new Font("Segoe UI", 10f), titleFont = new Font("Segoe UI Semibold", 23f),
+        readonly Font body = new Font("Segoe UI", 10f), titleFont = new Font(FontName("Segoe UI Variable Display Semib","Segoe UI Semibold"), 23f),
             brandFont = new Font("Segoe UI Semibold", 13f), rowFont = new Font("Segoe UI Semibold", 10f);
         List<MonitorTarget> targets;
         MonitorTarget selected;
@@ -33,7 +33,7 @@ namespace GlassDesk
         bool building, advancedMonitor;
         int lastSearchSection;
         PictureBox dockPreview;
-        readonly Timer previewDelay = new Timer { Interval=250 };
+        readonly Timer previewDelay = new Timer { Interval=250 }, searchDelay = new Timer { Interval=140 };
         void RefreshPreview() {
             previewDelay.Stop(); if (dockPreview==null || dockPreview.IsDisposed) return;
             var dock=app.DockFor(selected==null? null : selected.Key);
@@ -89,7 +89,7 @@ namespace GlassDesk
             Round(finder,10); finder.Controls.Add(search); side.Controls.Add(finder,0,2);
             navigation.AccessibleName = L("Settings categories","Einstellungskategorien");
             navigation.BorderStyle = BorderStyle.None; navigation.BackColor = rail; navigation.ForeColor = ink;
-            navigation.Dock = DockStyle.Fill; navigation.IntegralHeight = false; navigation.ItemHeight = 34;
+            navigation.Dock = DockStyle.Fill; navigation.IntegralHeight = false; navigation.ItemHeight = 35;
             navigation.DrawMode = DrawMode.OwnerDrawFixed;
             navigation.DrawItem += delegate(object sender, DrawItemEventArgs e) {
                 if (e.Index < 0 || e.Index >= navigation.Items.Count) return;
@@ -97,13 +97,15 @@ namespace GlassDesk
                 using (var b = new SolidBrush(rail)) e.Graphics.FillRectangle(b,e.Bounds);
                 var tile = Rectangle.Inflate(e.Bounds,-2,-2);
                 if (active) {
-                    Gfx.FillRound(e.Graphics, Color.FromArgb(34,59,69), tile, 8);
-                    Gfx.FillRound(e.Graphics, mint, new Rectangle(tile.Left+3,tile.Top+8,3,tile.Height-16), 2);
+                    Gfx.FillRound(e.Graphics, field, tile, 9);
                 }
-                var r = Rectangle.Inflate(tile,-11,0);
-                TextRenderer.DrawText(e.Graphics, marks[e.Index], symbol, r, active?mint:muted,TextFormatFlags.VerticalCenter|TextFormatFlags.Left);
-                r.X+=28;r.Width-=26;
-                TextRenderer.DrawText(e.Graphics, navigation.Items[e.Index].ToString(), active ? rowFont : body, r, active ? mint : ink, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
+                int box=tile.Height-9;
+                var badge=new Rectangle(tile.Left+7,tile.Top+(tile.Height-box)/2,box,box);
+                e.Graphics.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                Gfx.FillRound(e.Graphics,badges[e.Index],badge,box*.28f);
+                TextRenderer.DrawText(e.Graphics, marks[e.Index], symbol, badge, Color.White,TextFormatFlags.VerticalCenter|TextFormatFlags.HorizontalCenter|TextFormatFlags.NoPadding);
+                var r=Rectangle.FromLTRB(badge.Right+7,tile.Top,tile.Right-4,tile.Bottom);
+                TextRenderer.DrawText(e.Graphics, navigation.Items[e.Index].ToString(), active ? rowFont : body, r, active ? Color.White : ink, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
                 if ((e.State & DrawItemState.Focus) != 0) e.DrawFocusRectangle();
             };
             side.Controls.Add(navigation,0,3); shell.Controls.Add(side,0,0);
@@ -113,9 +115,16 @@ namespace GlassDesk
             head.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100)); head.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             heading.Font = titleFont; heading.Dock = DockStyle.Fill; heading.AutoEllipsis = true;
             StyleButton(undo); undo.Anchor = AnchorStyles.Right | AnchorStyles.Top;
-            undo.Click += delegate { if (history.Count > 0) { var snapshot = history[history.Count-1]; history.RemoveAt(history.Count-1); StudioStorage.Replace(ConfigFile,snapshot,true); app.ReloadSettings(); Rebuild(); } };
+            undo.Click += delegate {
+                if (history.Count == 0) return;
+                try {
+                    StudioStorage.Replace(ConfigFile,KeepWriting(history[history.Count-1],S.Serialize()),true);
+                    history.RemoveAt(history.Count-1); app.ReloadSettings(); Rebuild();
+                } catch(Exception ex) { Program.Log(ex); MessageBox.Show(this,ex.Message,Text); }
+            };
             head.Controls.Add(heading,0,0); head.Controls.Add(undo,1,0); main.Controls.Add(head,0,0);
-            scroll.Dock = DockStyle.Fill; scroll.AutoScroll = true;
+            scroll.Dock = DockStyle.Fill; scroll.AutoScroll = true; Smooth(scroll); Smooth(rows); Smooth(navigation);
+            DarkBars(scroll); DarkBars(navigation);
             rows.ColumnCount=1; rows.Dock=DockStyle.Top; rows.AutoSize=true; rows.AutoSizeMode=AutoSizeMode.GrowAndShrink;
             rows.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100)); scroll.Controls.Add(rows); main.Controls.Add(rainPanel,0,1); main.Controls.Add(scroll,0,2);
             shell.Controls.Add(main,1,0); Controls.Add(shell);
@@ -124,7 +133,15 @@ namespace GlassDesk
                 page=navigation.SelectedIndex;
                 if (search.Text.Length > 0) search.Clear(); else Populate();
             };
-            search.TextChanged += delegate { if (!building) Populate(); };
+            // While somebody types, wait for a short pause instead of building the list again for every letter.
+            bool typed=false;
+            search.KeyDown += delegate { typed=true; };
+            search.TextChanged += delegate {
+                bool wait=typed && search.Text.Length>0; typed=false;
+                if (building) return;
+                searchDelay.Stop(); if (wait) searchDelay.Start(); else Populate();
+            };
+            searchDelay.Tick += delegate { searchDelay.Stop(); Populate(); };
             KeyPreview = true;
             KeyDown += delegate(object sender, KeyEventArgs e) {
                 if (e.Control && e.KeyCode == Keys.F) { search.Focus(); search.SelectAll(); e.SuppressKeyPress = true; }
@@ -134,6 +151,15 @@ namespace GlassDesk
             Rebuild();
         }
         string ConfigFile { get { return Path.Combine(StudioStorage.Root,"settings.ini"); } }
+        /// <summary>Undo takes back settings, never what somebody wrote in the meantime.</summary>
+        internal static string KeepWriting(string snapshot,string current)
+        {
+            var now=current.Split(new[]{"\r\n"},StringSplitOptions.None);
+            var lines=snapshot.Split(new[]{"\r\n"},StringSplitOptions.None);
+            for(int i=0;i<lines.Length;i++) foreach(string key in new[]{"NotesText=","TodoText="})
+                if(lines[i].StartsWith(key,StringComparison.Ordinal)) lines[i]=Array.Find(now,l=>l.StartsWith(key,StringComparison.Ordinal)) ?? lines[i];
+            return string.Join("\r\n",lines);
+        }
         void Remember()
         {
             history.Add(S.Serialize());
@@ -157,6 +183,8 @@ namespace GlassDesk
         void Populate()
         {
             if (building) return;
+            bool drawn=scroll.IsHandleCreated && scroll.Visible;
+            if(drawn) Native.SendMessage(scroll.Handle,0x0B,IntPtr.Zero,IntPtr.Zero);   // no half-built page on screen
             building=true; rows.SuspendLayout(); scroll.SuspendLayout();
             try {
                 for(int index=rows.Controls.Count-1;index>=0;index--) rows.Controls[index].Dispose();
@@ -169,7 +197,7 @@ namespace GlassDesk
                     if(dock!=null && dock.Visible) {
                         var image=dock.SettingsPreview();
                         if(image!=null) {
-                            var picture=new PictureBox {SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.FromArgb(52,66,69),Image=image,AccessibleName=L("Live dock preview","Live-Dockvorschau")};
+                            var picture=new PictureBox {SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.FromArgb(38,43,54),Image=image,AccessibleName=L("Live dock preview","Live-Dockvorschau")};
                             picture.Disposed+=delegate {if(picture.Image!=null) picture.Image.Dispose();};
                             dockPreview=picture; Add(picture,90);
                         }
@@ -178,7 +206,10 @@ namespace GlassDesk
                 for(section=0; section<pages.Length; section++) if(section==page || query.Length>0) Page(section);
                 if(rowCount==0) Add(new Label {Text=L("No matching settings","Keine passenden Einstellungen"),AutoSize=true},46);
                 undo.Enabled=history.Count>0;
-            } finally { rows.ResumeLayout(true); scroll.ResumeLayout(true); building=false; }
+            } finally {
+                rows.ResumeLayout(true); scroll.ResumeLayout(true); building=false;
+                if(drawn) { Native.SendMessage(scroll.Handle,0x0B,new IntPtr(1),IntPtr.Zero); scroll.Refresh(); }
+            }
         }
         bool Matches(string name, string detail)
         {
@@ -204,7 +235,7 @@ namespace GlassDesk
                 links.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f/3));
                 var button = new ShortcutCard { Detail=body, Accent=item.Page==5?mint:item.Page==2?Color.FromArgb(164,196,255):Color.FromArgb(205,177,255), Cursor=Cursors.Hand, Text=item.Label+"\n"+item.Detail, TextAlign=ContentAlignment.MiddleLeft,
                     Padding=new Padding(10,4,4,4), Margin=new Padding(0,0,8,0), Font=rowFont, Dock=DockStyle.Fill };
-                StyleButton(button); button.AutoSize=false; button.BackColor=Color.FromArgb(33,46,62);
+                StyleButton(button); button.AutoSize=false; button.BackColor=card;
                 button.ForeColor=mint;
                 button.Click+=delegate { navigation.SelectedIndex=item.Page; };
                 links.Controls.Add(button);
@@ -218,7 +249,7 @@ namespace GlassDesk
             rows.Controls.Add(control,0,rowCount++);
         }
         static void StyleButton(Button b) { b.FlatStyle=FlatStyle.Flat; b.FlatAppearance.BorderSize=0; Round(b,9);
-            b.FlatAppearance.MouseOverBackColor=Color.FromArgb(41,65,82); b.BackColor=field; b.ForeColor=ink; b.AutoSize=true; }
+            b.FlatAppearance.MouseOverBackColor=Color.FromArgb(62,69,86); b.BackColor=field; b.ForeColor=ink; b.AutoSize=true; }
         Action AllDisplays(Action<string> copy)
         {
             if(targets.Count<2) return null;
@@ -236,11 +267,14 @@ namespace GlassDesk
             if (search.Text.Trim().Length>0 && lastSearchSection!=section) {
                 lastSearchSection=section; SectionLabel(PageName(section));
             }
-            var grid = new Panel { Margin = new Padding(0,0,3,5), BackColor=bg };
+            var grid = new Panel { Margin = new Padding(0,0,3,6), BackColor=bg };
+            Smooth(grid); bool hot=false;
             grid.Paint += delegate(object sender, PaintEventArgs e) {
                 e.Graphics.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-                Gfx.FillRound(e.Graphics,card,grid.ClientRectangle,9);
+                Gfx.FillRound(e.Graphics,card,grid.ClientRectangle,11);
+                Outline(e.Graphics,grid.ClientRectangle,11,hot?edgeHot:edge);
             };
+            EventHandler watch=delegate { bool now=grid.ClientRectangle.Contains(grid.PointToClient(Cursor.Position)); if(now!=hot){hot=now;grid.Invalidate();} };
             var label = new Label { Text=name, Font=rowFont, TextAlign=ContentAlignment.MiddleLeft, AutoEllipsis=true, BackColor=Color.Transparent };
             var description = new Label { Text=detail, TextAlign=ContentAlignment.MiddleLeft, AutoEllipsis=true, ForeColor=muted, BackColor=Color.Transparent };
             editor.AccessibleName=name;
@@ -301,14 +335,16 @@ namespace GlassDesk
                 editor.SetBounds(x,(h-eh)/2,Math.Max(1,right-x),eh);
                 if(resetButton!=null) resetButton.SetBounds(w-8-resetWidth,(h-30)/2,resetWidth,30);
             };
-            Add(grid,64);
+            grid.MouseEnter+=watch; grid.MouseLeave+=watch;
+            foreach(Control c in grid.Controls){ c.MouseEnter+=watch; c.MouseLeave+=watch; }
+            Add(grid,66);
         }
         bool Change(Action apply, bool rebuild, int category = -1)
         {
             if(building) return false;
             int pos=-scroll.AutoScrollPosition.Y;
             try {
-                Remember(); apply(); S.Save();
+                Remember(); apply(); S.SaveOrThrow();
                 if(category==14) app.BindStartKey();
                 else if(category==13) { app.ApplyRain(); if(sample!=null) sample.Apply(S,rainPanel.Handle,sampleId); }
                 else if(category==5 || category==2) app.ApplyDock();
@@ -349,7 +385,7 @@ namespace GlassDesk
             var b=new Button {Text=label}; StyleButton(b);
             b.Click+=delegate { try { action(); } catch(Exception ex) { Program.Log(ex); MessageBox.Show(this,ex.Message,Text); } }; Row(name,detail,b,null);
         }
-        protected override void Dispose(bool disposing) { if(disposing && sample!=null) ShowSample(false); base.Dispose(disposing); if(disposing) { symbol.Dispose(); previewDelay.Dispose(); body.Dispose(); titleFont.Dispose(); brandFont.Dispose(); rowFont.Dispose(); } }
+        protected override void Dispose(bool disposing) { if(disposing && sample!=null) ShowSample(false); base.Dispose(disposing); if(disposing) { symbol.Dispose(); previewDelay.Dispose(); searchDelay.Dispose(); body.Dispose(); titleFont.Dispose(); brandFont.Dispose(); rowFont.Dispose(); } }
     }
 }
 

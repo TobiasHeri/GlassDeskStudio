@@ -238,7 +238,7 @@ namespace GlassDesk
             if (new FileInfo(path).Length > 4 * 1024 * 1024) throw new InvalidDataException("Settings file exceeds 4 MiB");
             var s = new Settings();
             int count = 0; bool studioFile = false, complete = false;
-            foreach (string raw in File.ReadLines(path, new UTF8Encoding(false, true))) {
+            foreach (string raw in StudioStorage.Lines(path)) {
                 if (raw == "# GlassDesk Studio settings 1") { studioFile = true; continue; }
                 if (raw == "# End of Studio settings") { complete = true; continue; }
                 int eq = raw.IndexOf('=');
@@ -563,11 +563,18 @@ namespace GlassDesk
             return sb.ToString();
         }
 
+        /// <summary>For moves, clicks and timers: a file that is locked for once must never end the program.
+        /// Nothing is lost, the next save writes everything again.</summary>
         public void Save()
         {
-            try {
-                StudioStorage.Replace(FilePath, Serialize(), true);
-            }
+            try { SaveOrThrow(); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+        /// <summary>For places that tell the user, or that must not go on without the file.</summary>
+        internal void SaveOrThrow()
+        {
+            try { StudioStorage.Replace(FilePath, Serialize(), true); }
             catch (Exception ex) { Program.Log(ex); throw; }
         }
     }
@@ -663,20 +670,18 @@ namespace GlassDesk
             return t;
         }
 
-        static string[] installed;
+        // Asking for one font by name is far quicker than listing every font on the PC.
+        static readonly Dictionary<string, bool> installed = new Dictionary<string, bool>();
+        static bool Installed(string name)
+        {
+            bool there;
+            if (installed.TryGetValue(name, out there)) return there;
+            try { using (var f = new FontFamily(name)) there = f.Name == name || f.GetName(0x409) == name; } catch (ArgumentException) { there = false; }
+            return installed[name] = there;
+        }
         internal static string Pick(params string[] names)
         {
-            if (installed == null)
-            {
-                try
-                {
-                    var list = new List<string>();
-                    foreach (var f in FontFamily.Families) list.Add(f.Name);
-                    installed = list.ToArray();
-                }
-                catch { installed = new string[0]; }
-            }
-            foreach (string n in names) if (Array.IndexOf(installed, n) >= 0) return n;
+            foreach (string n in names) if (Installed(n)) return n;
             return names[names.Length - 1];
         }
     }

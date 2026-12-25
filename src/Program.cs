@@ -12,8 +12,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Stapc-svg")]
 [assembly: System.Reflection.AssemblyProduct("GlassDesk Studio")]
 [assembly: System.Reflection.AssemblyDescription("Glass desktop organizer with widgets")]
-[assembly: System.Reflection.AssemblyVersion("1.9.11.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.9.11.0")]
+[assembly: System.Reflection.AssemblyVersion("1.9.13.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.9.13.0")]
 
 namespace GlassDesk
 {
@@ -24,6 +24,7 @@ namespace GlassDesk
         [STAThread]
         static int Main(string[] args)
         {
+            CompileAhead(args.Length > 0 && args[0].StartsWith("--w") ? args[0].Substring(2) : "main");
             if (args.Length >= 2 && args[0] == "--preview") return Preview(args[1], args.Length > 2 && args[2] == "light");
             if (args.Length >= 2 && args[0] == "--preview-forms") return PreviewForms(args[1], args.Length > 2 && args[2] == "light");
             if (args.Length >= 2 && args[0] == "--preview-settings") return PreviewSettings(args[1], args.Length > 2 && args[2] == "light");
@@ -42,6 +43,7 @@ namespace GlassDesk
             if (Array.IndexOf(args, "--uninstall") >= 0) {
                 int result = AskRunningToExit(instance);
                 if (result != 0) return result;
+                App.Safe("Windows wallpaper", Poster.Restore);
                 StudioLogin.Set(false);
                 return 0;
             }
@@ -53,6 +55,9 @@ namespace GlassDesk
                 if (!owns) { if (Array.IndexOf(args, "--startup") < 0) RequestSettings(settingsSignal); return 0; }
                 string marker = Path.Combine(StudioStorage.Root, "session.open");
                 try {
+                    bool login = Array.IndexOf(args, "--startup") >= 0;
+                    StudioStorage.Step("entry");
+                    if (login) App.Safe("early wallpaper", App.StartEarly);   // first of all: it takes longest and needs nothing else
                     ShellRecovery.Restore();
                     if (Array.IndexOf(args, "--recover") >= 0) return 0;
                     Application.EnableVisualStyles();
@@ -82,15 +87,16 @@ namespace GlassDesk
                             finally { stopWizard.Unregister(null); }
                         }
                     }
-                    StudioStorage.Replace(marker, DateTime.UtcNow.ToString("o"), false);
+                    // Waiting for the disk here would hold up the whole start; it only has to be there before we leave.
+                    var marked = System.Threading.Tasks.Task.Run(delegate { App.Safe("session marker", delegate { StudioStorage.Replace(marker, DateTime.UtcNow.ToString("o"), false); }); });
                     Microsoft.Win32.SessionEndedEventHandler ended=delegate {
-                        App.Safe("session ending",delegate { File.Delete(marker); });
+                        App.Safe("session ending",delegate { marked.Wait(2000); File.Delete(marker); });
                     };
                     Microsoft.Win32.SystemEvents.SessionEnded+=ended;
                     StudioStorage.Log("Session started " + App.Version);
                     using (var app = new App(false))
                     using (var invoker = new Control()) {
-                        invoker.CreateControl(); app.Start(Array.IndexOf(args, "--startup") >= 0);
+                        invoker.CreateControl(); app.Start(login);
                         var show = Register(settingsSignal, invoker, app.ShowSettings);
                         var stop = Register(exitSignal, invoker, app.Exit);
                         if (args.Length==0 || Array.IndexOf(args,"--settings")>=0) invoker.BeginInvoke(new Action(app.ShowSettings));
@@ -99,6 +105,7 @@ namespace GlassDesk
                     }
                     Microsoft.Win32.SystemEvents.SessionEnded-=ended;
                     ShellRecovery.Restore();
+                    marked.Wait();
                     File.Delete(marker);
                     StudioStorage.Log("Session closed");
                     if(ResetOnExit) {
@@ -121,6 +128,16 @@ namespace GlassDesk
                     }
                 }
             }
+        }
+        // Windows remembers which code each kind of process needed and compiles it on the spare cores next time.
+        static void CompileAhead(string kind)
+        {
+            try {
+                string dir = Path.Combine(StudioStorage.Root, "Cache");
+                Directory.CreateDirectory(dir);
+                System.Runtime.ProfileOptimization.SetProfileRoot(dir);
+                System.Runtime.ProfileOptimization.StartProfile(kind + "-" + App.Version + ".profile");
+            } catch (Exception ex) { Log(ex); }
         }
         [System.Runtime.InteropServices.DllImport("user32.dll")]
         static extern bool AllowSetForegroundWindow(uint pid);

@@ -187,7 +187,7 @@ namespace GlassDesk
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         static void Recycle(string path)
         {
-            Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(path, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
+            if (!Native.RecycleFile(path)) throw new IOException("Not moved to the Recycle Bin: " + path);
         }
         static string Free(string path)
         {

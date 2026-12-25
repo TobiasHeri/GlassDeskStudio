@@ -53,8 +53,6 @@ namespace GlassDesk
             ReadAdapter();
             if (PdhOpenQuery(null, IntPtr.Zero, out query) != 0) { query = IntPtr.Zero; return; }
             PdhAddEnglishCounter(query, @"\GPU Engine(*)\Utilization Percentage", IntPtr.Zero, out cEngine);
-            PdhAddEnglishCounter(query, @"\GPU Adapter Memory(*)\Dedicated Usage", IntPtr.Zero, out cMem);
-            PdhAddEnglishCounter(query, @"\Thermal Zone Information(*)\Temperature", IntPtr.Zero, out cTherm);
             PdhCollectQueryData(query);   // the first reading only sets the starting point
         }
 
@@ -115,6 +113,12 @@ namespace GlassDesk
 
         public void Sample(bool loadOnly)
         {
+            // The top bar only shows the load: memory and temperature are read once somebody looks at them.
+            if (!loadOnly && query != IntPtr.Zero && cMem == IntPtr.Zero && cTherm == IntPtr.Zero)
+            {
+                PdhAddEnglishCounter(query, @"\GPU Adapter Memory(*)\Dedicated Usage", IntPtr.Zero, out cMem);
+                PdhAddEnglishCounter(query, @"\Thermal Zone Information(*)\Temperature", IntPtr.Zero, out cTherm);
+            }
             if (query != IntPtr.Zero && PdhCollectQueryData(query) == 0)
             {
                 // like Task Manager: add up every app on each engine of the card, show the busiest engine

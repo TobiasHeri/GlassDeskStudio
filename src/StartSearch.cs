@@ -100,7 +100,7 @@ namespace GlassDesk
                     string dir=Environment.GetFolderPath(root);
                     if(string.IsNullOrEmpty(dir)) continue;
                     try {
-                        foreach(string path in Directory.EnumerateFiles(dir,"*.lnk",SearchOption.AllDirectories)) {
+                        foreach(string path in App.FilesBelow(dir)) {
                             string name=Path.GetFileNameWithoutExtension(path);
                             if(!list.Any(i=>i.Name.Equals(name,StringComparison.OrdinalIgnoreCase))) list.Add(new StartEntry(name,path,"app"));
                         }
