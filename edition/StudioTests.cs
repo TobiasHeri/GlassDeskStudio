@@ -19,6 +19,12 @@ internal class StudioTests
             throw new InvalidOperationException("Run edition/test.ps1 for isolated storage.");
         foreach(string id in new[]{"MIT","Scenes","CC0"}) using(var embedded=typeof(StudioTests).Assembly.GetManifestResourceStream("GlassDesk.License."+id))
             Check("Embedded license "+id,embedded!=null && embedded.Length>100);
+        var chatPin=DockItem.Parse("app|"+PackageTarget.Chat+"|Codex|custom.png");
+        Check("ChatGPT identity and custom icon",chatPin.Name=="ChatGPT" && chatPin.CustomIcon=="custom.png" && chatPin.ExeKey==PackageTarget.Chat.ToLowerInvariant());
+        Check("Calculator host",PackageTarget.Resolve(@"C:\Windows\System32\ApplicationFrameHost.exe","Rechner")==PackageTarget.Calculator);
+        Check("Unrelated calculator title untouched",PackageTarget.Resolve(@"C:\Tools\demo.exe","Calculator")==@"C:\Tools\demo.exe");
+        Check("Unrelated Codex unchanged",DockItem.Parse(@"app|C:\Tools\Codex.exe|Codex").Name=="Codex");
+        Check("App group stable",DockItem.Parse("group|Test|"+PackageTarget.Chat+"*ChatGPT").Save()=="group|Test|"+PackageTarget.Chat+"*ChatGPT");
         var frame = new DockItem { Kind=DockKind.Running, Path=@"C:\Windows\System32\ApplicationFrameHost.exe", Name="Einstellungen" };
         Check("German Settings gear cached",frame.Icon!=null && frame.Icon.Width==128 && Object.ReferenceEquals(frame.Icon,frame.Icon));
         frame.ResetIcon();

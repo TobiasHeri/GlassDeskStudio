@@ -1379,7 +1379,9 @@ namespace GlassDesk
             try
             {
                 if (App.Peeking) app.EndPeek();
-                string path = it.Path;
+                string path = PackageTarget.Resolve(it.Path,it.Name);
+                if(path.EndsWith(".lnk",StringComparison.OrdinalIgnoreCase) && it.ExeKey.StartsWith(PackageTarget.Shell,StringComparison.OrdinalIgnoreCase)
+                    && string.IsNullOrEmpty(DockNative.LinkArgs(path)))path=PackageTarget.Resolve(DockNative.LinkTarget(path),it.Name);
                 var psi = new ProcessStartInfo(path) { UseShellExecute = true };
                 if (path.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase) && files != null && it.ExeKey.Length > 0) psi = new ProcessStartInfo(it.ExeKey) { UseShellExecute = true };
                 if (files != null && files.Length > 0)
@@ -1652,12 +1654,12 @@ namespace GlassDesk
                         }
                         if (it.Windows.Count > 0) m.Items.Add(new ToolStripSeparator());
                         m.Items.Add(it.Windows.Count > 0 ? Lang.L("New window") : Lang.L("Open"), null, delegate { Launch(it, null); });
-                        string appPath = it.Kind == DockKind.Running ? it.Path : it.ExeKey;
+                        string appPath = it.ExeKey;
                         if (!string.IsNullOrEmpty(appPath)) m.Items.Add(Lang.L("Hide application"), null, delegate { S.HiddenApps.Add(appPath); S.Save(); app.UpdateMonitorWindows(); });
                         if (it.Kind == DockKind.App) IconItems(m, it);
                         if (it.Kind == DockKind.Running) m.Items.Add(Lang.L("Keep in the dock"), null, delegate { var pin = DockItem.App(it.Path); pin.Name = it.Name; running.Remove(it); AddItem(pin, null); });
                         else m.Items.Add(Lang.L("Remove from the dock"), null, delegate { RemoveItem(it, false); });
-                        if (it.Path.Length > 0 && !it.Path.Contains("://")) m.Items.Add(Lang.L("Show in File Explorer"), null, delegate { try { Process.Start("explorer.exe", "/select,\"" + it.Path + "\""); } catch { } });
+                        if (it.Path.Length > 0 && !it.Path.Contains("://") && !it.Path.StartsWith(PackageTarget.Shell,StringComparison.OrdinalIgnoreCase)) m.Items.Add(Lang.L("Show in File Explorer"), null, delegate { try { Process.Start("explorer.exe", "/select,\"" + it.Path + "\""); } catch { } });
                         if (it.Windows.Count > 0)
                             m.Items.Add(it.Windows.Count == 1 ? Lang.L("Close window") : string.Format(Lang.L("Close all {0} windows"), it.Windows.Count), null, delegate { foreach (var h in it.Windows.ToArray()) DockNative.CloseWindow(h); });
                     }

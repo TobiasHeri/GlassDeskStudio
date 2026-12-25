@@ -59,12 +59,13 @@ namespace GlassDesk
             get
             {
                 if (exeKey != null) return exeKey;
-                string p = Path ?? "";
+                string p = PackageTarget.Resolve(Path ?? "",Name);
                 if (Kind == DockKind.Running) exeKey = p.ToLowerInvariant();
                 else if (Kind == DockKind.App)
                 {
                     string ext = System.IO.Path.GetExtension(p).ToLowerInvariant();
-                    if (ext == ".lnk") { string t = DockNative.LinkTarget(p); exeKey = t.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? t.ToLowerInvariant() : ""; }
+                    if (ext == ".lnk") { string t = DockNative.LinkTarget(p); exeKey = t.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? PackageTarget.Resolve(t,Name).ToLowerInvariant() : ""; }
+                    else if (p.StartsWith(PackageTarget.Shell,StringComparison.OrdinalIgnoreCase)) exeKey=p.ToLowerInvariant();
                     else if (ext == ".exe") exeKey = p.ToLowerInvariant();
                     else exeKey = "";
                 }
@@ -137,8 +138,17 @@ namespace GlassDesk
                     if (Kind == DockKind.Running || Kind == DockKind.App)
                     {
                         if (IsSettings(Path, Name)) return icon = SettingsGear();
+                        string target=PackageTarget.Resolve(Path,Name);
+                        if(target.StartsWith(PackageTarget.Shell,StringComparison.OrdinalIgnoreCase)){
+                            icon=Native.GetLargeIcon(target,96);
+                            if(icon!=null)return icon;
+                        }
                         if (Path.EndsWith(@"\ApplicationFrameHost.exe", StringComparison.OrdinalIgnoreCase))
-                            return icon = FrameIcon();
+                            {
+                            icon=FrameIcon();
+                            if(icon==null && Windows.Count==0)iconTried=false;
+                            return icon;
+                        }
                     }
                     if (Kind == DockKind.Trash) icon = Native.GetStockIcon(Native.RecycleBinFull() ? 32u : 31u);
                     else if ((Kind == DockKind.App || Kind == DockKind.Running || Kind == DockKind.Folder) && Path.Length > 0 && !Path.Contains("://") && !Path.EndsWith(":"))
@@ -272,10 +282,10 @@ namespace GlassDesk
             {
                 case DockKind.Group:
                     var parts = new List<string>();
-                    foreach (var m in Members) parts.Add(Esc(m.Path) + "*" + Esc(m.Name));
+                    foreach (var m in Members) parts.Add(Esc(PackageTarget.Resolve(m.Path,m.Name)) + "*" + Esc(m.Name));
                     return "group|" + Esc(Name) + "|" + string.Join("*", parts.ToArray());
                 default:
-                    return Kind.ToString().ToLowerInvariant() + "|" + Esc(Path) + "|" + Esc(Name) + (string.IsNullOrEmpty(CustomIcon) ? "" : "|" + Esc(CustomIcon));
+                    return Kind.ToString().ToLowerInvariant() + "|" + Esc(Kind==DockKind.App?PackageTarget.Resolve(Path,Name):Path) + "|" + Esc(Name) + (string.IsNullOrEmpty(CustomIcon) ? "" : "|" + Esc(CustomIcon));
             }
         }
 
@@ -306,7 +316,12 @@ namespace GlassDesk
                     case "widget": k = DockKind.Widget; break;
                     default: return null;
                 }
-                return new DockItem { Kind = k, Path = Unesc(p[1]), Name = p.Length > 2 ? Unesc(p[2]) : "", CustomIcon = p.Length > 3 ? Unesc(p[3]) : "" };
+                var pin=new DockItem { Kind = k, Path = Unesc(p[1]), Name = p.Length > 2 ? Unesc(p[2]) : "", CustomIcon = p.Length > 3 ? Unesc(p[3]) : "" };
+                if(k==DockKind.App){
+                    pin.Path=PackageTarget.Resolve(pin.Path,pin.Name);
+                    if(pin.Name=="Codex" && pin.Path.Equals(PackageTarget.Chat,StringComparison.OrdinalIgnoreCase))pin.Name="ChatGPT";
+                }
+                return pin;
             }
             catch { return null; }
         }
@@ -440,13 +455,24 @@ namespace GlassDesk
                 if (monitor.HasValue && System.Windows.Forms.Screen.FromHandle(h).Bounds != monitor.Value) continue;
                 string exe = DockNative.ExeOf(h);
                 if (hidden.Contains(exe)) continue;
-                string key = exe;
+                if(exe.EndsWith(@"\ApplicationFrameHost.exe",StringComparison.OrdinalIgnoreCase)){
+                    var child=Native.FindWindowEx(h,IntPtr.Zero,"Windows.UI.Core.CoreWindow",null);
+                    if(child!=IntPtr.Zero){
+                        string model;
+                        TrayApps.Identity((int)DockNative.ProcessId(child),out model);
+                        if(!string.IsNullOrEmpty(model)&&model.Contains("!"))exe=PackageTarget.Shell+model;
+                    }
+                }
+                string key = PackageTarget.Resolve(exe,exe.EndsWith(@"\ApplicationFrameHost.exe",StringComparison.OrdinalIgnoreCase)?DockNative.Title(h):"");
+                if(hidden.Contains(key.ToLowerInvariant()))continue;
                 bool frame = key.EndsWith("\\applicationframehost.exe",StringComparison.OrdinalIgnoreCase);   // Store apps: one per window title
                 DockItem owner;
                 if (!frame && key.Length > 0 && byExe.TryGetValue(key, out owner)) { }
                 else
                 {
-                    string name = frame ? DockNative.Title(h) : (exe.Length > 0 ? FriendlyName(exe) : DockNative.Title(h));
+                    string name = key.Equals(PackageTarget.Chat,StringComparison.OrdinalIgnoreCase)?"ChatGPT":
+                        key.Equals(PackageTarget.Calculator,StringComparison.OrdinalIgnoreCase)?"Rechner":
+                        frame || exe.StartsWith(PackageTarget.Shell,StringComparison.OrdinalIgnoreCase) ? DockNative.Title(h) : (exe.Length > 0 ? FriendlyName(exe) : DockNative.Title(h));
                     string rk = (exe.Length > 0 ? key : "?") + "|" + (frame ? name : "");
                     if (key.Length == 0 || !grouped.TryGetValue(rk, out owner))
                     {

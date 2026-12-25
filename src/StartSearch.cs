@@ -86,6 +86,11 @@ namespace GlassDesk
                                         executable=Environment.ExpandEnvironmentVariables(link);
                                 } catch(COMException) { executable=null; } // virtual shell item
                             }
+                            if(executable!=null && executable.IndexOf(@"\WindowsApps\",StringComparison.OrdinalIgnoreCase)>=0)
+                                {
+                                    string resolved=PackageTarget.Resolve(executable,name);
+                                    if(resolved.StartsWith(PackageTarget.Shell,StringComparison.OrdinalIgnoreCase))path=resolved;
+                                }
                             list.Add(new StartEntry(name,path,"app",false,executable));
                         } finally { Release(item); }
                     }
